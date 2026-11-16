@@ -1,1 +1,324 @@
-# T3repository
+# Urban OS — Motor Algorítmico para una Smart City
+
+Aplicación de consola en C++17 que reúne algoritmos de ruteo de emergencias,
+infraestructura y evacuación, logística y sectorización sobre datos de una red
+vial urbana. Proyecto del equipo T3 para el reto **"Urban OS – Motor Algorítmico
+para una Smart City"** del curso **TC2038** (Tecnológico de Monterrey).
+
+> **Estado:** la infraestructura del repositorio está completa (ingesta, CLI,
+> registro, mediciones, exportación, pruebas, CI). **Los algoritmos aún no están
+> implementados:** cada uno es un *stub* que responde "no implementado" hasta que
+> su ingeniero lo programe en su rama.
+
+## Contenido
+
+1. [Problema y fuente del reto](#problema-y-fuente-del-reto)
+2. [Módulos elegidos](#módulos-elegidos)
+3. [Justificación de módulos](#justificación-de-módulos)
+4. [Compilar y correr](#compilar-y-correr)
+5. [Uso del CLI](#uso-del-cli)
+6. [Mapa del repositorio](#mapa-del-repositorio)
+7. [Datos y fuentes](#datos-y-fuentes)
+8. [Resultados medidos](#resultados-medidos)
+9. [Límites](#límites)
+10. [Equipo y roles](#equipo-y-roles)
+11. [Pendientes para el equipo](#pendientes-para-el-equipo)
+12. [Licencia y atribución](#licencia-y-atribución)
+
+## Problema y fuente del reto
+
+El reto pide un "sistema operativo urbano": un motor que, a partir de datos de
+la ciudad (nodos y calles de la red vial), resuelva problemas operativos con
+algoritmos clásicos y mida su desempeño. El enunciado y los datos de ejemplo
+(`nodos.csv`, `calles.csv`, `traffic_logs.txt`) los proporcionó el profesor del
+curso TC2038. Los datos de ejemplo corresponden al centro de Toluca (ver
+[`docs/data-findings.md`](docs/data-findings.md)).
+
+El equipo eligió la **Opción A: aplicación de consola en C++**.
+
+## Módulos elegidos
+
+| Módulo | Algoritmos (nombre en el CLI) | Responsable | Estado |
+|---|---|---|---|
+| 2 – Ruteo de emergencias | `dijkstra`, `dag_shortest_path` | Vanessa Hermosillo (Core 1) | stub |
+| 3 – Infraestructura y evacuación | `kruskal`, `max_flow_edmonds_karp` | Vanessa Hermosillo (Core 1) | stub |
+| 4 – Logística operativa | `knapsack_01`, `tsp_branch_and_bound` | Yael (Core 2) | stub |
+| 5 – Sectorización | `voronoi_locate`, `optimal_bst` | Yael (Core 2) | stub |
+
+El **Módulo 1 (procesamiento de cadenas) no se implementa**; por eso
+`traffic_logs.txt` no se usa ni se versiona.
+
+## Justificación de módulos
+
+Elegimos los módulos 2, 3, 4 y 5 porque operan directamente sobre las decisiones
+críticas de una ciudad (ruteo de ambulancias, infraestructura y evacuación, carga
+de recursos y jurisdicción de estaciones) y porque juntos cubren el espectro de
+complejidad del curso: polinomial en grafos (Dijkstra con min-heap
+O((V+E) log V), DAG O(V+E), Kruskal O(E log E), Edmonds-Karp O(V·E²)),
+pseudo-polinomial (mochila 0/1 O(n·W)), exponencial controlada con poda (TSP con
+ramificación y poda) y geometría y DP estructural (Voronoi por vecino más cercano
+y ABB óptimo de Gilbert y Moore O(n³)). Descartamos el Módulo 1 (cadenas) porque
+[TODO: motivo del equipo].
+
+## Compilar y correr
+
+Requisitos: **CMake ≥ 3.20**, un compilador **C++17** y conexión a internet la
+primera vez (CMake descarga GoogleTest para las pruebas). El motor no tiene
+otras dependencias.
+
+### Windows
+
+**Opción 1 — MSVC (Visual Studio 2022 con "Desarrollo para escritorio con C++")**
+
+```powershell
+cmake --preset msvc
+cmake --build --preset msvc-release
+ctest --preset msvc-release
+.\build\msvc\bin\Release\urban_os.exe list
+```
+
+**Opción 2 — MinGW-w64 (MSYS2 UCRT64) + Ninja**
+
+```powershell
+pip install ninja clang-format==18.1.8
+# pip instala en %APPDATA%\Python\Python3xx\Scripts: agrega esa carpeta al PATH.
+cmake --preset release -DCMAKE_CXX_COMPILER=g++
+cmake --build --preset release
+ctest --preset release
+.\build\release\bin\urban_os.exe list
+```
+
+El ejecutable de MinGW se enlaza estático, así que corre sin las DLL de MSYS2.
+
+### Linux
+
+```sh
+sudo apt install build-essential cmake ninja-build   # Debian/Ubuntu
+cmake --preset release
+cmake --build --preset release
+ctest --preset release
+./build/release/bin/urban_os list
+```
+
+Con sanitizadores (como el CI): `cmake --preset asan && cmake --build --preset asan && ctest --preset asan`.
+
+### Presets disponibles
+
+| Preset | Uso |
+|---|---|
+| `release` | **medir tiempos**; advertencias como errores |
+| `debug` | depurar (los tiempos en Debug no son evidencia) |
+| `asan` | Debug + AddressSanitizer + UndefinedBehaviorSanitizer (Linux/macOS) |
+| `msvc` | Visual Studio, multi-configuración |
+
+Ejecuta `urban_os` **desde la raíz del repositorio**: el directorio de datos por
+defecto es `data/sample`.
+
+## Uso del CLI
+
+### Interactivo
+
+```sh
+urban_os
+```
+
+Menú por módulo → algoritmo → directorio de datos (Enter = `data/sample`) →
+parámetros (validados al teclearlos) → repeticiones → resultado → exportar.
+
+### No interactivo (QA y CI)
+
+```sh
+urban_os list                                  # algoritmos, entradas, parámetros y complejidades
+urban_os list --module 2                       # filtra por número o clave de módulo
+urban_os validate --input data/sample          # valida datos contra docs/data-contracts.md
+urban_os run dijkstra --input data/sample \
+    --param origin=1 --param destination=5 \
+    --repeat 10 --warmup 2 --out output
+urban_os run knapsack_01 --input data/fixtures --param capacity=50 --no-export
+urban_os run max_flow_edmonds_karp --input data/sample \
+    --file capacities=data/fixtures/capacidades.csv --param source=1 --param sink=9
+urban_os help
+```
+
+| Opción | Descripción |
+|---|---|
+| `--input <dir>` | directorio de datos (por defecto `data/sample`) |
+| `--file <tipo>=<ruta>` | otro archivo para un tipo de entrada (`nodes`, `streets`, `capacities`, `dag`, `supplies`, `tsp_matrix`, `stations`, `colonies`) |
+| `--param <clave>=<valor>` | parámetro del algoritmo (ver `list`) |
+| `--repeat N` | corridas medidas (por defecto 5) |
+| `--warmup N` | corridas de calentamiento sin medir (por defecto 0) |
+| `--out <dir>` | directorio de salida (por defecto `output`) |
+| `--no-export` | no escribe JSON ni `benchmarks.csv` |
+
+Cada corrida exportada genera `output/<algoritmo>_<timestamp>.json` y agrega
+una fila a `output/benchmarks.csv`. Esquemas en
+[`docs/data-contracts.md`](docs/data-contracts.md#salidas).
+
+**Códigos de salida:** 0 ok · 1 error interno · 2 uso incorrecto · 3 datos
+(faltantes o inválidos) · 4 no implementado · 5 el algoritmo no pudo resolver la
+entrada · 6 error al exportar. El programa nunca colapsa: todo error se reporta
+con mensaje claro y archivo/línea cuando aplica.
+
+## Mapa del repositorio
+
+```
+.
+├── CMakeLists.txt, CMakePresets.json, cmake/   build (urban_core, urban_modules, urban_cli, urban_os)
+├── include/urban/core/        API del núcleo: csv, json_writer, timer, result, errors,
+│                              records, loaders, registry, text, platform
+├── include/urban/modules/     API de cada módulo: routing, infrastructure, logistics, sectorization
+├── src/core/                  implementación del núcleo
+├── src/modules/<modulo>/      un .cpp por algoritmo + registro del módulo + CMakeLists propio
+├── src/cli/                   main, menú interactivo, parseo de argumentos, runner
+├── tests/core/, tests/cli/    pruebas (GoogleTest) del núcleo y del CLI
+├── tests/modules/             pruebas por algoritmo (ver su README)
+├── data/sample/               datos del profesor (originales, sin modificar)
+├── data/fixtures/             datos SINTÉTICOS solo para pruebas
+├── data/raw/, data/large/     descargas y datasets grandes (ignorados por git)
+├── scripts/                   inspección de datos, formato, benchmarks de QA
+├── docs/                      arquitectura, contratos de datos, hallazgos, diagramas EPS
+└── .github/                   CI, plantilla de PR, CODEOWNERS
+```
+
+Documentación:
+
+- [`docs/architecture.md`](docs/architecture.md): capas, registro, decisiones y cómo escala a OSM.
+- [`docs/data-contracts.md`](docs/data-contracts.md): esquema de cada archivo de entrada y de las salidas.
+- [`docs/data-findings.md`](docs/data-findings.md): inspección de los datos del profesor.
+- [`docs/eps.md`](docs/eps.md): diagramas Entradas–Procesos–Salidas, general y por algoritmo.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): ramas, commits, PRs, cómo registrar un algoritmo y sus pruebas.
+
+## Datos y fuentes
+
+| Directorio | Contenido | Fuente | Versionado |
+|---|---|---|---|
+| `data/sample/` | `nodos.csv` (15 nodos), `calles.csv` (22 calles) | profesor del curso | sí (sin modificar) |
+| `data/sample/traffic_logs.txt` | log de tráfico del Módulo 1 | profesor del curso | **no** (módulo descartado) |
+| `data/fixtures/` | suministros, matriz TSP, estaciones, colonias, capacidades, DAG | **sintéticos**, hechos por el equipo | sí; **no son evidencia** |
+| `data/demo/` (por crear) | estaciones de demo derivadas de `nodos.csv` (nodos 7, 9, 14) | script de Data & QA | sí |
+| `data/raw/` | descargas crudas | OpenStreetMap (ODbL), INEGI DENUE | no |
+| `data/large/` | datasets convertidos grandes | derivados de `data/raw/` con scripts | no |
+
+Pendiente de Data & QA (Alberto Guillen): red vial completa (OSM),
+capacidades (OSM: carriles × capacidad por carril del HCM), DAG de dependencias
+de obras públicas, estaciones (demo derivada de `nodos.csv` y DENUE),
+suministros, matriz TSP y colonias con frecuencias. Ver
+[`docs/data-contracts.md`](docs/data-contracts.md#datos-que-debe-conseguir-data--qa).
+
+## Resultados medidos
+
+_Pendiente._ Todavía no hay algoritmos implementados, así que no se reporta
+ningún tiempo ni resultado. Cuando existan, esta sección resumirá las
+mediciones de `output/benchmarks.csv` en Release, con la máquina usada, y
+excluirá las corridas sobre datos sintéticos.
+
+## Límites
+
+Lo que **hoy** no hace o no está verificado:
+
+- Los 8 algoritmos son stubs (código 4, "no implementado").
+- `calles.csv` no trae capacidades ni es un DAG. El método y el modelo ya están
+  decididos (capacidades desde OSM con valores del HCM; DAG de dependencias de
+  obras públicas), pero los datos reales aún no existen: hoy solo hay fixtures
+  sintéticos.
+- **SUPUESTO pendiente de confirmar con el profesor:** `Es_Un_Sentido` `True` =
+  solo origen → destino, `False` = doble sentido. También es suposición el datum
+  WGS84 de las coordenadas.
+- `voronoi_locate` debe proyectar lat/lon a metros antes de medir distancias
+  euclidianas; la precisión depende de la proyección elegida (equirectangular
+  local o UTM 14N).
+- `timing` mide la llamada completa al algoritmo (construcción de estructuras +
+  algoritmo + salida). La ingesta se reporta aparte en `load_ms`.
+- `estimated_bytes` lo estima cada módulo; no es una medición del uso real de
+  memoria del proceso.
+- Todos los registros de las entradas se mantienen en memoria (O(n + m)): bien
+  para una ciudad, no para un país.
+- Compilación y pruebas verificadas localmente solo con **GCC 16.1 (MinGW-w64
+  UCRT64) en Windows**, en Release y Debug. MSVC, GCC en Linux y los
+  sanitizadores se verifican hasta que corra el CI en GitHub.
+
+## Equipo y roles
+
+| Integrante | Rol | Responsabilidad |
+|---|---|---|
+| René Cano | Integration Architect | repositorio, revisión y fusión de PRs, integración, arquitectura y diagramas EPS, CI |
+| Vanessa Hermosillo | Lead Algorithm Engineer, Core 1 | Módulo 2 (Ruteo de emergencias) y Módulo 3 (Infraestructura y evacuación); estructura de grafo |
+| Yael | Lead Algorithm Engineer, Core 2 | Módulo 4 (Logística operativa) y Módulo 5 (Sectorización) |
+| Alberto Guillen | Data & QA Engineer | datasets OSM/DENUE, casos de prueba, pruebas de estrés y reporte técnico |
+
+Responsable de cada algoritmo: comentario de cabecera de su archivo en
+`src/modules/` y tabla en [`docs/architecture.md`](docs/architecture.md#responsables-por-algoritmo).
+
+## Pendientes para el equipo
+
+Checklist vivo del proyecto. **Cada PR marca su casilla al completarse:** el PR
+que termina un punto cambia `- [ ]` por `- [x]` en este README, dentro del mismo
+PR, y el Integration Architect lo verifica al fusionar. Formato de cada punto:
+tarea — responsable · rama. "Sin rama" indica un trabajo fuera del repositorio
+(configuración de GitHub, acuerdos con el equipo o el profesor). "Rama por
+definir" indica un trabajo del repositorio que aún no tiene rama asignada. Los
+nombres de rama siguen la convención de [`CONTRIBUTING.md`](CONTRIBUTING.md#ramas):
+`feature/<algoritmo>`, `feature/graph` para la estructura compartida y
+`data/<tema>` para datos y QA.
+
+### Entregas
+
+**Entrega intermedia (semana 3)**
+
+- [ ] Diagramas EPS revisados — René Cano · rama por definir
+- [ ] Al menos 2 módulos funcionando — Vanessa Hermosillo y Yael · ramas de sus algoritmos
+- [ ] Lectura dinámica de datasets sin hardcodear — todo el equipo · todas las ramas
+- [ ] Commits semánticos de todos los roles — todo el equipo · todas las ramas
+
+**Entrega final (semana 5)**
+
+- [ ] Los 4 módulos integrados en el CLI — René Cano · ramas de cada algoritmo
+- [ ] Pruebas de estrés con datasets masivos — Alberto Guillen · `data/stress-tests`
+- [ ] Reporte técnico en Markdown/Marp — René Cano y Alberto Guillen · rama por definir
+- [ ] Defensa individual de Big O — cada integrante · sin rama
+
+### Integración — René Cano
+
+- [x] Estructura base, CMake, CLI, contratos de datos y CI — René Cano · `chore/project-setup`
+- [ ] Protección de main con checks requeridos — René Cano · sin rama
+- [ ] Validar con el equipo la justificación de módulos — René Cano · sin rama
+- [ ] Confirmar con el profesor el significado de `Es_Un_Sentido` — René Cano · sin rama
+- [ ] Integración final de los 8 algoritmos — René Cano · rama por definir
+- [ ] Reporte técnico (con Data & QA) — René Cano y Alberto Guillen · rama por definir
+
+### Core 1 — Vanessa Hermosillo
+
+- [ ] Estructura de grafo (se fusiona antes que los algoritmos de M2 y M3) — Vanessa Hermosillo · `feature/graph`
+- [ ] Min-heap propio + Dijkstra (el min-heap va en la misma rama) — Vanessa Hermosillo · `feature/dijkstra`
+- [ ] Camino crítico en DAG con detección de ciclos — Vanessa Hermosillo · `feature/dag_shortest_path`
+- [ ] Union-Find + Kruskal — Vanessa Hermosillo · `feature/kruskal`
+- [ ] Edmonds-Karp — Vanessa Hermosillo · `feature/max_flow_edmonds_karp`
+
+### Core 2 — Yael
+
+- [ ] Mochila 0/1 con reconstrucción de la solución — Yael · `feature/knapsack_01`
+- [ ] TSP con ramificación y poda y conteo de ramas podadas — Yael · `feature/tsp_branch_and_bound`
+- [ ] Voronoi con proyección a metros — Yael · `feature/voronoi_locate`
+- [ ] ABB óptimo de Gilbert y Moore y comparación contra ABB balanceado — Yael · `feature/optimal_bst`
+
+### Data & QA — Alberto Guillen
+
+- [ ] Script que genere `data/demo/estaciones.csv` desde `nodos.csv` — Alberto Guillen · `data/demo-stations`
+- [ ] Tabla de capacidad por carril con cita del HCM — Alberto Guillen · `data/hcm-capacities`
+- [ ] Descarga y conversión de OSM al contrato de calles — Alberto Guillen · `data/osm-ingest`
+- [ ] Descarga y conversión del DENUE al contrato de estaciones — Alberto Guillen · `data/denue-ingest`
+- [ ] Datasets con fuente para obras públicas, suministros, matriz TSP y colonias con frecuencia — Alberto Guillen · `data/datasets`
+- [ ] Pruebas de estrés con capturas de tiempos — Alberto Guillen · `data/stress-tests`
+
+## Licencia y atribución
+
+Código bajo licencia [MIT](LICENSE) © 2026 Equipo T3 – TC2038.
+
+- Datos de ejemplo (`data/sample/`): proporcionados por el profesor del curso
+  TC2038 para el reto; se redistribuyen sin modificar solo con fines académicos.
+- OpenStreetMap: © OpenStreetMap contributors, licencia ODbL 1.0 (al usar datos
+  de `data/raw/`/`data/large/`).
+- INEGI DENUE: fuente INEGI, Directorio Estadístico Nacional de Unidades
+  Económicas, bajo los Términos de libre uso de la información del INEGI.
+- [GoogleTest](https://github.com/google/googletest) (BSD-3-Clause): solo para
+  pruebas, se descarga al compilar y no se distribuye con el motor.
