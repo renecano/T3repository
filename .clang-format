@@ -1,0 +1,22 @@
+# Estilo de código de Urban OS. Versión fijada: clang-format 18.1.8
+# (pip install clang-format==18.1.8; el CI usa exactamente la misma).
+# Verificar: python scripts/format.py --check   Aplicar: python scripts/format.py
+---
+Language: Cpp
+BasedOnStyle: Google
+Standard: c++17
+IndentWidth: 4
+ColumnLimit: 100
+AccessModifierOffset: -4
+AllowShortCaseLabelsOnASingleLine: true
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: false
+AllowShortLambdasOnASingleLine: Inline
+DerivePointerAlignment: false
+PointerAlignment: Left
+IncludeBlocks: Preserve
+SortIncludes: CaseSensitive
+FixNamespaceComments: true
+SpacesBeforeTrailingComments: 2
+...

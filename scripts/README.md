@@ -1,0 +1,29 @@
+# scripts/
+
+Herramientas auxiliares. Ninguna forma parte del motor: `urban_os` no depende de
+Python. Solo usan la biblioteca estándar de Python 3.
+
+| Script | Para qué |
+|---|---|
+| `inspect_data.py` | Inspección reproducible (solo lectura) de los datos del profesor. Genera los números de `docs/data-findings.md`. `python -I scripts/inspect_data.py` |
+| `format.py` | Aplica (`python scripts/format.py`) o verifica (`--check`, lo que corre el CI) clang-format **18.1.8** sobre `include/`, `src/` y `tests/`. |
+
+## Benchmarks (Data & QA)
+
+Este es el lugar para los scripts de benchmark. Convenciones:
+
+- Compilar y medir **solo en Release** (`cmake --preset release`). El JSON trae
+  `environment.build_type`; una corrida Debug no es evidencia.
+- Invocar el CLI no interactivo, por ejemplo:
+  `urban_os run <algoritmo> --input <dir> --param ... --repeat 10 --warmup 2 --out output/<campaña>`.
+- Leer los resultados de `output/<campaña>/benchmarks.csv` (columnas en
+  `docs/data-contracts.md`, sección *Salidas*) en lugar de analizar la consola.
+- Descartar filas con `synthetic=true` en cualquier tabla o gráfica de resultados.
+- Registrar la máquina (CPU, RAM, sistema operativo) y el commit medido junto
+  con cada campaña.
+- Generar datasets grandes o muestras recortadas con scripts **deterministas**
+  (semilla fija y documentada) que escriban en `data/large/`.
+
+Nota: ningún archivo del profesor pesa más de 5 MB (`traffic_logs.txt` pesa
+0.95 MiB y además no se usa), así que no hizo falta un script de muestreo
+recortado. Ver `docs/data-findings.md`.

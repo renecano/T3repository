@@ -1,0 +1,6 @@
+ID,Nombre,Tipo,Latitud,Longitud
+E01,Estación sintética Norte,bomberos,19.3010,-99.6550
+E02,Estación sintética Sur,bomberos,19.2760,-99.6510
+E03,Hospital sintético Centro,hospital,19.2900,-99.6560
+E04,Hospital sintético Oriente,hospital,19.2870,-99.6420
+E05,Base sintética Poniente,policia,19.2920,-99.6660
