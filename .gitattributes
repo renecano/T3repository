@@ -1,0 +1,19 @@
+# Normaliza fin de línea: el repositorio guarda LF; cada checkout usa LF
+# (los compiladores y CMake aceptan LF en Windows y Linux).
+* text=auto eol=lf
+
+# Scripts nativos de Windows conservan CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Datos: se versionan byte por byte, sin normalizar. Los CSV del profesor usan
+# CRLF y el lector CSV lo soporta; convertirlos alteraría los originales.
+data/** -text
+
+# Binarios
+*.png binary
+*.jpg binary
+*.pdf binary
+*.zip binary
+*.gz binary

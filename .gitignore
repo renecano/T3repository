@@ -1,0 +1,38 @@
+# --- Compilación -------------------------------------------------------------
+/build/
+/out/
+cmake-build-*/
+CMakeUserPresets.json
+compile_commands.json
+CMakeCache.txt
+CMakeFiles/
+
+# --- IDEs y sistema ----------------------------------------------------------
+.vs/
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# --- Salidas del motor (JSON por corrida y benchmarks.csv) -------------------
+/output/
+
+# --- Datos -------------------------------------------------------------------
+# Módulo 1 (procesamiento de cadenas) descartado por el equipo: el log de
+# tráfico del profesor no se usa ni se versiona.
+/data/sample/traffic_logs.txt
+
+# Datos crudos y grandes (OSM, DENUE): se descargan, nunca se versionan.
+/data/raw/*
+!/data/raw/.gitkeep
+!/data/raw/README.md
+/data/large/*
+!/data/large/.gitkeep
+!/data/large/README.md
+
+# --- Python (scripts de QA) --------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
