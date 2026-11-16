@@ -1,0 +1,100 @@
+# Integración continua de Urban OS.
+#
+# Nombres de job ESTABLES (márcalos como requeridos en la protección de main):
+#   build-test (linux-gcc)
+#   build-test (windows-msvc)
+#   sanitizers (asan-ubsan)
+#   format (clang-format)
+# Si renombras un job, actualiza también la regla de protección de la rama.
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Cancela corridas viejas del mismo PR (o de la misma rama) al llegar un push nuevo.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CLANG_FORMAT_VERSION: "18.1.8"  # la misma versión que en local (scripts/format.py)
+
+jobs:
+  build-test:
+    name: build-test (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-gcc
+            os: ubuntu-latest
+            configure: -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++
+          - name: windows-msvc
+            os: windows-latest
+            # Generador por defecto en Windows = Visual Studio más reciente (MSVC).
+            configure: -A x64
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build ${{ matrix.configure }} -DURBAN_WARNINGS_AS_ERRORS=ON
+
+      - name: Build (Release)
+        run: cmake --build build --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure --parallel 4
+
+  sanitizers:
+    name: sanitizers (asan-ubsan)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ASAN_OPTIONS: detect_leaks=1:abort_on_error=1:strict_string_checks=1:detect_stack_use_after_return=1
+      UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure (Debug + ASan + UBSan)
+        run: >
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=Debug
+          -DCMAKE_CXX_COMPILER=g++
+          -DURBAN_SANITIZERS=ON
+          -DURBAN_WARNINGS_AS_ERRORS=ON
+
+      - name: Build
+        run: cmake --build build --parallel
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure --parallel 4
+
+  format:
+    name: format (clang-format)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install clang-format ${{ env.CLANG_FORMAT_VERSION }}
+        run: python -m pip install "clang-format==${{ env.CLANG_FORMAT_VERSION }}"
+
+      - name: Check formatting
+        run: python scripts/format.py --check
