@@ -4,7 +4,6 @@
 #include "urban/modules/graph.hpp"
 #include "urban/core/registry.hpp"
 
-
 namespace urban::graph {
 
 std::size_t Graph::node_count() const {
