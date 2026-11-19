@@ -1,9 +1,9 @@
+// Estructura de grafo compartida de Core 1 · implementación.
 // Responsable: Vanessa Hermosillo (Lead Algorithm Engineer, Core 1).
 // Rama: feature/graph.
 #include "urban/modules/graph.hpp"
 #include "urban/core/registry.hpp"
 
-// Estructura de grafo compartida de Core 1 · implementación.
 
 namespace urban::graph {
 
@@ -101,7 +101,9 @@ core::Expected<Graph> Graph::build(const std::vector<core::NodeRecord>& nodes,
         // flecha de ida: from -> to
         g.adjacency_[from].push_back({to, street.distance_m});
 
-        // si NO es de un solo sentido, flecha de regreso: to -> from
+        // SUPUESTO (pendiente de confirmar con el profesor, ver docs/data-contracts.md):
+        // one_way = true -> solo origen -> destino; false -> doble sentido.
+        // Si NO es de un solo sentido, flecha de regreso: to -> from
         if (!street.one_way) {
             g.adjacency_[to].push_back({from, street.distance_m});
         }

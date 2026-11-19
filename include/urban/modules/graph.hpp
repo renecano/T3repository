@@ -1,3 +1,4 @@
+// Estructura de grafo compartida de Core 1 · declaracion.
 // Responsable: Vanessa Hermosillo (Lead Algorithm Engineer, Core 1).
 // Rama: feature/graph.
 #pragma once
@@ -7,7 +8,6 @@
 #include "urban/core/errors.hpp"
 #include "urban/core/records.hpp"
 
-// Estructura de grafo compartida de Core 1 · declaracion.
 // Espacio: O(V + E).
 // Construcción (build): O(V + E) en promedio (cada búsqueda en el mapa es O(1)).
 
@@ -36,7 +36,7 @@ public:
     std::size_t node_count() const;  // V: número de esquinas
     std::size_t edge_count() const;  // E: número de calles (filas de calles.csv)
 
-    // Traductores ID <-> posición para mayor facilidad
+    // Traductores ID <-> posición: los algoritmos trabajan con posiciones
     // (0..V-1) y el usuario ve IDs.
     bool has_id(core::NodeId id) const;
 
