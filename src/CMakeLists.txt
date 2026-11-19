@@ -26,6 +26,7 @@ add_library(urban_modules STATIC modules/register_all.cpp)
 add_library(urban::modules ALIAS urban_modules)
 target_link_libraries(urban_modules PUBLIC urban::core)
 
+add_subdirectory(modules/graph)
 add_subdirectory(modules/routing)
 add_subdirectory(modules/infrastructure)
 add_subdirectory(modules/logistics)
