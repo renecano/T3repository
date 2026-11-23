@@ -2,9 +2,11 @@
 // Responsable: Vanessa Hermosillo (Lead Algorithm Engineer, Core 1).
 // Rama: feature/graph.
 #include "urban/modules/graph.hpp"
+#include <cassert>
+#include <string>
 #include "urban/core/registry.hpp"
 
-namespace urban::graph {
+namespace urban::modules::graph {
 
 std::size_t Graph::node_count() const {
     return index_to_id_.size();
@@ -31,10 +33,12 @@ std::size_t Graph::index_of(core::NodeId id) const {
 
 // Precondición: index < node_count()
 core::NodeId Graph::id_of(std::size_t index) const {
+    assert(index < index_to_id_.size());
     return index_to_id_[index];
 }
 
 const std::vector<Neighbor>& Graph::neighbors(std::size_t index) const {
+    assert(index < adjacency_.size());
     return adjacency_[index];
 }
 
@@ -64,53 +68,156 @@ std::size_t Graph::estimated_bytes() const {
     // (es una cota inferior: el unordered_map usa memoria interna extra)
     bytes += id_to_index_.size() * (sizeof(core::NodeId) + sizeof(std::size_t));
 
+    // el arreglo interno de casillas del mapa: un apuntador por casilla. O(V)
+    bytes += id_to_index_.bucket_count() * sizeof(void*);
+
     return bytes;
+}
+
+core::Status Graph::add_node(core::NodeId id, std::size_t source_line) {
+    // si el ID ya estaba, es un nodo repetido: error
+    if (has_id(id)) {
+        return core::make_error(core::ErrorCode::ValidationError,
+                                "columna 'ID': el nodo " + std::to_string(id) + " está repetido",
+                                "", source_line);
+    }
+    // la posición nueva es el tamaño actual de index_to_id_
+    const std::size_t position = index_to_id_.size();
+    id_to_index_[id] = position;
+    index_to_id_.push_back(id);
+    // su lista de vecinos, vacía por ahora
+    adjacency_.push_back({});
+    return core::Status::success();
+}
+
+core::Status Graph::add_edge(core::NodeId origin, core::NodeId destination, double weight,
+                             bool two_way, std::size_t source_line) {
+    if (!has_id(origin)) {
+        return core::make_error(
+            core::ErrorCode::ValidationError,
+            "columna 'Origen_ID': el nodo " + std::to_string(origin) + " no existe", "",
+            source_line);
+    }
+    if (!has_id(destination)) {
+        return core::make_error(
+            core::ErrorCode::ValidationError,
+            "columna 'Destino_ID': el nodo " + std::to_string(destination) + " no existe", "",
+            source_line);
+    }
+    // una calle no puede ir de una esquina a sí misma (autolazo)
+    if (origin == destination) {
+        return core::make_error(core::ErrorCode::ValidationError,
+                                "la calle va del nodo " + std::to_string(origin) + " a sí mismo",
+                                "", source_line);
+    }
+
+    const std::size_t from = index_of(origin);
+    const std::size_t to = index_of(destination);
+
+    // flecha de ida: from -> to
+    adjacency_[from].push_back({to, weight});
+    // flecha de regreso solo si es de doble sentido
+    if (two_way) {
+        adjacency_[to].push_back({from, weight});
+    }
+    // se guarda una sola vez
+    edges_.push_back({from, to, weight});
+    return core::Status::success();
 }
 
 core::Expected<Graph> Graph::build(const std::vector<core::NodeRecord>& nodes,
                                    const std::vector<core::StreetRecord>& streets) {
     Graph g;
 
-    // A cada esquina le damos su posición (0, 1, 2, ...)
+    // ya sabemos cuántos vienen: reservamos para no crecer y copiar a cada rato
+    g.id_to_index_.reserve(nodes.size());
+    g.index_to_id_.reserve(nodes.size());
+    g.adjacency_.reserve(nodes.size());
+    g.edges_.reserve(streets.size());
+
+    // a cada esquina le damos su posición (0, 1, 2, ...)
     for (const core::NodeRecord& node : nodes) {
-        // la posición nueva es el tamaño actual de g.index_to_id_
-        const std::size_t position = g.index_to_id_.size();
-        // guardar en g.id_to_index_ la pareja  node.id -> posición
-        g.id_to_index_[node.id] = position;
-        // agregar node.id al final de g.index_to_id_
-        g.index_to_id_.push_back(node.id);
+        core::Status st = g.add_node(node.id, node.source_line);
+        if (!st) {
+            return st.error();  // si falló, regresamos ese mismo error
+        }
     }
 
-    // lista vacía de vecinos por esquina
-    g.adjacency_.resize(g.node_count());
-
-    // recorrer las calles
+    // SUPUESTO (pendiente de confirmar con el profesor, ver docs/data-contracts.md):
+    // one_way = true -> solo origen -> destino; false -> doble sentido.
     for (const core::StreetRecord& street : streets) {
-        // si alguna de las dos esquinas no existe, la calle es inválida
-        if (!g.has_id(street.origin) || !g.has_id(street.destination)) {
-            return core::make_error(core::ErrorCode::ValidationError,
-                                    "la calle usa un nodo que no existe", "calles.csv",
-                                    street.source_line);
+        core::Status st = g.add_edge(street.origin, street.destination, street.distance_m,
+                                     !street.one_way, street.source_line);
+        if (!st) {
+            return st.error();
         }
-
-        // traduce los dos IDs a posiciones con g.index_of
-        const std::size_t from = g.index_of(street.origin);
-        const std::size_t to = g.index_of(street.destination);
-
-        // flecha de ida: from -> to
-        g.adjacency_[from].push_back({to, street.distance_m});
-
-        // SUPUESTO (pendiente de confirmar con el profesor, ver docs/data-contracts.md):
-        // one_way = true -> solo origen -> destino; false -> doble sentido.
-        // Si NO es de un solo sentido, flecha de regreso: to -> from
-        if (!street.one_way) {
-            g.adjacency_[to].push_back({from, street.distance_m});
-        }
-
-        // guarda la calle una vez en g.edges_ con {from, to, distancia}
-        g.edges_.push_back({from, to, street.distance_m});
     }
 
     return g;
 }
-}  // namespace urban::graph
+
+// Red de capacidades (capacidades.csv): arcos dirigidos, peso = vehículos por hora.
+// Edmonds-Karp arma su red residual a partir de edges().
+core::Expected<Graph> Graph::build(const std::vector<core::NodeRecord>& nodes,
+                                   const std::vector<core::CapacityRecord>& capacities) {
+    Graph g;
+
+    // ya sabemos cuántos vienen: reservamos para no crecer y copiar a cada rato
+    g.id_to_index_.reserve(nodes.size());
+    g.index_to_id_.reserve(nodes.size());
+    g.adjacency_.reserve(nodes.size());
+    g.edges_.reserve(capacities.size());
+
+    // a cada esquina le damos su posición (0, 1, 2, ...)
+    for (const core::NodeRecord& node : nodes) {
+        core::Status st = g.add_node(node.id, node.source_line);
+        if (!st) {
+            return st.error();  // si falló, regresamos ese mismo error
+        }
+    }
+
+    for (const core::CapacityRecord& cap : capacities) {
+        core::Status st =
+            g.add_edge(cap.origin, cap.destination, cap.capacity, false, cap.source_line);
+        if (!st) {
+            return st.error();
+        }
+    }
+
+    return g;
+}
+
+// DAG (dag.csv): no hay archivo de nodos; las esquinas se crean en el orden
+// en que aparecen por primera vez en los arcos. Arcos dirigidos.
+core::Expected<Graph> Graph::build(const std::vector<core::DagEdgeRecord>& dag_edges) {
+    Graph g;
+
+    // ya sabemos cuántos vienen: reservamos para no crecer y copiar a cada rato
+    g.edges_.reserve(dag_edges.size());
+
+    for (const core::DagEdgeRecord& edge : dag_edges) {
+        if (!g.has_id(edge.origin)) {
+            core::Status st = g.add_node(edge.origin, edge.source_line);
+            if (!st) {
+                return st.error();
+            }
+        }
+        if (!g.has_id(edge.destination)) {
+            core::Status st = g.add_node(edge.destination, edge.source_line);
+            if (!st) {
+                return st.error();
+            }
+        }
+
+        core::Status st =
+            g.add_edge(edge.origin, edge.destination, edge.weight, false, edge.source_line);
+
+        if (!st) {
+            return st.error();
+        }
+    }
+
+    return g;
+}
+
+}  // namespace urban::modules::graph

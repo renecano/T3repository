@@ -11,30 +11,39 @@
 // Espacio: O(V + E).
 // Construcción (build): O(V + E) en promedio (cada búsqueda en el mapa es O(1)).
 
-namespace urban::graph {
+namespace urban::modules::graph {
 
 // Una flecha que sale de una esquina: a dónde llega y cuánto cuesta.
 struct Neighbor {
     std::size_t to;  // posición (no ID) de la esquina destino
-    double weight;   // distancia en metros
+    double weight;   // metros (calles), vehículos/hora (capacidades) o peso del DAG
 };
 
-// Una calle completa, una vez por fila de calles.csv (para Kruskal).
+// Una calle completa, una vez por fila del CSV (Kruskal y Edmonds-Karp la usan)
 struct Edge {
     std::size_t from;  // posición (no ID) de la esquina de origen
     std::size_t to;    // posición (no ID) de la esquina de destino
-    double weight;     // distancia en metros
+    double weight;     // metros (calles), vehículos/hora (capacidades) o peso del DAG
 };
 
 class Graph {
 public:
-    // Construye el grafo a partir de lo que ya cargó el CLI.
+    // Calles (nodos.csv + calles.csv).
     // Si una calle apunta a una esquina que no existe, regresa un error.
     static core::Expected<Graph> build(const std::vector<core::NodeRecord>& nodes,
                                        const std::vector<core::StreetRecord>& streets);
 
+    // Red de capacidades (capacidades.csv): arcos dirigidos, peso = vehículos por hora.
+    // Edmonds-Karp arma su red residual a partir de edges().
+    static core::Expected<Graph> build(const std::vector<core::NodeRecord>& nodes,
+                                       const std::vector<core::CapacityRecord>& capacities);
+
+    // DAG (dag.csv): no hay archivo de nodos; las esquinas se crean en el orden
+    // en que aparecen por primera vez en los arcos. Arcos dirigidos.
+    static core::Expected<Graph> build(const std::vector<core::DagEdgeRecord>& dag_edges);
+
     std::size_t node_count() const;  // V: número de esquinas
-    std::size_t edge_count() const;  // E: número de calles (filas de calles.csv)
+    std::size_t edge_count() const;  // E: número de calles o arcos (filas del CSV)
 
     // Traductores ID <-> posición: los algoritmos trabajan con posiciones
     // (0..V-1) y el usuario ve IDs.
@@ -60,6 +69,11 @@ private:
     std::vector<core::NodeId> index_to_id_;                      // O(V)
     std::vector<std::vector<Neighbor>> adjacency_;               // O(V+E)
     std::vector<Edge> edges_;                                    // O(E)
+
+    // Ayudas que usan los constructores. Regresan un error si el dato es inválido.
+    core::Status add_node(core::NodeId id, std::size_t source_line);
+    core::Status add_edge(core::NodeId origin, core::NodeId destination, double weight,
+                          bool two_way, std::size_t source_line);
 };
 
-}  // namespace urban::graph
+}  // namespace urban::modules::graph
