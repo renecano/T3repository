@@ -3,4 +3,5 @@ target_sources(urban_modules PRIVATE
     routing_module.cpp
     dijkstra.cpp
     dag_shortest_path.cpp
+    min_heap.cpp
 )
