@@ -14,6 +14,7 @@ if(Python3_Interpreter_FOUND)
     add_test(NAME qa.data.demo_stations_up_to_date
         COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/scripts/data/make_demo_stations.py"
             --check --urban-os "$<TARGET_FILE:urban_os>")
+    set_tests_properties(qa.data.demo_stations_up_to_date PROPERTIES TIMEOUT 60)
 else()
     message(STATUS "Python 3 no encontrado: se omiten las pruebas qa.data.*")
 endif()
@@ -24,4 +25,4 @@ add_test(NAME qa.run.voronoi_locate_demo
     COMMAND urban_os run voronoi_locate --input data/demo --param lat=19.29 --param lon=-99.655
         --repeat 2 --no-export
     WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
-set_tests_properties(qa.run.voronoi_locate_demo PROPERTIES SKIP_RETURN_CODE 4)
+set_tests_properties(qa.run.voronoi_locate_demo PROPERTIES SKIP_RETURN_CODE 4 TIMEOUT 60)
