@@ -17,6 +17,7 @@
 #include "urban/core/errors.hpp"
 #include "urban/core/json_writer.hpp"
 #include "urban/core/loaders.hpp"
+#include "urban/core/memory_limit.hpp"
 #include "urban/core/platform.hpp"
 #include "urban/core/registry.hpp"
 #include "urban/core/timer.hpp"
@@ -24,7 +25,8 @@
 namespace urban::core {
 
 // Versión del esquema de salida; súbela si cambian campos o columnas.
-inline constexpr int kResultSchemaVersion = 1;
+// v2: agrega `memory_limit` (tope de memoria aplicado al proceso).
+inline constexpr int kResultSchemaVersion = 2;
 
 struct DatasetInfo {
     std::string root;
@@ -48,6 +50,7 @@ struct Result {
     json::Value solution;
     std::vector<std::string> summary;
     BuildInfo environment;
+    MemoryLimit memory_limit;  // tope de memoria vigente durante la corrida
 };
 
 json::Value to_json(const Result& result);

@@ -19,6 +19,10 @@ std::string module_label(const core::ModuleInfo& module);
 // No exporta. Atrapa cualquier excepción del algoritmo y la convierte en Error.
 core::Expected<core::Result> execute_run(const core::Registry& registry, const RunOptions& options);
 
+// Error estándar al agotar la memoria: incluye el tope vigente y cómo ajustarlo.
+// `during` describe el momento: "durante 'dijkstra'", "al cargar los datos"...
+core::Error out_of_memory_error(const std::string& during);
+
 void print_result(const core::Result& result, std::ostream& out);
 void print_error(const core::Error& error, std::ostream& err);
 

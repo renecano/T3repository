@@ -15,6 +15,7 @@
 
 #include "cli/app.hpp"
 #include "cli/args.hpp"
+#include "cli/runner.hpp"
 
 #ifdef _WIN32
 #include <windows.h>
@@ -58,9 +59,18 @@ int main(int argc, char** argv) {
     SetConsoleCP(CP_UTF8);
 #endif
     try {
-        return urban::cli::run_app(collect_arguments(argc, argv), std::cin, std::cout, std::cerr);
+        return urban::cli::run_app(collect_arguments(argc, argv), std::cin, std::cout, std::cerr,
+                                   /*apply_process_limits=*/true);
     } catch (const std::bad_alloc&) {
-        std::cerr << "error (error interno): memoria insuficiente [internal]\n";
+        // Agotar la memoria fuera de un algoritmo (p. ej. al validar un CSV enorme).
+        // Mismo mensaje y código que dentro del runner. Construir el mensaje pide
+        // poca memoria: la que se liberó al desenredar la pila basta.
+        try {
+            urban::cli::print_error(urban::cli::out_of_memory_error("en urban_os"), std::cerr);
+        } catch (...) {
+            std::cerr << "error (memoria insuficiente) [out_of_memory]\n";
+        }
+        return urban::cli::kExitOutOfMemory;
     } catch (const std::exception& ex) {
         std::cerr << "error (error interno): " << ex.what() << " [internal]\n";
     } catch (...) {

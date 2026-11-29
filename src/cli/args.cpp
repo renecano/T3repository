@@ -3,6 +3,7 @@
 #include <optional>
 #include <string_view>
 
+#include "urban/core/memory_limit.hpp"
 #include "urban/core/records.hpp"
 #include "urban/core/text.hpp"
 #include "urban/core/timer.hpp"
@@ -209,9 +210,7 @@ core::Expected<Command> simple(CommandKind kind, const std::vector<std::string>&
     return command;
 }
 
-}  // namespace
-
-core::Expected<Command> parse_args(const std::vector<std::string>& args) {
+core::Expected<Command> parse_command(const std::vector<std::string>& args) {
     if (args.empty()) {
         return Command{};
     }
@@ -235,6 +234,46 @@ core::Expected<Command> parse_args(const std::vector<std::string>& args) {
         return parse_validate(args);
     }
     return usage_error("comando desconocido '" + verb + "'");
+}
+
+}  // namespace
+
+core::Expected<Command> parse_args(const std::vector<std::string>& args) {
+    // --max-memory-mb es global: vale en cualquier posición y con cualquier
+    // comando (incluido el menú interactivo). Se extrae antes de parsear el resto.
+    std::optional<std::uint64_t> max_memory_mb;
+    std::vector<std::string> rest;
+    rest.reserve(args.size());
+    for (std::size_t i = 0; i < args.size(); ++i) {
+        const auto [name, inline_value] = split_option(args[i]);
+        if (name != "--max-memory-mb") {
+            rest.push_back(args[i]);
+            continue;
+        }
+        std::string value;
+        if (inline_value) {
+            value = *inline_value;
+        } else if (i + 1 < args.size() && args[i + 1].rfind("--", 0) != 0) {
+            value = args[++i];
+        } else {
+            return usage_error("la opción --max-memory-mb requiere un valor (MB; 0 = sin tope)");
+        }
+        if (max_memory_mb) {
+            return usage_error("--max-memory-mb se indicó más de una vez");
+        }
+        max_memory_mb = core::parse_memory_limit_mb(value);
+        if (!max_memory_mb) {
+            return usage_error("--max-memory-mb debe ser 0 (sin tope) o un entero de " +
+                               std::to_string(core::kMinMemoryLimitMb) + " a " +
+                               std::to_string(core::kMaxMemoryLimitMb) + " MB; se recibió '" +
+                               value + "'");
+        }
+    }
+    auto command = parse_command(rest);
+    if (command) {
+        command->max_memory_mb = max_memory_mb;
+    }
+    return command;
 }
 
 std::string usage() {
@@ -263,9 +302,14 @@ std::string usage() {
            "  --out <dir>              Directorio de salida (por defecto: output)\n"
            "  --no-export              No escribe el JSON ni la fila de benchmarks.csv\n"
            "\n"
+           "Opción global (cualquier comando):\n"
+           "  --max-memory-mb <MB>     Tope de memoria del proceso (0 = sin tope). También\n"
+           "                           con la variable URBAN_OS_MAX_MEMORY_MB. Por defecto:\n"
+           "                           75 % de la RAM física (Windows y Linux).\n"
+           "\n"
            "Códigos de salida: 0 ok, 1 error interno, 2 uso incorrecto, 3 datos (archivo\n"
            "faltante o inválido), 4 algoritmo no implementado, 5 el algoritmo no pudo\n"
-           "resolver la entrada, 6 error al exportar.\n"
+           "resolver la entrada, 6 error al exportar, 7 memoria insuficiente.\n"
            "\n"
            "Ejemplo:\n"
            "  urban_os run dijkstra --param origin=1 --param destination=5 --repeat 10\n";
@@ -282,6 +326,7 @@ int exit_code_for(core::ErrorCode code) noexcept {
         case ErrorCode::NotImplemented: return kExitNotImplemented;
         case ErrorCode::AlgorithmError: return kExitAlgorithm;
         case ErrorCode::OutputError: return kExitOutput;
+        case ErrorCode::OutOfMemory: return kExitOutOfMemory;
         case ErrorCode::Internal: return kExitInternal;
     }
     return kExitInternal;

@@ -3,18 +3,47 @@
 #include "cli/args.hpp"
 #include "cli/menu.hpp"
 #include "cli/runner.hpp"
+#include "urban/core/memory_limit.hpp"
 #include "urban/core/platform.hpp"
 #include "urban/core/registry.hpp"
 #include "urban/modules/all.hpp"
 
 namespace urban::cli {
 
+namespace {
+
+bool needs_memory_limit(CommandKind kind) {
+    return kind == CommandKind::Run || kind == CommandKind::Validate ||
+           kind == CommandKind::Interactive;
+}
+
+}  // namespace
+
 int run_app(const std::vector<std::string>& args, std::istream& in, std::ostream& out,
-            std::ostream& err) {
+            std::ostream& err, bool apply_process_limits) {
     auto command = parse_args(args);
     if (!command) {
         print_error(command.error(), err);
         return exit_code_for(command.error().code);
+    }
+
+    // Tope de memoria del proceso (ver include/urban/core/memory_limit.hpp).
+    // Solo lo aplica el ejecutable real: las pruebas llaman run_app sin tocar
+    // los límites del proceso de pruebas.
+    if (apply_process_limits && needs_memory_limit(command->kind)) {
+        const core::MemoryLimitRequest request{command->max_memory_mb,
+                                               core::memory_limit_env_value()};
+        auto plan =
+            core::plan_memory_limit(request, core::physical_memory_mb(), core::sanitizers_enabled(),
+                                    core::memory_limit_supported());
+        if (!plan) {
+            print_error(plan.error(), err);
+            return exit_code_for(plan.error().code);
+        }
+        const core::MemoryLimit& applied = core::apply_memory_limit(*plan);
+        if (applied.source == core::MemoryLimitSource::Unavailable) {
+            err << "aviso: se continúa " << core::describe(applied) << '\n';
+        }
     }
 
     core::Registry registry;
