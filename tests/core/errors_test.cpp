@@ -21,11 +21,11 @@ TEST(Errors, FormatIncludesSourceLineAndCode) {
 }
 
 TEST(Errors, EveryCodeHasDistinctNamesAndLabels) {
-    const ErrorCode codes[] = {ErrorCode::InvalidArgument, ErrorCode::UnknownAlgorithm,
-                               ErrorCode::FileNotFound,    ErrorCode::IoError,
-                               ErrorCode::ParseError,      ErrorCode::ValidationError,
-                               ErrorCode::NotImplemented,  ErrorCode::AlgorithmError,
-                               ErrorCode::OutputError,     ErrorCode::Internal};
+    const ErrorCode codes[] = {
+        ErrorCode::InvalidArgument, ErrorCode::UnknownAlgorithm, ErrorCode::FileNotFound,
+        ErrorCode::IoError,         ErrorCode::ParseError,       ErrorCode::ValidationError,
+        ErrorCode::NotImplemented,  ErrorCode::AlgorithmError,   ErrorCode::OutputError,
+        ErrorCode::OutOfMemory,     ErrorCode::Internal};
     std::set<std::string> names;
     std::set<std::string> labels;
     for (const ErrorCode code : codes) {

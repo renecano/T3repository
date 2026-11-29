@@ -26,6 +26,7 @@ enum class ErrorCode {
     NotImplemented,    // stub: el algoritmo aún no se programa
     AlgorithmError,    // el algoritmo no puede resolver la entrada (p. ej. ciclo en un DAG)
     OutputError,       // no se pudo exportar el resultado
+    OutOfMemory,       // se agotó la memoria (o el tope de --max-memory-mb)
     Internal,          // error inesperado (bug)
 };
 

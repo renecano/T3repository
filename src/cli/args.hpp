@@ -12,6 +12,8 @@
 //   urban_os version | --version
 
 #include <cstddef>
+#include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -42,8 +44,9 @@ enum class CommandKind { Interactive, Help, Version, List, Validate, Run };
 
 struct Command {
     CommandKind kind = CommandKind::Interactive;
-    RunOptions run;      // run y validate (input_dir, files)
-    std::string module;  // list --module
+    RunOptions run;                              // run y validate (input_dir, files)
+    std::string module;                          // list --module
+    std::optional<std::uint64_t> max_memory_mb;  // --max-memory-mb (opción global)
 };
 
 // `args` excluye el nombre del programa (argv[0]).
@@ -59,6 +62,7 @@ inline constexpr int kExitData = 3;
 inline constexpr int kExitNotImplemented = 4;
 inline constexpr int kExitAlgorithm = 5;
 inline constexpr int kExitOutput = 6;
+inline constexpr int kExitOutOfMemory = 7;
 
 int exit_code_for(core::ErrorCode code) noexcept;
 

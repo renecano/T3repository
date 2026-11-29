@@ -39,6 +39,7 @@ urban_add_test(urban_core_tests
     core/errors_test.cpp
     core/json_writer_test.cpp
     core/loaders_test.cpp
+    core/memory_limit_test.cpp
     core/platform_test.cpp
     core/registry_test.cpp
     core/result_test.cpp
@@ -53,6 +54,52 @@ urban_add_test(urban_cli_tests
     cli/menu_test.cpp
     cli/runner_test.cpp
 )
+
+# --- Tope de memoria ---------------------------------------------------------
+# Ejecutable aparte (no GoogleTest): aplica un tope REAL de 256 MB a su propio
+# proceso, rebasa el tope a propósito y verifica el código 7 y el registro en el
+# Result. 77 = se omite (sanitizers o macOS, donde el tope se desactiva por diseño).
+add_executable(urban_memory_guard_probe cli/memory_guard_probe.cpp)
+target_link_libraries(urban_memory_guard_probe PRIVATE urban::cli)
+add_test(NAME cli.memory_guard.out_of_memory
+    COMMAND urban_memory_guard_probe "${PROJECT_SOURCE_DIR}/data/fixtures")
+set_tests_properties(cli.memory_guard.out_of_memory PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
+
+# El ejecutable real informa el tope que aplicó (flag, variable de entorno, 0).
+if(URBAN_SANITIZERS OR APPLE)
+    set(_urban_flag_regex "Tope memoria: +sin tope")
+    set(_urban_env_regex "Tope memoria: +sin tope")
+else()
+    set(_urban_flag_regex "Tope memoria: +256 MB \\(--max-memory-mb\\)")
+    set(_urban_env_regex "Tope memoria: +300 MB \\(URBAN_OS_MAX_MEMORY_MB\\)")
+endif()
+add_test(NAME cli.memory_guard.flag
+    COMMAND urban_os run dijkstra --max-memory-mb 256 --param origin=1 --param destination=5
+        --repeat 1 --no-export
+    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+set_tests_properties(cli.memory_guard.flag PROPERTIES PASS_REGULAR_EXPRESSION "${_urban_flag_regex}")
+
+add_test(NAME cli.memory_guard.env
+    COMMAND urban_os run dijkstra --param origin=1 --param destination=5 --repeat 1 --no-export
+    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+set_tests_properties(cli.memory_guard.env PROPERTIES
+    ENVIRONMENT "URBAN_OS_MAX_MEMORY_MB=300"
+    PASS_REGULAR_EXPRESSION "${_urban_env_regex}")
+
+add_test(NAME cli.memory_guard.disabled
+    COMMAND urban_os run dijkstra --max-memory-mb 0 --param origin=1 --param destination=5
+        --repeat 1 --no-export
+    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+set_tests_properties(cli.memory_guard.disabled PROPERTIES
+    PASS_REGULAR_EXPRESSION "Tope memoria: +sin tope")
+
+# Valor inválido en la variable de entorno: uso incorrecto (código 2), nunca se ignora.
+add_test(NAME cli.memory_guard.invalid_env
+    COMMAND urban_os run dijkstra --param origin=1 --param destination=5 --no-export
+    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+set_tests_properties(cli.memory_guard.invalid_env PROPERTIES
+    ENVIRONMENT "URBAN_OS_MAX_MEMORY_MB=mucho"
+    WILL_FAIL TRUE)
 
 # --- Módulos -----------------------------------------------------------------
 # Cada carpeta tests/modules/<modulo>/ con su propio CMakeLists.txt se agrega

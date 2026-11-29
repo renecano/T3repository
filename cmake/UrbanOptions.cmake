@@ -46,6 +46,9 @@ if(URBAN_SANITIZERS)
     set(_urban_san_flags -fsanitize=address,undefined -fno-omit-frame-pointer
                          -fno-sanitize-recover=all)
     add_compile_options(${_urban_san_flags})
+    # El tope de memoria (src/core/memory_limit.cpp) se desactiva con sanitizers:
+    # ASan reserva terabytes de memoria virtual y chocaría con RLIMIT_AS.
+    add_compile_definitions(URBAN_SANITIZERS_ENABLED=1)
     add_link_options(-fsanitize=address,undefined)
     message(STATUS "Urban OS: ASan + UBSan habilitados")
 endif()

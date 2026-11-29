@@ -3,6 +3,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <new>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -42,6 +43,10 @@ Expected<AlgorithmOutput> fake_throws(const RunContext&) {
     throw std::runtime_error("explota a propósito");
 }
 
+Expected<AlgorithmOutput> fake_out_of_memory(const RunContext&) {
+    throw std::bad_alloc();
+}
+
 Expected<AlgorithmOutput> fake_algorithm_error(const RunContext&) {
     return make_error(ErrorCode::AlgorithmError, "el grafo tiene un ciclo");
 }
@@ -79,6 +84,7 @@ Registry fake_registry() {
     };
     add("fake_success", &fake_success);
     add("fake_throws", &fake_throws);
+    add("fake_out_of_memory", &fake_out_of_memory);
     add("fake_algorithm_error", &fake_algorithm_error);
     add("fake_undeclared_input", &fake_undeclared_input);
     return registry;
@@ -128,6 +134,32 @@ TEST(Runner, ExceptionsBecomeInternalErrors) {
     auto undeclared = execute_run(registry, fixture_run("fake_undeclared_input"));
     ASSERT_FALSE(undeclared);
     EXPECT_TRUE(contains(undeclared.error().message, "sin declararla"));
+}
+
+TEST(Runner, OutOfMemoryHasItsOwnCodeAndExplainsTheLimit) {
+    const Registry registry = fake_registry();
+    auto result = execute_run(registry, fixture_run("fake_out_of_memory"));
+    ASSERT_FALSE(result);
+    EXPECT_EQ(result.error().code, ErrorCode::OutOfMemory);
+    EXPECT_TRUE(contains(result.error().message, "fake_out_of_memory"));
+    // El proceso de pruebas no aplica tope: el mensaje lo dice explícitamente.
+    EXPECT_TRUE(contains(result.error().message, "sin tope")) << result.error().message;
+
+    std::ostringstream out;
+    std::ostringstream err;
+    EXPECT_EQ(command_run(registry, fixture_run("fake_out_of_memory"), out, err), kExitOutOfMemory);
+    EXPECT_TRUE(contains(err.str(), "memoria insuficiente")) << err.str();
+}
+
+TEST(Runner, ResultRecordsTheMemoryLimitInEffect) {
+    const Registry registry = fake_registry();
+    auto result = execute_run(registry, fixture_run("fake_success"));
+    ASSERT_TRUE(result) << format_error(result.error());
+    EXPECT_EQ(result->memory_limit.source, MemoryLimitSource::NotApplied);
+
+    std::ostringstream out;
+    print_result(*result, out);
+    EXPECT_TRUE(contains(out.str(), "Tope memoria:")) << out.str();
 }
 
 TEST(Runner, CommandRunMapsErrorsToExitCodes) {

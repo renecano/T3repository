@@ -4,10 +4,12 @@
 #include <exception>
 #include <iomanip>
 #include <new>
+#include <optional>
 #include <sstream>
 #include <system_error>
 
 #include "urban/core/loaders.hpp"
+#include "urban/core/memory_limit.hpp"
 #include "urban/core/platform.hpp"
 #include "urban/core/timer.hpp"
 
@@ -49,10 +51,7 @@ core::Expected<core::AlgorithmOutput> invoke_safely(const core::AlgorithmInfo& a
     try {
         return algorithm.run(ctx);
     } catch (const std::bad_alloc&) {
-        return make_error(
-            ErrorCode::Internal,
-            "memoria insuficiente durante '" + algorithm.name +
-                "' (reduce el tamaño de la entrada o revisa la estimación de memoria)");
+        return out_of_memory_error("durante '" + algorithm.name + "'");
     } catch (const std::exception& ex) {
         return make_error(ErrorCode::Internal,
                           "excepción no controlada en '" + algorithm.name + "': " + ex.what());
@@ -84,6 +83,19 @@ core::Expected<core::DatasetSpec> build_spec(const RunOptions& options,
 
 }  // namespace
 
+core::Error out_of_memory_error(const std::string& during) {
+    const core::MemoryLimit& limit = core::current_memory_limit();
+    std::string message = "se agotó la memoria " + during;
+    if (limit.active) {
+        message += " con el tope de " + core::describe(limit) +
+                   ". Reduce la entrada o sube el tope con --max-memory-mb o " +
+                   core::kMemoryLimitEnvVar;
+    } else {
+        message += " (" + core::describe(limit) + "). Reduce el tamaño de la entrada";
+    }
+    return make_error(ErrorCode::OutOfMemory, std::move(message));
+}
+
 std::string module_label(const core::ModuleInfo& module) {
     return "Módulo " + std::to_string(module.number) + " – " + module.title;
 }
@@ -104,7 +116,13 @@ core::Expected<core::Result> execute_run(const core::Registry& registry,
     if (!spec) {
         return spec.error();
     }
-    auto dataset = core::load_dataset(*spec, algorithm->inputs);
+    std::optional<core::Expected<core::Dataset>> loaded;
+    try {
+        loaded.emplace(core::load_dataset(*spec, algorithm->inputs));
+    } catch (const std::bad_alloc&) {
+        return out_of_memory_error("al cargar los datos de '" + algorithm->name + "'");
+    }
+    auto& dataset = *loaded;
     if (!dataset) {
         return dataset.error();
     }
@@ -142,6 +160,7 @@ core::Expected<core::Result> execute_run(const core::Registry& registry,
     result.solution = std::move(last.solution);
     result.summary = std::move(last.summary);
     result.environment = core::build_info();
+    result.memory_limit = core::current_memory_limit();
     return result;
 }
 
@@ -170,6 +189,7 @@ void print_result(const core::Result& result, std::ostream& out) {
         << " de calentamiento)\n";
     out << "Ingesta (ms):   " << format_ms(result.load_ms) << '\n';
     out << "Memoria est.:   " << result.estimated_bytes << " bytes\n";
+    out << "Tope memoria:   " << core::describe(result.memory_limit) << '\n';
     if (!result.metrics.empty()) {
         out << "Métricas:\n";
         for (const core::json::Member& metric : result.metrics) {

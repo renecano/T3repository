@@ -13,6 +13,7 @@ const char* to_string(ErrorCode code) noexcept {
         case ErrorCode::NotImplemented: return "not_implemented";
         case ErrorCode::AlgorithmError: return "algorithm_error";
         case ErrorCode::OutputError: return "output_error";
+        case ErrorCode::OutOfMemory: return "out_of_memory";
         case ErrorCode::Internal: return "internal";
     }
     return "internal";
@@ -29,6 +30,7 @@ const char* user_label(ErrorCode code) noexcept {
         case ErrorCode::NotImplemented: return "no implementado";
         case ErrorCode::AlgorithmError: return "el algoritmo no pudo resolver la entrada";
         case ErrorCode::OutputError: return "error al exportar";
+        case ErrorCode::OutOfMemory: return "memoria insuficiente";
         case ErrorCode::Internal: return "error interno";
     }
     return "error interno";

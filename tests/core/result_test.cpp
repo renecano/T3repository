@@ -37,9 +37,24 @@ Result sample_result() {
     return result;
 }
 
+TEST(Result, JsonRecordsTheAppliedMemoryLimit) {
+    Result result = sample_result();
+    result.memory_limit.active = true;
+    result.memory_limit.limit_mb = 512;
+    result.memory_limit.physical_mb = 8000;
+    result.memory_limit.source = MemoryLimitSource::Flag;
+    const std::string text = json::to_string(to_json(result), 0);
+    EXPECT_TRUE(contains(text,
+                         "\"memory_limit\":{\"active\":true,\"limit_mb\":512,"
+                         "\"physical_mb\":8000,\"source\":\"flag\"}"))
+        << text;
+}
+
 TEST(Result, JsonContainsAllSchemaFields) {
     const std::string text = json::to_string(to_json(sample_result()), 0);
-    for (const char* field : {"\"schema_version\":1",
+    for (const char* field : {"\"schema_version\":2",
+                              "\"memory_limit\":{\"active\":false,\"limit_mb\":null,"
+                              "\"physical_mb\":null,\"source\":\"not_applied\"}",
                               "\"algorithm\":\"dijkstra\"",
                               "\"module\":\"routing\"",
                               "\"timestamp_utc\":\"2026-11-16T20:53:07.123Z\"",

@@ -60,6 +60,13 @@ json::Value to_json(const Result& result) {
     root.set("metrics", json::Value(result.metrics));
     root.set("solution", result.solution);
     root.set("summary", std::move(summary));
+    const MemoryLimit& limit = result.memory_limit;
+    root.set("memory_limit",
+             json::object({{"active", limit.active},
+                           {"limit_mb", limit.active ? json::Value(limit.limit_mb) : json::Value()},
+                           {"physical_mb",
+                            limit.physical_mb > 0 ? json::Value(limit.physical_mb) : json::Value()},
+                           {"source", to_string(limit.source)}}));
     root.set("environment", json::object({{"urban_os_version", result.environment.version},
                                           {"build_type", result.environment.build_type},
                                           {"compiler", result.environment.compiler},

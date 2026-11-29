@@ -185,6 +185,36 @@ sobre ellos.
   queda marcada `synthetic=true`.
 - `timing.samples` guarda todas las muestras, no solo los agregados.
 
+### Tope de memoria del proceso
+
+Problema: sin tope, una corrida que crece de más (p. ej. una salida O(V²))
+agota la RAM y el archivo de paginación de **todo el sistema**. La máquina se
+congela y el sistema operativo termina el proceso sin que el CLI alcance a
+reportar nada. Se observó en la revisión del PR #8: con 20 000 vértices, un
+minuto sin responder y luego *segmentation fault*.
+
+Decisión: `urban_os` se impone un tope al arrancar (`include/urban/core/memory_limit.hpp`):
+
+| Aspecto | Decisión |
+|---|---|
+| Valor | `--max-memory-mb` > `URBAN_OS_MAX_MEMORY_MB` > 75 % de la RAM física; `0` = sin tope; de 64 MB a 1 PB |
+| Windows | Job Object con `JOB_OBJECT_LIMIT_PROCESS_MEMORY` (memoria comprometida del proceso) |
+| Linux | `setrlimit(RLIMIT_AS)` (espacio de direcciones virtual) |
+| macOS | no soportado: el kernel no aplica `RLIMIT_AS`; se registra `source = unsupported` |
+| Sanitizers | desactivado siempre (`URBAN_SANITIZERS_ENABLED`): ASan reserva terabytes de memoria virtual |
+| Al rebasarlo | la asignación falla dentro del proceso → `std::bad_alloc` → `ErrorCode::OutOfMemory` → **"memoria insuficiente"** con el tope usado y **código de salida 7**. Aplica al algoritmo, a la carga de datos y a `main` |
+| Evidencia | consola (`Tope memoria:`) y JSON (`memory_limit`: `active`, `limit_mb`, `physical_mb`, `source`) |
+| Si el sistema lo rechaza | se continúa sin tope, con aviso en consola y `source = unavailable` |
+
+El tope lo aplica solo el ejecutable (`run_app(..., apply_process_limits=true)`):
+las pruebas unitarias corren sin tope. La prueba `cli.memory_guard.out_of_memory`
+es un ejecutable aparte que sí aplica un tope real de 256 MB, lo rebasa a
+propósito y verifica el código 7 y el registro en el `Result`.
+
+La función que decide el tope (`plan_memory_limit`) es pura y se prueba en
+unidad. La que lo aplica (`apply_memory_limit`) es la única que depende de la
+plataforma.
+
 ### Portabilidad
 
 - C++17 estricto (`CMAKE_CXX_EXTENSIONS OFF`), `-Wall -Wextra -Wpedantic` y
