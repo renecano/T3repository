@@ -4,6 +4,7 @@ add_library(urban_core STATIC
     core/errors.cpp
     core/json_writer.cpp
     core/loaders.cpp
+    core/memory_limit.cpp
     core/platform.cpp
     core/records.cpp
     core/registry.cpp
