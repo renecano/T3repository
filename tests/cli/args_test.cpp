@@ -138,8 +138,52 @@ TEST(Args, UnknownCommand) {
 TEST(Args, UsageMentionsCommandsAndInputKinds) {
     const std::string text = usage();
     for (const char* needle : {"list", "run", "validate", "--repeat", "--param", "--file", "nodes",
-                               "tsp_matrix", "colonies", "Códigos de salida"}) {
+                               "tsp_matrix", "colonies", "Códigos de salida", "--max-memory-mb",
+                               "URBAN_OS_MAX_MEMORY_MB", "7 memoria insuficiente"}) {
         EXPECT_TRUE(contains(text, needle)) << needle;
+    }
+}
+
+TEST(Args, MaxMemoryIsAGlobalOptionInAnyPosition) {
+    EXPECT_FALSE(parse_args({"list"})->max_memory_mb.has_value());
+
+    auto before = parse_args({"--max-memory-mb", "2048", "run", "kruskal"});
+    ASSERT_TRUE(before) << before.error().message;
+    EXPECT_EQ(before->kind, CommandKind::Run);
+    EXPECT_EQ(before->run.algorithm, "kruskal");
+    EXPECT_EQ(before->max_memory_mb, 2048U);
+
+    auto after = parse_args({"run", "dijkstra", "--param", "origin=1", "--max-memory-mb=512"});
+    ASSERT_TRUE(after) << after.error().message;
+    EXPECT_EQ(after->max_memory_mb, 512U);
+    ASSERT_EQ(after->run.params.size(), 1U);
+
+    auto validate = parse_args({"validate", "--max-memory-mb", "0"});
+    ASSERT_TRUE(validate);
+    EXPECT_EQ(validate->max_memory_mb, 0U);
+
+    // Solo la opción: menú interactivo con tope.
+    auto interactive = parse_args({"--max-memory-mb", "1024"});
+    ASSERT_TRUE(interactive);
+    EXPECT_EQ(interactive->kind, CommandKind::Interactive);
+    EXPECT_EQ(interactive->max_memory_mb, 1024U);
+}
+
+TEST(Args, MaxMemoryRejectsInvalidValues) {
+    const std::vector<Args> invalid = {
+        {"run", "kruskal", "--max-memory-mb"},
+        {"run", "kruskal", "--max-memory-mb", "--repeat", "3"},
+        {"run", "kruskal", "--max-memory-mb", "abc"},
+        {"run", "kruskal", "--max-memory-mb", "-5"},
+        {"run", "kruskal", "--max-memory-mb", "10"},  // menor que el mínimo
+        {"run", "kruskal", "--max-memory-mb=1.5"},
+        {"--max-memory-mb", "512", "run", "kruskal", "--max-memory-mb", "1024"},
+    };
+    for (const Args& args : invalid) {
+        auto command = parse_args(args);
+        ASSERT_FALSE(command) << args.back();
+        EXPECT_EQ(command.error().code, ErrorCode::InvalidArgument);
+        EXPECT_TRUE(contains(command.error().message, "--max-memory-mb"));
     }
 }
 
@@ -153,6 +197,8 @@ TEST(Args, ExitCodes) {
     EXPECT_EQ(exit_code_for(ErrorCode::NotImplemented), kExitNotImplemented);
     EXPECT_EQ(exit_code_for(ErrorCode::AlgorithmError), kExitAlgorithm);
     EXPECT_EQ(exit_code_for(ErrorCode::OutputError), kExitOutput);
+    EXPECT_EQ(exit_code_for(ErrorCode::OutOfMemory), kExitOutOfMemory);
+    EXPECT_EQ(kExitOutOfMemory, 7);
     EXPECT_EQ(exit_code_for(ErrorCode::Internal), kExitInternal);
 }
 
