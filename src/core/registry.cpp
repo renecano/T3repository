@@ -101,8 +101,12 @@ Expected<ParamMap> resolve_params(const std::vector<ParamSpec>& specs,
                                   const std::vector<std::pair<std::string, std::string>>& given) {
     ParamMap params;
     for (const auto& [name, value] : given) {
+        // C++17 no permite capturar un structured binding en una lambda (es
+        // extensión de C++20; Clang lo marca con -Wc++20-extensions): se captura
+        // una referencia normal.
+        const std::string& wanted = name;
         const auto spec = std::find_if(specs.begin(), specs.end(),
-                                       [&name](const ParamSpec& s) { return s.name == name; });
+                                       [&wanted](const ParamSpec& s) { return s.name == wanted; });
         if (spec == specs.end()) {
             std::string known;
             for (const ParamSpec& s : specs) {
