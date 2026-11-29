@@ -189,7 +189,8 @@ void print_result(const core::Result& result, std::ostream& out) {
         }
     }
     if (result.dataset.synthetic) {
-        out << "AVISO: se usaron datos SINTÉTICOS (data/fixtures). Sirven para pruebas, no como "
+        out << "AVISO: se usaron datos SINTÉTICOS (directorio con SYNTHETIC.md). Sirven para "
+               "pruebas, no como "
                "evidencia de resultados.\n";
     }
     if (result.environment.build_type == "Debug") {
