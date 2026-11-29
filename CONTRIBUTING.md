@@ -89,8 +89,9 @@ perf(logistics): reduce memoria de knapsack_01 de O(nW) a O(W) para el valor
 2. Implementa, prueba y mide localmente (ver *Antes de abrir el PR*).
 3. Abre el PR hacia `main` llenando **toda** la plantilla: complejidad con
    justificación, cómo se probó y evidencia de tiempos en Release.
-4. El CI debe quedar en verde en los 4 jobs: `build-test (linux-gcc)`,
-   `build-test (windows-msvc)`, `sanitizers (asan-ubsan)` y `format (clang-format)`.
+4. El CI debe quedar en verde en los 5 jobs: `build-test (linux-gcc)`,
+   `build-test (linux-clang)`, `build-test (windows-msvc)`, `sanitizers (asan-ubsan)`
+   y `format (clang-format)`.
 5. **Solo el Integration Architect (René Cano, `@renecano`, dueño en
    `CODEOWNERS`) aprueba y fusiona.** Si pide cambios, se corrigen en la misma rama.
 6. Tras fusionar, se borra la rama.

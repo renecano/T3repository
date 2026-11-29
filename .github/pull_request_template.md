@@ -49,6 +49,6 @@ urban_os run <algoritmo> --input <dir> --param ... --repeat 10 --warmup 2
 - [ ] Complejidad temporal y espacial justificada arriba y consistente con el registro.
 - [ ] Sin advertencias del compilador (`-Wall -Wextra -Wpedantic` / `/W4`).
 - [ ] `python scripts/format.py --check` pasa.
-- [ ] CI en verde (los 4 jobs).
+- [ ] CI en verde (los 5 jobs).
 - [ ] Commits semánticos (`feat:`, `fix:`, `test:`, ...).
 - [ ] Solo toqué archivos de mi módulo (y docs si aplica).

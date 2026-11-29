@@ -2,6 +2,7 @@
 #
 # Nombres de job ESTABLES (márcalos como requeridos en la protección de main):
 #   build-test (linux-gcc)
+#   build-test (linux-clang)
 #   build-test (windows-msvc)
 #   sanitizers (asan-ubsan)
 #   format (clang-format)
@@ -39,6 +40,11 @@ jobs:
           - name: linux-gcc
             os: ubuntu-latest
             configure: -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=g++
+          # Clang detecta extensiones que GCC y MSVC aceptan en silencio (p. ej.
+          # -Wc++20-extensions); varios integrantes compilan con Apple Clang.
+          - name: linux-clang
+            os: ubuntu-latest
+            configure: -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++
           - name: windows-msvc
             os: windows-latest
             # Generador por defecto en Windows = Visual Studio más reciente (MSVC).
