@@ -283,7 +283,7 @@ temporal + renombrado).
 
 ```json
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "algorithm": "dijkstra",
   "module": "routing",
   "module_title": "Módulo 2 – Ruteo de emergencias",
@@ -313,6 +313,12 @@ temporal + renombrado).
   "metrics": { "…": "métricas propias del algoritmo" },
   "solution": { "…": "estructura propia del algoritmo" },
   "summary": ["líneas legibles"],
+  "memory_limit": {
+    "active": true,
+    "limit_mb": 6015,
+    "physical_mb": 8020,
+    "source": "default"
+  },
   "environment": {
     "urban_os_version": "0.1.0",
     "build_type": "Release",
@@ -333,7 +339,11 @@ Los valores numéricos de este ejemplo son ilustrativos, no medidos.
 | `load_ms` | Ingesta y validación de los CSV, medida una sola vez y fuera de `timing`. |
 | `estimated_bytes` | Memoria de las estructuras propias del algoritmo, estimada por el módulo. |
 | `metrics` | Métricas extra (p. ej. `pruned_branches` en TSP). |
+| `memory_limit` | Tope de memoria vigente en la corrida (desde v2). `source`: `default` (75 % de la RAM), `flag` (`--max-memory-mb`), `env` (`URBAN_OS_MAX_MEMORY_MB`), `disabled` (0), `sanitizers`, `unsupported` (macOS), `unavailable` (el sistema lo rechazó). `limit_mb` es `null` si no hay tope. |
 | `environment.build_type` | Si dice `Debug`, los tiempos no son evidencia. |
+
+Historial del esquema: **v1** versión inicial; **v2** agrega `memory_limit`. Las
+columnas de `benchmarks.csv` no cambiaron.
 
 ### `output/benchmarks.csv` (acumulativo)
 
@@ -360,9 +370,10 @@ niega a escribir en lugar de mezclar esquemas.
 | Código | Significado |
 |---:|---|
 | 0 | éxito |
-| 1 | error interno (excepción atrapada, memoria insuficiente) |
+| 1 | error interno (excepción no esperada atrapada) |
 | 2 | uso incorrecto (argumentos, parámetros, algoritmo desconocido) |
 | 3 | datos: archivo faltante, CSV mal formado o fuera de contrato |
 | 4 | algoritmo no implementado (stub) |
 | 5 | el algoritmo no pudo resolver la entrada (p. ej. ciclo en un DAG) |
 | 6 | error al exportar resultados |
+| 7 | memoria insuficiente: se rebasó el tope de memoria (o la memoria del sistema); el mensaje incluye el tope usado |

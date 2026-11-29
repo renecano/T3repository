@@ -149,6 +149,25 @@ urban_os help
 | `--warmup N` | corridas de calentamiento sin medir (por defecto 0) |
 | `--out <dir>` | directorio de salida (por defecto `output`) |
 | `--no-export` | no escribe JSON ni `benchmarks.csv` |
+| `--max-memory-mb <MB>` | **opción global** (cualquier comando, también el menú): tope de memoria del proceso. `0` = sin tope |
+
+**Tope de memoria.** Para que un algoritmo que crece de más no congele la
+máquina (la laptop de referencia del equipo tiene 8 GB), `urban_os` se pone un
+tope de memoria al arrancar. Si un algoritmo o la carga de datos lo rebasa, la
+corrida termina con **"memoria insuficiente"**, el tope usado y el **código de
+salida 7**, sin colapsar.
+
+| Origen del tope | Prioridad |
+|---|---|
+| `--max-memory-mb <MB>` | 1 (gana) |
+| variable de entorno `URBAN_OS_MAX_MEMORY_MB` | 2 |
+| 75 % de la RAM física | 3 (por defecto) |
+
+Valores válidos: `0` (sin tope) o de 64 MB a 1 PB. Un valor inválido, incluso en
+la variable de entorno, es un error de uso (código 2): nunca se ignora en
+silencio. Funciona en Windows (Job Object) y Linux (`setrlimit`). En macOS y en
+las compilaciones con sanitizers queda desactivado. La consola muestra el tope en
+la línea `Tope memoria:` y el JSON lo registra en `memory_limit`.
 
 Cada corrida exportada genera `output/<algoritmo>_<timestamp>.json` y agrega
 una fila a `output/benchmarks.csv`. Esquemas en
@@ -156,7 +175,7 @@ una fila a `output/benchmarks.csv`. Esquemas en
 
 **Códigos de salida:** 0 ok · 1 error interno · 2 uso incorrecto · 3 datos
 (faltantes o inválidos) · 4 no implementado · 5 el algoritmo no pudo resolver la
-entrada · 6 error al exportar. El programa nunca colapsa: todo error se reporta
+entrada · 6 error al exportar · 7 memoria insuficiente. El programa nunca colapsa: todo error se reporta
 con mensaje claro y archivo/línea cuando aplica.
 
 ## Mapa del repositorio
@@ -234,9 +253,12 @@ Lo que **hoy** no hace o no está verificado:
   memoria del proceso.
 - Todos los registros de las entradas se mantienen en memoria (O(n + m)): bien
   para una ciudad, no para un país.
-- Compilación y pruebas verificadas localmente solo con **GCC 16.1 (MinGW-w64
-  UCRT64) en Windows**, en Release y Debug. MSVC, GCC en Linux y los
-  sanitizadores se verifican hasta que corra el CI en GitHub.
+- El tope de memoria no existe en macOS (el kernel no aplica `RLIMIT_AS`) ni en
+  las compilaciones con sanitizers. Ahí, una corrida que agote la memoria de
+  todo el sistema puede terminar sin mensaje. En Linux el tope limita el espacio
+  de direcciones virtual, que es algo mayor que la memoria realmente usada.
+- Compilación y pruebas: en el CI con GCC y Clang (Linux) y MSVC (Windows), más
+  ASan/UBSan; localmente con GCC 16.1 (MinGW-w64 UCRT64) en Windows.
 
 ## Equipo y roles
 
