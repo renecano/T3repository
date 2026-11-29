@@ -51,6 +51,7 @@
 #include <cstddef>
 #include <limits>
 #include <string>
+#include <utility>  // std::move
 #include <vector>
 
 #include "urban/core/registry.hpp"
@@ -100,7 +101,7 @@ core::Expected<core::AlgorithmOutput> run_dag_shortest_path(const core::RunConte
         }
     }
 
-    // Orden topológico (Kahn) 
+    // Orden topológico (Kahn)
     // in_degree[v]: cuántas flechas llegan a v y todavía no se han "borrado".
     // Un vértice con grado 0 ya no depende de nadie y puede ir en el orden. O(V + E).
     std::vector<std::size_t> in_degree(n, 0);
@@ -147,7 +148,7 @@ core::Expected<core::AlgorithmOutput> run_dag_shortest_path(const core::RunConte
                                     std::to_string(g.id_of(stuck)) + ")");
     }
 
-    // Relajación en orden topológico 
+    // Relajación en orden topológico
     // Al llegar a u, todas las flechas que entran a u ya se revisaron (vienen de
     // vértices anteriores en `order`), así que dist[u] ya es final: basta una
     // sola pasada, sin heap. Por eso los pesos negativos no estorban. O(V + E).
@@ -202,12 +203,15 @@ core::Expected<core::AlgorithmOutput> run_dag_shortest_path(const core::RunConte
     std::vector<std::string> lines;
     for (const std::size_t v : destinations) {
         const bool reachable = dist[v] != unreached;
+        // {target, reachable, cost, path}; se arma campo por campo con set().
+        core::json::Value entry = core::json::object();
+        entry.set("target", g.id_of(v));
+        entry.set("reachable", reachable);
         if (!reachable) {
             // Sin camino no es un error: es una respuesta válida.
-            results.push_back(core::json::object({{"target", g.id_of(v)},
-                                                  {"reachable", false},
-                                                  {"cost", nullptr},
-                                                  {"path", core::json::Array{}}}));
+            entry.set("cost", nullptr);
+            entry.set("path", core::json::Array{});
+            results.push_back(std::move(entry));
             lines.push_back("Sin camino: el vértice " + std::to_string(g.id_of(v)) +
                             " no se alcanza desde " + std::to_string(source_id));
             continue;
@@ -230,8 +234,9 @@ core::Expected<core::AlgorithmOutput> run_dag_shortest_path(const core::RunConte
             }
             route_text += std::to_string(path[i]);
         }
-        results.push_back(core::json::object(
-            {{"target", g.id_of(v)}, {"reachable", true}, {"cost", dist[v]}, {"path", path_json}}));
+        entry.set("cost", dist[v]);
+        entry.set("path", std::move(path_json));
+        results.push_back(std::move(entry));
         lines.push_back(std::to_string(g.id_of(v)) + ": costo " +
                         core::json::format_number(dist[v]) + " · " + route_text);
     }
