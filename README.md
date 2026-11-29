@@ -195,7 +195,7 @@ Documentación:
 | `data/sample/` | `nodos.csv` (15 nodos), `calles.csv` (22 calles) | profesor del curso | sí (sin modificar) |
 | `data/sample/traffic_logs.txt` | log de tráfico del Módulo 1 | profesor del curso | **no** (módulo descartado) |
 | `data/fixtures/` | suministros, matriz TSP, estaciones, colonias, capacidades, DAG | **sintéticos**, hechos por el equipo | sí; **no son evidencia** |
-| `data/demo/` (por crear) | estaciones de demo derivadas de `nodos.csv` (nodos 7, 9, 14) | script de Data & QA | sí |
+| `data/demo/` | estaciones de demo derivadas de `nodos.csv` (nodos 7, 9, 14) | `scripts/data/make_demo_stations.py` (Data & QA) | sí |
 | `data/raw/` | descargas crudas | OpenStreetMap (ODbL), INEGI DENUE | no |
 | `data/large/` | datasets convertidos grandes | derivados de `data/raw/` con scripts | no |
 
@@ -304,7 +304,8 @@ nombres de rama siguen la convención de [`CONTRIBUTING.md`](CONTRIBUTING.md#ram
 
 ### Data & QA — Alberto Guillen
 
-- [ ] Script que genere `data/demo/estaciones.csv` desde `nodos.csv` — Alberto Guillen · `data/demo-stations`
+- [x] Script que genere `data/demo/estaciones.csv` desde `nodos.csv` — Alberto Guillen · `data/demo-stations`
+- [x] Generador sintético de 10³ a 10⁶ validado contra el contrato (para las pruebas de estrés) — Alberto Guillen · `data/datasets`
 - [ ] Tabla de capacidad por carril con cita del HCM — Alberto Guillen · `data/hcm-capacities`
 - [ ] Descarga y conversión de OSM al contrato de calles — Alberto Guillen · `data/osm-ingest`
 - [ ] Descarga y conversión del DENUE al contrato de estaciones — Alberto Guillen · `data/denue-ingest`
