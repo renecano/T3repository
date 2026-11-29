@@ -2,4 +2,5 @@
 urban_add_test(urban_routing_tests
     min_heap_test.cpp
     dijkstra_test.cpp
+    dag_shortest_path_test.cpp
 )
