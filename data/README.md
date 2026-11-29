@@ -10,7 +10,7 @@ de dónde sale cada dataset, cómo se reproduce y qué limpieza se le aplicó.
 |---|---|---|---|
 | `sample/` | datos del profesor (`nodos.csv`, `calles.csv`), **sin modificar** | sí | sí |
 | `fixtures/` | casos pequeños hechos a mano para pruebas | **no** (`SYNTHETIC.md`) | sí |
-| `demo/` | estaciones de demo derivadas de `sample/nodos.csv` | sí (derivado) | sí — *rama `data/demo-stations`* |
+| `demo/` | estaciones de demo derivadas de `sample/nodos.csv` | sí (derivado) | sí |
 | `raw/` | descargas crudas (OSM, DENUE) | — | no |
 | `large/` | datasets convertidos grandes y sintéticos de estrés | según su `SOURCE.md` / `SYNTHETIC.md` | no |
 
@@ -74,6 +74,27 @@ Medido en una MacBook (Apple Silicon, Python 3.15), n = 10⁶: 16 s para generar
 
 Ver [`docs/data-findings.md`](../docs/data-findings.md) (hashes, CRLF, hallazgo 1↔7).
 No se limpia ni se modifica.
+
+### Estaciones de demo — `demo/estaciones.csv` · `scripts/data/make_demo_stations.py`
+
+Estaciones del Módulo 5 para la demo y las pruebas pequeñas, derivadas de
+`sample/nodos.csv` (que no se modifica). El script elige los nodos cuyo `Nombre`
+contiene una palabra clave y les asigna `Tipo`: `bomberos` → `bomberos`,
+`cruz roja` → `cruz_roja`, `hospital` → `hospital`, sin distinguir mayúsculas.
+No hay ningún ID fijo en el código. Con los datos del profesor salen 7 (Hospital
+General), 9 (Estación de Bomberos Sur) y 14 (Cruz Roja). `ID` es el ID del nodo y
+las coordenadas se copian como texto, sin reformatear.
+
+```sh
+python3 -I scripts/data/make_demo_stations.py           # regenera y valida
+python3 -I scripts/data/make_demo_stations.py --check   # lo que corre ctest
+```
+
+**Limpieza:** se descartan los 12 nodos que no son servicio de emergencia (el
+script lo reporta). La prueba `qa.data.demo_stations_up_to_date` falla si el
+archivo versionado deja de coincidir con lo que deriva el script, y
+`qa.run.voronoi_locate_demo` corre `voronoi_locate` sobre estas estaciones;
+mientras el algoritmo sea stub aparece como *Skipped*.
 
 ### OpenStreetMap, INEGI DENUE, capacidades HCM
 
