@@ -77,6 +77,26 @@ std::vector<NodeId> path_of(const Value& destination) {
     return ids_of(*destination.find("path"));
 }
 
+// Sin target cada destino trae {target, cost, previous}. Reconstruye el camino
+// a cada destino siguiendo previous hasta source (previous = null).
+std::map<NodeId, std::vector<NodeId>> paths_from_previous(const Array& destinations) {
+    std::map<NodeId, const Value*> previous;
+    for (const Value& d : destinations) {
+        previous[d.find("target")->as_integer()] = d.find("previous");
+    }
+    std::map<NodeId, std::vector<NodeId>> paths;
+    for (const auto& [id, unused] : previous) {
+        std::vector<NodeId> path = {id};
+        // a lo más un paso por destino: si no, previous tendría un ciclo
+        while (!previous.at(path.back())->is_null() && path.size() <= previous.size()) {
+            path.push_back(previous.at(path.back())->as_integer());
+        }
+        std::reverse(path.begin(), path.end());
+        paths[id] = path;
+    }
+    return paths;
+}
+
 // Peso del arco a->b según el modo: si hay arcos repetidos, el menor en
 // shortest y el mayor en critical. NaN si no existe.
 double arrow_weight(const std::vector<DagEdgeRecord>& edges, NodeId a, NodeId b, bool critical) {
@@ -134,9 +154,12 @@ TEST(DagShortestPath, CriticalPathOnFixture) {
 }
 
 // Sin target: un destino por cada vértice alcanzable (source incluido, con
-// costo 0) y en orden topológico.
+// costo 0 y previous = null), en orden topológico y sin el camino completo
+// (solo {target, cost, previous}). Los caminos que salen de previous son
+// válidos y suman su costo.
 TEST(DagShortestPath, WithoutTargetReportsEveryReachableVertex) {
-    auto out = run(fixture_dag(), 1);
+    const Dataset data = fixture_dag();
+    auto out = run(data, 1);
     ASSERT_TRUE(out) << format_error(out.error());
 
     const std::map<NodeId, double> expected = {{1, 0.0}, {2, 5.0},  {3, 3.0}, {4, 10.0},
@@ -144,12 +167,17 @@ TEST(DagShortestPath, WithoutTargetReportsEveryReachableVertex) {
     const Array& destinations = destinations_of(*out);
     ASSERT_EQ(destinations.size(), expected.size());
     EXPECT_EQ(destinations[0].find("target")->as_integer(), 1);
-    EXPECT_EQ(path_of(destinations[0]), (std::vector<NodeId>{1}));
+    EXPECT_TRUE(destinations[0].find("previous")->is_null());
+
+    const auto paths = paths_from_previous(destinations);
     for (const Value& d : destinations) {
         const NodeId id = d.find("target")->as_integer();
         SCOPED_TRACE("target=" + std::to_string(id));
         ASSERT_EQ(expected.count(id), 1u);
+        EXPECT_EQ(d.find("path"), nullptr);
         EXPECT_DOUBLE_EQ(d.find("cost")->as_real(), expected.at(id));
+        EXPECT_EQ(paths.at(id).front(), 1);
+        EXPECT_DOUBLE_EQ(path_cost(data.dag_edges(), paths.at(id), false), expected.at(id));
     }
 }
 
@@ -238,10 +266,38 @@ TEST(DagShortestPath, LongChain) {
     EXPECT_EQ(path_of(d).size(), static_cast<std::size_t>(n));
 }
 
+// Sin target sobre una cadena de 100 000 vértices: la salida es O(V) (una
+// entrada por vértice, sin caminos completos, que sumarían V²/2 IDs) y el
+// resumen se corta en 20 líneas más "... y N vértices más".
+TEST(DagShortestPath, LongChainWithoutTargetHasLinearOutput) {
+    const NodeId n = 100000;
+    std::vector<DagEdgeRecord> edges;
+    for (NodeId i = 1; i < n; ++i) {
+        edges.push_back({i, i + 1, 1.0, 0});
+    }
+    auto out = run(dag(std::move(edges)), 1);
+    ASSERT_TRUE(out) << format_error(out.error());
+
+    const Array& destinations = destinations_of(*out);
+    ASSERT_EQ(destinations.size(), static_cast<std::size_t>(n));
+    for (const std::size_t k :
+         {std::size_t{1}, std::size_t{500}, static_cast<std::size_t>(n - 1)}) {
+        const Value& d = destinations[k];  // vértice k + 1, que viene de k
+        EXPECT_EQ(d.find("target")->as_integer(), static_cast<NodeId>(k + 1));
+        EXPECT_DOUBLE_EQ(d.find("cost")->as_real(), static_cast<double>(k));
+        EXPECT_EQ(d.find("previous")->as_integer(), static_cast<NodeId>(k));
+        EXPECT_EQ(d.find("path"), nullptr);
+    }
+
+    ASSERT_EQ(out->summary.size(), 22u);  // encabezado + 20 + "... y N más"
+    EXPECT_TRUE(urban::test::contains(out->summary.back(), "y 99980 vértices más"))
+        << out->summary.back();
+}
+
 // --- Errores -------------------------------------------------------------------
 
 // 2 -> 3 -> 4 -> 2 es un ciclo: AlgorithmError con cuántos quedaron sin orden
-// (3) y uno de ellos.
+// (3), uno de ellos y el ciclo completo.
 TEST(DagShortestPath, CycleIsAnAlgorithmError) {
     auto out = run(dag({{1, 2, 1.0, 2}, {2, 3, 1.0, 3}, {3, 4, 1.0, 4}, {4, 2, 1.0, 5}}), 1);
     ASSERT_FALSE(out);
@@ -249,9 +305,24 @@ TEST(DagShortestPath, CycleIsAnAlgorithmError) {
     const std::string& msg = out.error().message;
     EXPECT_TRUE(urban::test::contains(msg, "ciclo")) << msg;
     EXPECT_TRUE(urban::test::contains(msg, "3 vértices sin orden topológico")) << msg;
-    EXPECT_TRUE(urban::test::contains(msg, "(incluye 2)") ||
-                urban::test::contains(msg, "(incluye 3)") ||
-                urban::test::contains(msg, "(incluye 4)"))
+    EXPECT_TRUE(urban::test::contains(msg, "(incluye 2; ciclo: 2 -> 3 -> 4 -> 2)") ||
+                urban::test::contains(msg, "(incluye 3; ciclo: 3 -> 4 -> 2 -> 3)") ||
+                urban::test::contains(msg, "(incluye 4; ciclo: 4 -> 2 -> 3 -> 4)"))
+        << msg;
+}
+
+// Ejemplo de René: el ciclo es 2 <-> 3, pero 7 y 8 dependen de él y también
+// quedan sin orden (aguas abajo). 7 aparece primero en dag.csv, y aun así el
+// mensaje debe nombrar un vértice del ciclo, no a 7 ni a 8.
+TEST(DagShortestPath, CycleErrorNamesAVertexInsideTheCycle) {
+    auto out = run(
+        dag({{7, 8, 1.0, 2}, {2, 3, 1.0, 3}, {3, 2, 1.0, 4}, {3, 7, 1.0, 5}, {1, 2, 1.0, 6}}), 1);
+    ASSERT_FALSE(out);
+    EXPECT_EQ(out.error().code, ErrorCode::AlgorithmError);
+    const std::string& msg = out.error().message;
+    EXPECT_TRUE(urban::test::contains(msg, "4 vértices sin orden topológico")) << msg;
+    EXPECT_TRUE(urban::test::contains(msg, "(incluye 2; ciclo: 2 -> 3 -> 2)") ||
+                urban::test::contains(msg, "(incluye 3; ciclo: 3 -> 2 -> 3)"))
         << msg;
 }
 
@@ -360,7 +431,7 @@ std::map<NodeId, double> reference_costs(const std::vector<DagEdgeRecord>& edges
 // DAG al azar (semilla fija): 300 vértices con IDs revueltos (para que el orden
 // del CSV no sea ya topológico), arcos solo de un rango menor a uno mayor y
 // filas revueltas. En los dos modos, cada costo coincide con la referencia y
-// cada camino es válido y suma su costo.
+// cada camino (reconstruido con previous) es válido y suma su costo.
 TEST(DagShortestPath, MatchesReferenceOnRandomDag) {
     std::mt19937 rng(2038);
     const std::size_t vertices = 300;
@@ -392,6 +463,7 @@ TEST(DagShortestPath, MatchesReferenceOnRandomDag) {
 
         const Array& destinations = destinations_of(*out);
         ASSERT_EQ(destinations.size(), expected.size());
+        const auto paths = paths_from_previous(destinations);
         for (const Value& d : destinations) {
             const NodeId id = d.find("target")->as_integer();
             SCOPED_TRACE("target=" + std::to_string(id));
@@ -399,7 +471,7 @@ TEST(DagShortestPath, MatchesReferenceOnRandomDag) {
             const double cost = d.find("cost")->as_real();
             EXPECT_DOUBLE_EQ(cost, expected.at(id));
 
-            const std::vector<NodeId> path = path_of(d);
+            const std::vector<NodeId>& path = paths.at(id);
             ASSERT_FALSE(path.empty());
             EXPECT_EQ(path.front(), source);
             EXPECT_EQ(path.back(), id);
