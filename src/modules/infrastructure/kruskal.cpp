@@ -103,13 +103,13 @@ core::Expected<core::AlgorithmOutput> run_kruskal(const core::RunContext& ctx) {
     // representante r (`unassigned` = todavía no tiene). O(V · α(V)).
     const std::size_t unassigned = n;
     std::vector<std::size_t> comp_of_root(n, unassigned);
-    std::vector<core::json::Array> components;
+    std::vector<std::vector<core::NodeId>> components;
     components.reserve(component_count);
     for (std::size_t v = 0; v < n; ++v) {
         const std::size_t root = groups.find(v);
         if (comp_of_root[root] == unassigned) {
             comp_of_root[root] = components.size();
-            components.push_back(core::json::Array{});
+            components.emplace_back();
         }
         components[comp_of_root[root]].push_back(g.id_of(v));
     }
@@ -134,8 +134,12 @@ core::Expected<core::AlgorithmOutput> run_kruskal(const core::RunContext& ctx) {
     }
 
     core::json::Array components_json;
-    for (core::json::Array& members : components) {
-        components_json.push_back(std::move(members));
+    for (const std::vector<core::NodeId>& members : components) {
+        core::json::Array members_json;
+        for (const core::NodeId id : members) {
+            members_json.push_back(id);
+        }
+        components_json.push_back(std::move(members_json));
     }
 
     core::AlgorithmOutput out;

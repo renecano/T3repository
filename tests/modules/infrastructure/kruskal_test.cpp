@@ -333,7 +333,12 @@ TEST(Kruskal, MatchesPrimOnRandomNetworks) {
         const std::vector<Street> edges = edges_of(*out);
         EXPECT_EQ(edges.size(), n - expected_components);
         double sum = 0.0;
-        for (const auto& [a, b, w] : edges) {
+        for (const Street& street : edges) {
+            // Copias normales: en C++17 una lambda no puede capturar un
+            // structured binding (`auto [a, b, w]`); eso es de C++20.
+            const NodeId a = std::get<0>(street);
+            const NodeId b = std::get<1>(street);
+            const double w = std::get<2>(street);
             sum += w;
             const bool exists =
                 std::any_of(streets.begin(), streets.end(), [&](const StreetRecord& s) {
