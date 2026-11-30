@@ -135,11 +135,15 @@ core::Expected<core::AlgorithmOutput> run_kruskal(const core::RunContext& ctx) {
 
     core::json::Array components_json;
     for (const std::vector<core::NodeId>& members : components) {
+        // emplace_back construye cada valor dentro de la lista (sin un
+        // temporal que luego se mueva): así GCC 15 no da un falso
+        // "maybe-uninitialized" con -Werror.
         core::json::Array members_json;
+        members_json.reserve(members.size());
         for (const core::NodeId id : members) {
-            members_json.push_back(id);
+            members_json.emplace_back(id);
         }
-        components_json.push_back(std::move(members_json));
+        components_json.emplace_back(std::move(members_json));
     }
 
     core::AlgorithmOutput out;
