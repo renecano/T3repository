@@ -205,6 +205,7 @@ Documentación:
 - [`docs/data-contracts.md`](docs/data-contracts.md): esquema de cada archivo de entrada y de las salidas.
 - [`docs/data-findings.md`](docs/data-findings.md): inspección de los datos del profesor.
 - [`docs/eps.md`](docs/eps.md): diagramas Entradas–Procesos–Salidas, general y por algoritmo.
+- [`docs/reporte-tecnico.md`](docs/reporte-tecnico.md): reporte técnico del proyecto (borrador vivo): arquitectura, análisis asintótico, ejecución, calidad y pruebas de estrés.
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): ramas, commits, PRs, cómo registrar un algoritmo y sus pruebas.
 
 ## Datos y fuentes
@@ -226,10 +227,12 @@ suministros, matriz TSP y colonias con frecuencias. Ver
 
 ## Resultados medidos
 
-_Pendiente._ Todavía no se reportan tiempos: falta medir los algoritmos en una
-misma máquina y con los datasets reales. Cuando existan, esta sección resumirá las
-mediciones de `output/benchmarks.csv` en Release, con la máquina usada, y
-excluirá las corridas sobre datos sintéticos.
+_Pendiente con datos reales._ Las primeras mediciones de escalamiento (Dijkstra
+sobre datos **sintéticos** de 10³ a 10⁵ nodos, en Release, con hardware y
+compilador) están en la [sección 9.2 del reporte técnico](docs/reporte-tecnico.md#92-resultados).
+No son evidencia sobre la ciudad. Cuando existan corridas con datasets reales
+(OSM, DENUE), esta sección las resumirá desde `output/benchmarks.csv`, excluyendo
+las sintéticas.
 
 ## Límites
 
