@@ -26,3 +26,9 @@ add_test(NAME qa.run.voronoi_locate_demo
         --repeat 2 --no-export
     WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
 set_tests_properties(qa.run.voronoi_locate_demo PROPERTIES SKIP_RETURN_CODE 4 TIMEOUT 60)
+
+# Pruebas cruzadas: cada algoritmo implementado contra una referencia de fuerza
+# bruta sobre grafos aleatorios con semilla fija.
+urban_add_test(urban_qa_tests
+    cross_check_test.cpp
+)
