@@ -35,10 +35,10 @@ El equipo eligió los módulos **2 (Ruteo de emergencias), 3 (Infraestructura y 
 
 | Indicador | Valor |
 |---|---|
-| Algoritmos implementados | 2 de 8 (Dijkstra y camino crítico en DAG: Módulo 2 completo) + estructura de grafo compartida |
-| Pruebas automatizadas | 232 / 232 pasan (Release y Debug) |
+| Algoritmos implementados | 3 de 8 (Dijkstra y camino crítico en DAG: Módulo 2 completo; Kruskal) + estructura de grafo compartida |
+| Pruebas automatizadas | 251 / 251 pasan (Release y Debug) |
 | Jobs de CI en cada PR | 5: `build-test (linux-gcc)`, `build-test (linux-clang)`, `build-test (windows-msvc)`, `sanitizers (asan-ubsan)`, `format (clang-format)` |
-| PRs fusionados | 11 (ninguno abierto al corte; fuente: GitHub, `gh pr list`) |
+| PRs fusionados | 13 (ninguno abierto al corte; fuente: GitHub, `gh pr list`) |
 | Warnings de compilación | 0 (`-Wall -Wextra -Wpedantic`, `/W4`) |
 
 ---
@@ -192,15 +192,17 @@ Tiempos sobre datos sintéticos de 10³ a 10⁵ nodos: sección 9.2. `[PENDIENTE
 
 **Hallazgo en revisión:** sin nodo destino, la primera versión guardaba el camino completo de cada vértice, lo que hace crecer la memoria como O(V²). Con 20 000 vértices agotó la RAM de una laptop de 8 GB (fuente: revisión del PR #8). Se corrigió en el mismo PR: sin destino se reporta costo y predecesor por vértice, lo que regresa la salida a O(V) y el espacio total a O(V + E). Ver sección 10.3.
 
-### 6.3 M3 — Kruskal + Union-Find · Vanessa Hermosillo · ⏳ pendiente
+### 6.3 M3 — Kruskal + Union-Find · Vanessa Hermosillo · ✅ implementado (PR #13)
 
 | | |
 |---|---|
-| Entrada | Grafo no dirigido de conexiones posibles con su costo |
+| Entrada | Grafo de calles (`nodos.csv`, `calles.csv`) tratado como no dirigido (ignora `Es_Un_Sentido`); sin parámetros |
 | Proceso | Ordenar aristas por costo y agregarlas si no forman ciclo (Union-Find con compresión de caminos y unión por rango) |
-| Salida | Aristas del MST y presupuesto total |
-| Tiempo esperado | O(E log E) por el ordenamiento; las operaciones de Union-Find son O(α(V)) amortizado |
-| Espacio esperado | O(V + E) |
+| Salida | Aristas del MST y presupuesto total en metros; si la red no es conexa, el bosque de expansión mínima y sus componentes |
+| Tiempo | O(E log E) por el ordenamiento (`std::stable_sort`); las operaciones de Union-Find son O(α(V)) amortizado |
+| Espacio | O(V + E) |
+
+Con los datos del profesor: presupuesto de 11 550 m con 14 calles y 8 descartadas, una componente (fuente: PR #13, confirmado con un Kruskal independiente sobre `calles.csv` en la revisión). `[PENDIENTE: tiempos de Kruskal en la sección 9.2]`
 
 ### 6.4 M3 — Flujo máximo (Edmonds-Karp) · Vanessa Hermosillo · ⏳ pendiente
 
@@ -309,7 +311,7 @@ Parámetros de cada algoritmo, tal como los reporta `urban_os list`, con un coma
 |---|---|---|---|
 | `dijkstra` | `origin` (entero), `destination` (entero) | `run dijkstra --input data/sample --param origin=1 --param destination=15` | implementado |
 | `dag_shortest_path` | `source` (entero), `target` (entero, opcional), `mode` (`shortest` por defecto \| `critical`) | `run dag_shortest_path --input data/fixtures --param source=1 --param target=7 --param mode=critical` | implementado |
-| `kruskal` | ninguno | `run kruskal --input data/sample` | stub (código 4) |
+| `kruskal` | ninguno | `run kruskal --input data/sample` | implementado |
 | `max_flow_edmonds_karp` | `source` (entero), `sink` (entero) | `run max_flow_edmonds_karp --input data/sample --file capacities=data/fixtures/capacidades.csv --param source=1 --param sink=9` | stub (código 4) |
 | `knapsack_01` | `capacity` (entero, kg) | `run knapsack_01 --input data/fixtures --param capacity=50` | stub (código 4) |
 | `tsp_branch_and_bound` | ninguno | `run tsp_branch_and_bound --input data/fixtures` | stub (código 4) |
@@ -330,7 +332,7 @@ Parámetros de cada algoritmo, tal como los reporta `urban_os list`, con un coma
 
 ### 8.1 Pruebas
 
-GoogleTest + `ctest`. **232 pruebas, todas pasan** en Release y Debug (7 de ellas quedan en *Skipped*: las 6 corridas de humo de los algoritmos que siguen como stub y la de Voronoi sobre las estaciones de demo; pasan a *Passed* solas cuando se implementan):
+GoogleTest + `ctest`. **251 pruebas, todas pasan** en Release y Debug (6 de ellas quedan en *Skipped*: las 5 corridas de humo de los algoritmos que siguen como stub y la de Voronoi sobre las estaciones de demo; pasan a *Passed* solas cuando se implementan):
 
 - **Núcleo:** casos borde del lector CSV (comillas, CRLF/LF/CR, BOM, campos vacíos, errores con número de línea), escape del JSON, cargadores con datos válidos e inválidos, timer y registro.
 - **CLI:** parseo de argumentos y corridas reales del ejecutable.
@@ -373,6 +375,8 @@ En cada PR hacia `main` corren 5 jobs en GitHub Actions:
 | #9 | `fix/memory-guard` | René | Tope de memoria del proceso, código de salida 7 y `memory_limit` en el JSON |
 | #10 | `data/qa-tests` | Alberto | Pruebas cruzadas de Dijkstra contra Bellman-Ford |
 | #11 | `fix/probe-utf8` | René | Prueba del tope de memoria con rutas con acentos; README al día |
+| #12 | `docs/reporte-tecnico` | René | Este reporte técnico |
+| #13 | `feature/kruskal` | Vanessa | Kruskal + Union-Find; aprobado sin cambios, con notas menores |
 
 ---
 
@@ -453,7 +457,8 @@ Los fixtures y el generador sintético sirven para pruebas unitarias y para medi
 ## 11. Siguientes pasos
 
 - [x] Corregir y fusionar el PR #8 (camino crítico en DAG).
-- [ ] Kruskal y Edmonds-Karp (Vanessa).
+- [x] Kruskal (Vanessa, PR #13).
+- [ ] Edmonds-Karp (Vanessa).
 - [ ] Mochila, TSP, Voronoi y ABB óptimo (Yael).
 - [ ] Tabla HCM, conversión de OSM y del DENUE, pruebas de estrés (Alberto).
 - [x] Tope de memoria automático (René, PR #9).
