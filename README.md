@@ -7,7 +7,7 @@ para una Smart City"** del curso **TC2038** (Tecnológico de Monterrey).
 
 > **Estado:** la infraestructura del repositorio está completa (ingesta, CLI,
 > registro, mediciones, exportación, pruebas, CI). **Algoritmos implementados:
-> 1 de 8 (`dijkstra`).** Los demás son *stubs* que responden "no implementado"
+> 2 de 8 (`dijkstra`, `dag_shortest_path`; Módulo 2 completo).** Los demás son *stubs* que responden "no implementado"
 > hasta que su ingeniero los programe en su rama.
 
 ## Contenido
@@ -40,7 +40,7 @@ El equipo eligió la **Opción A: aplicación de consola en C++**.
 
 | Módulo | Algoritmos (nombre en el CLI) | Responsable | Estado |
 |---|---|---|---|
-| 2 – Ruteo de emergencias | `dijkstra`, `dag_shortest_path` | Vanessa Hermosillo (Core 1) | `dijkstra` implementado · `dag_shortest_path` stub |
+| 2 – Ruteo de emergencias | `dijkstra`, `dag_shortest_path` | Vanessa Hermosillo (Core 1) | completo (`dijkstra`, `dag_shortest_path`) |
 | 3 – Infraestructura y evacuación | `kruskal`, `max_flow_edmonds_karp` | Vanessa Hermosillo (Core 1) | stub |
 | 4 – Logística operativa | `knapsack_01`, `tsp_branch_and_bound` | Yael (Core 2) | stub |
 | 5 – Sectorización | `voronoi_locate`, `optimal_bst` | Yael (Core 2) | stub |
@@ -235,8 +235,8 @@ excluirá las corridas sobre datos sintéticos.
 
 Lo que **hoy** no hace o no está verificado:
 
-- 7 de los 8 algoritmos siguen siendo stubs (código 4, "no implementado"); solo
-  `dijkstra` está implementado.
+- 6 de los 8 algoritmos siguen siendo stubs (código 4, "no implementado"); están
+  implementados `dijkstra` y `dag_shortest_path` (Módulo 2).
 - `calles.csv` no trae capacidades ni es un DAG. El método y el modelo ya están
   decididos (capacidades desde OSM con valores del HCM; DAG de dependencias de
   obras públicas), pero los datos reales aún no existen: hoy solo hay fixtures
@@ -313,7 +313,7 @@ nombres de rama siguen la convención de [`CONTRIBUTING.md`](CONTRIBUTING.md#ram
 
 - [x] Estructura de grafo (se fusiona antes que los algoritmos de M2 y M3) — Vanessa Hermosillo · `feature/graph`
 - [x] Min-heap propio + Dijkstra (el min-heap va en la misma rama) — Vanessa Hermosillo · `feature/dijkstra`
-- [ ] Camino crítico en DAG con detección de ciclos — Vanessa Hermosillo · `feature/dag_shortest_path`
+- [x] Camino crítico en DAG con detección de ciclos — Vanessa Hermosillo · `feature/dag_shortest_path`
 - [ ] Union-Find + Kruskal — Vanessa Hermosillo · `feature/kruskal`
 - [ ] Edmonds-Karp — Vanessa Hermosillo · `feature/max_flow_edmonds_karp`
 
@@ -332,6 +332,7 @@ nombres de rama siguen la convención de [`CONTRIBUTING.md`](CONTRIBUTING.md#ram
 - [ ] Descarga y conversión de OSM al contrato de calles — Alberto Guillen · `data/osm-ingest`
 - [ ] Descarga y conversión del DENUE al contrato de estaciones — Alberto Guillen · `data/denue-ingest`
 - [ ] Datasets con fuente para obras públicas, suministros, matriz TSP y colonias con frecuencia — Alberto Guillen · `data/datasets`
+- [x] Pruebas cruzadas de `dijkstra` contra Bellman-Ford (200 grafos aleatorios) — Alberto Guillen · `data/qa-tests`
 - [ ] Pruebas de estrés con capturas de tiempos — Alberto Guillen · `data/stress-tests`
 
 ## Licencia y atribución

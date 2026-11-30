@@ -61,8 +61,8 @@ urban_add_test(urban_cli_tests
 # Result. 77 = se omite (sanitizers o macOS, donde el tope se desactiva por diseño).
 add_executable(urban_memory_guard_probe cli/memory_guard_probe.cpp)
 target_link_libraries(urban_memory_guard_probe PRIVATE urban::cli)
-add_test(NAME cli.memory_guard.out_of_memory
-    COMMAND urban_memory_guard_probe "${PROJECT_SOURCE_DIR}/data/fixtures")
+target_compile_definitions(urban_memory_guard_probe PRIVATE URBAN_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
+add_test(NAME cli.memory_guard.out_of_memory COMMAND urban_memory_guard_probe)
 set_tests_properties(cli.memory_guard.out_of_memory PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 120)
 
 # El ejecutable real informa el tope que aplicó (flag, variable de entorno, 0).

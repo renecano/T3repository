@@ -7,6 +7,7 @@
 // compilación con sanitizers, donde el tope se desactiva por diseño).
 
 #include <cstdint>
+#include <exception>
 #include <iostream>
 #include <sstream>
 #include <string>
@@ -18,6 +19,10 @@
 #include "urban/core/memory_limit.hpp"
 #include "urban/core/registry.hpp"
 #include "urban/core/result.hpp"
+
+#ifndef URBAN_SOURCE_DIR
+#error "URBAN_SOURCE_DIR debe definirse desde CMake"
+#endif
 
 namespace {
 
@@ -95,8 +100,11 @@ urban::cli::RunOptions options_for(const std::string& algorithm, const std::stri
 
 }  // namespace
 
-int main(int argc, char** argv) {
-    const std::string data_dir = argc > 1 ? argv[1] : "data/fixtures";
+int run_probe() {
+    // La ruta llega como literal UTF-8 desde CMake (igual que en las pruebas de
+    // GoogleTest), no por argv: en Windows argv viene en la página de códigos
+    // del sistema y una ruta con acentos (p. ej. C:\Users\René\...) no es UTF-8.
+    const std::string data_dir = std::string(URBAN_SOURCE_DIR) + "/data/fixtures";
     if (sanitizers_enabled() || !memory_limit_supported()) {
         std::cout << "se omite: el tope de memoria está desactivado en esta compilación o "
                      "plataforma (sanitizers o macOS)\n";
@@ -144,4 +152,17 @@ int main(int argc, char** argv) {
 
     std::cout << (failures == 0 ? "PASA" : "FALLA") << '\n';
     return failures == 0 ? 0 : 1;
+}
+
+int main() {
+    // Una excepción inesperada es una falla de la prueba con mensaje, nunca un
+    // std::terminate (que en Windows aparece como 0xC0000409 sin explicación).
+    try {
+        return run_probe();
+    } catch (const std::exception& ex) {
+        std::cout << "[FALLA] excepción no controlada: " << ex.what() << '\n';
+    } catch (...) {
+        std::cout << "[FALLA] excepción desconocida\n";
+    }
+    return 1;
 }
