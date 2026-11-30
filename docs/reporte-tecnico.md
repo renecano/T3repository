@@ -1,0 +1,465 @@
+# Urban OS — Reporte técnico
+
+**Motor algorítmico para una Smart City**
+TC2038 Análisis y Diseño de Algoritmos Avanzados · Tecnológico de Monterrey, Campus Toluca · Equipo T3
+Repositorio: `retotc20382026/T3repository` (privado)
+
+> **Estado del documento:** borrador vivo, corte al 29 de noviembre de 2026. Las secciones marcadas con `[PENDIENTE]` se completan cuando entre el PR correspondiente. Ningún número de este reporte se escribe a mano: todos salen de `output/benchmarks.csv` o de la salida de `ctest`.
+
+---
+
+## Índice
+
+1. [Resumen ejecutivo](#1-resumen-ejecutivo)
+2. [Problema y alcance](#2-problema-y-alcance)
+3. [Equipo y roles](#3-equipo-y-roles)
+4. [Arquitectura del motor](#4-arquitectura-del-motor)
+5. [Ingesta de datos](#5-ingesta-de-datos)
+6. [Módulos y análisis asintótico](#6-módulos-y-análisis-asintótico)
+7. [Instrucciones de ejecución](#7-instrucciones-de-ejecución)
+8. [Calidad: pruebas, CI y flujo de Git](#8-calidad-pruebas-ci-y-flujo-de-git)
+9. [Pruebas de estrés (QA)](#9-pruebas-de-estrés-qa)
+10. [Supuestos, límites y riesgos](#10-supuestos-límites-y-riesgos)
+11. [Siguientes pasos](#11-siguientes-pasos)
+12. [Referencias](#12-referencias)
+
+---
+
+## 1. Resumen ejecutivo
+
+Urban OS es el núcleo algorítmico de una ciudad inteligente, implementado como **aplicación de consola en C++17** (Opción A del reto). Lee datasets externos en CSV, ofrece un menú de texto y un modo no interactivo, ejecuta el algoritmo elegido y exporta la solución y los tiempos medidos a archivos de salida.
+
+El equipo eligió los módulos **2 (Ruteo de emergencias), 3 (Infraestructura y evacuación), 4 (Logística operativa) y 5 (Sectorización)**. Todas las estructuras de datos y algoritmos se programan desde cero, sin librerías que resuelvan el problema.
+
+**Estado al corte:**
+
+| Indicador | Valor |
+|---|---|
+| Algoritmos implementados | 2 de 8 (Dijkstra y camino crítico en DAG: Módulo 2 completo) + estructura de grafo compartida |
+| Pruebas automatizadas | 232 / 232 pasan (Release y Debug) |
+| Jobs de CI en cada PR | 5: `build-test (linux-gcc)`, `build-test (linux-clang)`, `build-test (windows-msvc)`, `sanitizers (asan-ubsan)`, `format (clang-format)` |
+| PRs fusionados | 11 (ninguno abierto al corte) |
+| Warnings de compilación | 0 (`-Wall -Wextra -Wpedantic`, `/W4`) |
+
+---
+
+## 2. Problema y alcance
+
+### 2.1 Planteamiento
+
+La ciudad necesita un motor central que procese grandes volúmenes de datos urbanos para apoyar decisiones operativas: rutas de ambulancias, tendido de fibra óptica, evacuaciones, carga de camiones de rescate, rutas de recolección y jurisdicción de estaciones de emergencia. Por restricciones de tiempo y presupuesto, se implementan exactamente 4 de los 5 módulos disponibles.
+
+### 2.2 Módulos elegidos
+
+| Módulo | Algoritmos | Problema urbano |
+|---|---|---|
+| M2 Ruteo de emergencias | Dijkstra con min-heap; camino crítico en DAG | Ruta más corta para ambulancias; calendario de obras públicas |
+| M3 Infraestructura y evacuación | Kruskal + Union-Find; Edmonds-Karp | Fibra óptica al menor costo; capacidad máxima de evacuación |
+| M4 Logística operativa | Mochila 0/1 (DP); TSP con ramificación y poda | Carga de camiones de rescate; ruta de recolección de valores |
+| M5 Sectorización | Voronoi por vecino más cercano; ABB óptimo (Gilbert y Moore) | Estación responsable de una emergencia; búsqueda de colonias |
+
+### 2.3 Justificación
+
+Los cuatro módulos operan sobre decisiones críticas de la ciudad y, juntos, cubren todo el espectro de complejidad del curso:
+
+- **Polinomial en grafos:** Dijkstra O((V+E) log V), DAG O(V+E), Kruskal O(E log E), Edmonds-Karp O(V·E²).
+- **Pseudo-polinomial:** mochila 0/1 O(n·W).
+- **Exponencial controlada con poda:** TSP con ramificación y poda.
+- **Geometría y DP estructural:** Voronoi por vecino más cercano y ABB óptimo O(n³).
+
+Se descartó el Módulo 1 (cadenas) porque `[PENDIENTE: motivo acordado por el equipo]`.
+
+---
+
+## 3. Equipo y roles
+
+| Integrante | Rol | Responsabilidad |
+|---|---|---|
+| René Cano | Integration Architect | Repositorio, revisión y fusión de PRs, arquitectura EPS, núcleo de ingesta, CLI, CI, reporte técnico |
+| Vanessa Hermosillo | Lead Algorithm Engineer — Core 1 | Estructura de grafo; M2 (Dijkstra, DAG) y M3 (Kruskal, Edmonds-Karp) |
+| Yael `[apellido]` | Lead Algorithm Engineer — Core 2 | M4 (mochila, TSP) y M5 (Voronoi, ABB óptimo) |
+| Alberto Guillen | Data & QA Engineer | Datasets (demo, sintéticos, OSM, DENUE), casos de prueba, pruebas de estrés |
+
+---
+
+## 4. Arquitectura del motor
+
+### 4.1 Capas
+
+El código se divide en tres librerías con dependencias en un solo sentido (de arriba hacia abajo):
+
+| Capa | Contenido |
+|---|---|
+| `urban_cli` | Menú interactivo, comandos `list`, `run` y `validate`, parseo de argumentos, exportación |
+| `urban_modules` | Un archivo por algoritmo, agrupados por módulo; cada módulo se inscribe con `register_<módulo>(Registry&)` |
+| `urban_core` | Lector CSV por streaming, escritor JSON, cargadores con validación, timer, `Result`, registro de algoritmos |
+
+**Decisión clave — registro de algoritmos.** El menú se construye leyendo el registro, no a mano. Agregar un algoritmo implica tocar solo el archivo de su módulo y nunca `main.cpp`. Eso permite que los ingenieros trabajen en paralelo sin conflictos de merge, y que el CLI se actualice solo cuando entra un algoritmo nuevo.
+
+### 4.2 Flujo EPS general
+
+```mermaid
+flowchart TD
+    A["Archivos de entrada<br/>CSV: muestra, demo, OSM, DENUE"] --> B["Cargadores (urban_core)<br/>streaming + validación de contrato"]
+    B --> C["Estructuras en RAM<br/>grafo, tablas, puntos"]
+    C --> D["Algoritmo elegido (urban_modules)<br/>vía registro"]
+    D --> E["Timer<br/>N repeticiones: mediana, mín, máx"]
+    E --> F["Result"]
+    F --> G["output/#lt;algoritmo#gt;_#lt;timestamp#gt;.json"]
+    F --> H["output/benchmarks.csv (acumulativo)"]
+```
+
+Los diagramas EPS por algoritmo están en `docs/eps.md`.
+
+### 4.3 Decisiones de diseño
+
+| Decisión | Motivo |
+|---|---|
+| Sin dependencias externas en el motor | El reto exige programar desde cero; GoogleTest solo se usa en pruebas |
+| Lectura por streaming | Un archivo de OSM no se carga completo a un string; memoria proporcional a una línea |
+| Mapeo de IDs externos a índices | Los IDs de OSM son grandes y dispersos; internamente se usan índices `0..V-1` |
+| Salidas atómicas | El JSON se escribe en archivo temporal y se renombra; una corrida interrumpida no deja archivos corruptos |
+| Códigos de salida distintos por tipo de error | Permite que scripts de QA y el CI distingan "no implementado", "dato inválido", "error del algoritmo", etc. |
+
+---
+
+## 5. Ingesta de datos
+
+### 5.1 Fuentes
+
+| Dataset | Origen | Uso | Estado |
+|---|---|---|---|
+| `data/sample/nodos.csv`, `calles.csv` | Profesor (Canvas) | Pruebas y demo de M2/M3 | Integrado, sin modificar |
+| `data/demo/estaciones.csv` | Derivado por script de `nodos.csv` (nodos 7, 9, 14) | Demo de M5 | Integrado (PR #6) |
+| Generador sintético 10³–10⁶ | Script determinista | Medir escalamiento | Integrado (PR #5) |
+| `data/fixtures/` | Sintéticos, marcados como tales | Solo pruebas unitarias | Integrado |
+| Red vial real | OpenStreetMap / Overpass | Estrés de M2/M3 | `[PENDIENTE]` |
+| Estaciones reales | INEGI DENUE | Estrés de M5 | `[PENDIENTE]` |
+| Capacidad por carril | Highway Capacity Manual | Capacidades de Edmonds-Karp | `[PENDIENTE]` |
+
+Los datasets masivos quedan fuera de Git (`.gitignore`); se descargan con los scripts de `scripts/` y su procedencia se documenta en `data/raw/README.md`.
+
+### 5.2 Hallazgos en los datos de muestra
+
+- `nodos.csv`: 15 nodos, IDs 1–15, sin duplicados.
+- `calles.csv`: 22 aristas; la columna se llama `Es_Un_Sentido` (no `Sentido`), con 7 `True` y 15 `False`. Sin distancias ≤ 0, sin referencias rotas ni nodos aislados; una sola componente conexa.
+- El par 1↔7 son dos calles de un sentido opuestas con distancias distintas (900 m y 950 m), no un duplicado.
+- El grafo contiene ciclos (no sirve como DAG) y no trae capacidades (no sirve directo para flujo máximo).
+
+Detalle completo en `docs/data-findings.md`; contratos de cada archivo en `docs/data-contracts.md`.
+
+### 5.3 Regla de ingesta
+
+Ningún grafo, arreglo o coordenada está escrito en el código fuente. Todo se lee de archivos externos y se valida contra su contrato antes de ejecutar un algoritmo (`urban_os validate` revisa un directorio completo sin correr nada).
+
+---
+
+## 6. Módulos y análisis asintótico
+
+Notación: V = vértices, E = aristas, n = elementos, W = capacidad de la mochila, S = estaciones.
+
+### 6.0 Estructura de grafo compartida — Vanessa Hermosillo · ✅ fusionada (PR #2)
+
+- Lista de adyacencia con mapeo de IDs externos a índices internos.
+- Soporta aristas dirigidas y no dirigidas según `Es_Un_Sentido`, pesos y capacidades.
+- **Espacio:** O(V + E). **Construcción:** O(V + E).
+- En revisión se detectó y corrigió que IDs duplicados corrompían el mapeo, y que la versión inicial no soportaba DAG ni capacidades.
+
+### 6.1 M2 — Dijkstra con min-heap · Vanessa Hermosillo · ✅ implementado (PR #3)
+
+| | |
+|---|---|
+| Entrada | Grafo de calles (`nodos.csv`, `calles.csv`), `--param origin=<ID>`, `--param destination=<ID>` |
+| Proceso | Min-heap propio; se extrae el vértice de menor distancia tentativa y se relajan sus aristas salientes |
+| Salida | IDs del camino más corto en orden y costo total |
+| Tiempo | O((V + E) log V) |
+| Espacio | O(V + E): grafo + distancias, predecesores y heap O(V) |
+
+Tiempos sobre datos sintéticos de 10³ a 10⁵ nodos: sección 9.2. `[PENDIENTE: tiempos medidos sobre OSM]`
+
+### 6.2 M2 — Camino crítico en DAG · Vanessa Hermosillo · ✅ implementado (PR #8)
+
+| | |
+|---|---|
+| Entrada | DAG de obras públicas en formato de aristas (`dag.csv`, peso = duración en días), `--param source=<ID>`, `--param target=<ID>` (opcional), `--param mode=shortest\|critical` |
+| Proceso | Orden topológico (Kahn) + relajación de aristas en ese orden; detección de ciclos obligatoria (el error nombra un vértice del ciclo y el ciclo completo) |
+| Salida | Con `target`: costo y camino. Sin `target`: costo y predecesor de cada vértice alcanzable |
+| Tiempo | O(V + E) |
+| Espacio | O(V + E) |
+
+**Hallazgo en revisión:** sin nodo destino, la primera versión guardaba el camino completo de cada vértice, lo que hace crecer la memoria como O(V²). Con 20 000 vértices agotó la RAM de una laptop de 8 GB. Se corrigió en el mismo PR: sin destino se reporta costo y predecesor por vértice, lo que regresa la salida a O(V) y el espacio total a O(V + E). Ver sección 10.3.
+
+### 6.3 M3 — Kruskal + Union-Find · Vanessa Hermosillo · ⏳ pendiente
+
+| | |
+|---|---|
+| Entrada | Grafo no dirigido de conexiones posibles con su costo |
+| Proceso | Ordenar aristas por costo y agregarlas si no forman ciclo (Union-Find con compresión de caminos y unión por rango) |
+| Salida | Aristas del MST y presupuesto total |
+| Tiempo esperado | O(E log E) por el ordenamiento; las operaciones de Union-Find son O(α(V)) amortizado |
+| Espacio esperado | O(V + E) |
+
+### 6.4 M3 — Flujo máximo (Edmonds-Karp) · Vanessa Hermosillo · ⏳ pendiente
+
+| | |
+|---|---|
+| Entrada | Grafo dirigido con capacidades (vehículos/hora), fuente y sumidero |
+| Proceso | BFS para encontrar caminos aumentantes en el grafo residual hasta agotarlos |
+| Salida | Flujo máximo de vehículos por hora |
+| Tiempo esperado | O(V · E²) |
+| Espacio esperado | O(V + E) para el grafo residual |
+
+### 6.5 M4 — Mochila 0/1 · Yael · ⏳ pendiente
+
+| | |
+|---|---|
+| Entrada | Capacidad del camión y lista de suministros (peso, prioridad) |
+| Proceso | Tabulación de programación dinámica y reconstrucción de la selección |
+| Salida | Valor máximo y suministros a cargar |
+| Tiempo esperado | O(n · W) |
+| Espacio esperado | O(n · W) para poder reconstruir la selección (O(W) si solo se pidiera el valor) |
+
+### 6.6 M4 — TSP con ramificación y poda · Yael · ⏳ pendiente
+
+| | |
+|---|---|
+| Entrada | Matriz de distancias de 10 a 15 nodos críticos |
+| Proceso | Búsqueda en profundidad con cota inferior; se poda toda rama cuyo costo parcial más la cota supere la mejor solución conocida |
+| Salida | Ciclo hamiltoniano óptimo, su costo y número de ramas podadas |
+| Tiempo esperado | O(n!) en el peor caso; la poda reduce los nodos explorados en la práctica (se mide) |
+| Espacio esperado | O(n²) por la matriz + O(n) de la recursión |
+
+### 6.7 M5 — Voronoi (vecino más cercano) · Yael · ⏳ pendiente
+
+| | |
+|---|---|
+| Entrada | Coordenadas de las estaciones y de la emergencia |
+| Proceso | Proyección de latitud/longitud a metros y cálculo de la estación más cercana por distancia euclidiana |
+| Salida | ID de la estación responsable |
+| Tiempo esperado | O(S) por consulta con búsqueda lineal |
+| Espacio esperado | O(S) |
+
+### 6.8 M5 — ABB óptimo (Gilbert y Moore) · Yael · ⏳ pendiente
+
+| | |
+|---|---|
+| Entrada | Colonias ordenadas alfabéticamente con su frecuencia de búsqueda |
+| Proceso | Programación dinámica sobre intervalos para minimizar el costo esperado de búsqueda |
+| Salida | Árbol (niveles por nodo), costo esperado y comparación contra un ABB balanceado |
+| Tiempo esperado | O(n³) |
+| Espacio esperado | O(n²) para las tablas de costo y raíz |
+
+---
+
+## 7. Instrucciones de ejecución
+
+### 7.1 Requisitos
+
+- CMake ≥ 3.20 y un compilador C++17: MinGW-w64, Visual Studio 2022, GCC o Clang.
+- Ninja (presets `release`, `debug` y `asan`).
+- clang-format **18.1.8**, la misma versión que usa el CI (`pip install clang-format==18.1.8`).
+- Python 3, solo para los scripts de `scripts/` (formato y datos).
+
+### 7.2 Compilar y probar
+
+Presets de `CMakePresets.json`:
+
+| Configuración | Compilación | Pruebas | Uso |
+|---|---|---|---|
+| `release` | `release` | `release` | Ninja, Release, advertencias como errores. **Para medir tiempos** |
+| `debug` | `debug` | `debug` | Ninja, Debug. Los tiempos en Debug no son evidencia |
+| `asan` | `asan` | `asan` | Debug + AddressSanitizer + UBSan (solo Linux/macOS) |
+| `msvc` | `msvc-release` | `msvc-release` | Visual Studio 2022, multi-configuración |
+
+```bash
+cmake --preset release            # con varios compiladores en el PATH: -DCMAKE_CXX_COMPILER=g++
+cmake --build --preset release
+ctest --preset release
+python scripts/format.py --check  # formato, igual que el CI
+```
+
+Probados en Windows 11 con MinGW-w64 GCC 16.1.0 (`release` y `debug`). `[PENDIENTE: probar los presets msvc y asan en una máquina con Visual Studio 2022 y en Linux; el CI compila esas plataformas con comandos equivalentes, no con el preset]`
+
+### 7.3 Usar el CLI
+
+El ejecutable queda en `build/release/bin/urban_os` (en Windows, `build\release\bin\urban_os.exe`). Se ejecuta desde la raíz del repositorio: el directorio de datos por defecto es `data/sample`.
+
+```bash
+# Menú interactivo
+./build/release/bin/urban_os
+
+# Listar algoritmos registrados, con sus entradas, parámetros y complejidad
+./build/release/bin/urban_os list
+
+# Validar un directorio de datos contra los contratos
+./build/release/bin/urban_os validate --input data/sample
+
+# Ejecutar un algoritmo sin menú (QA / scripts)
+./build/release/bin/urban_os run dijkstra --input data/sample --param origin=1 --param destination=15 --repeat 5 --out output
+```
+
+Opciones de `run`: `--input <dir>`, `--file <tipo>=<ruta>`, `--param <clave>=<valor>`, `--repeat N` (5 por defecto), `--warmup N` (0), `--out <dir>` (`output`), `--no-export`. Opción global para cualquier comando: `--max-memory-mb <MB>` (también `URBAN_OS_MAX_MEMORY_MB`; `0` = sin tope).
+
+Parámetros de cada algoritmo, tal como los reporta `urban_os list`, con un comando probado por algoritmo:
+
+| Algoritmo | Parámetros | Comando probado | Estado |
+|---|---|---|---|
+| `dijkstra` | `origin` (entero), `destination` (entero) | `run dijkstra --input data/sample --param origin=1 --param destination=15` | implementado |
+| `dag_shortest_path` | `source` (entero), `target` (entero, opcional), `mode` (`shortest` por defecto \| `critical`) | `run dag_shortest_path --input data/fixtures --param source=1 --param target=7 --param mode=critical` | implementado |
+| `kruskal` | ninguno | `run kruskal --input data/sample` | stub (código 4) |
+| `max_flow_edmonds_karp` | `source` (entero), `sink` (entero) | `run max_flow_edmonds_karp --input data/sample --file capacities=data/fixtures/capacidades.csv --param source=1 --param sink=9` | stub (código 4) |
+| `knapsack_01` | `capacity` (entero, kg) | `run knapsack_01 --input data/fixtures --param capacity=50` | stub (código 4) |
+| `tsp_branch_and_bound` | ninguno | `run tsp_branch_and_bound --input data/fixtures` | stub (código 4) |
+| `voronoi_locate` | `lat` (real), `lon` (real) | `run voronoi_locate --input data/demo --param lat=19.29 --param lon=-99.655` | stub (código 4) |
+| `optimal_bst` | ninguno | `run optimal_bst --input data/fixtures` | stub (código 4) |
+
+`data/fixtures` es sintético: sirve para probar que cada comando corre, no como evidencia.
+
+### 7.4 Salidas
+
+- `output/<algoritmo>_<timestamp>.json` (esquema v2): solución, tamaño de la entrada (n, m), tiempos (mediana, mínimo, máximo y cada muestra), métricas extra (por ejemplo, ramas podadas), memoria estimada, tope de memoria aplicado (`memory_limit`) y entorno de compilación.
+- `output/benchmarks.csv`: una fila por corrida, acumulativo; es la fuente de las tablas de la sección 9.
+- Código de salida: 0 ok · 1 error interno · 2 uso incorrecto · 3 datos · 4 no implementado · 5 el algoritmo no pudo resolver la entrada · 6 error al exportar · 7 memoria insuficiente.
+
+---
+
+## 8. Calidad: pruebas, CI y flujo de Git
+
+### 8.1 Pruebas
+
+GoogleTest + `ctest`. **232 pruebas, todas pasan** en Release y Debug (7 de ellas quedan en *Skipped*: las 6 corridas de humo de los algoritmos que siguen como stub y la de Voronoi sobre las estaciones de demo; pasan a *Passed* solas cuando se implementan):
+
+- **Núcleo:** casos borde del lector CSV (comillas, CRLF/LF/CR, BOM, campos vacíos, errores con número de línea), escape del JSON, cargadores con datos válidos e inválidos, timer y registro.
+- **CLI:** parseo de argumentos y corridas reales del ejecutable.
+- **Humo por algoritmo:** una prueba por algoritmo que queda en *Skipped* mientras es stub y pasa a *Passed* cuando se implementa.
+- **Por algoritmo:** cada PR trae sus propias pruebas con casos borde (entrada vacía, nodo inexistente, inalcanzable, ciclos, empates).
+- **QA:** Dijkstra contra Bellman-Ford sobre 200 grafos aleatorios con semilla fija (PR #10); los scripts de datos pasan `urban_os validate` en cada corrida.
+- **Tope de memoria:** un ejecutable de prueba aplica un tope real de 256 MB, lo rebasa a propósito y verifica el código 7 y el registro en el resultado (PR #9).
+
+### 8.2 Integración continua (bonus)
+
+En cada PR hacia `main` corren 5 jobs en GitHub Actions:
+
+| Job | Qué valida |
+|---|---|
+| `build-test (linux-gcc)` | Compila y prueba en Ubuntu con GCC |
+| `build-test (windows-msvc)` | Compila y prueba en Windows con MSVC `/W4` |
+| `build-test (linux-clang)` | Compila y prueba en Ubuntu con Clang en C++17 estricto (agregado tras un bug de portabilidad, PR #7) |
+| `sanitizers (asan-ubsan)` | Detecta errores de memoria y comportamiento indefinido |
+| `format (clang-format)` | Verifica el formato con clang-format 18.1.8 |
+
+### 8.3 Flujo de Git
+
+- Ramas: `feature/<algoritmo>`, `feature/graph` para la estructura compartida, `data/<tema>` para datos y QA, `fix/` y `chore/` para infraestructura.
+- Commits semánticos (`feat`, `fix`, `test`, `docs`, `ci`, `chore`, `perf`, `refactor`).
+- Todo cambio entra por PR con plantilla (complejidad, cómo se probó, tiempos). CODEOWNERS asigna la revisión al Integration Architect, único que aprueba y fusiona.
+- Fusión con *merge commit* para conservar el historial de cada autor.
+
+### 8.4 Historial de PRs
+
+| PR | Rama | Autor | Resultado |
+|---|---|---|---|
+| #1 | `chore/project-setup` | René | Base del proyecto, CLI, contratos y CI |
+| #2 | `feature/graph` | Vanessa | Cambios solicitados (DAG, capacidades, IDs duplicados); corregido y fusionado |
+| #3 | `feature/dijkstra` | Vanessa | Fusionado tras corregir una prueba del menú (#4) |
+| #4 | `fix/menu-tests` | René | Pruebas del menú independientes del avance de cada algoritmo |
+| #5 | `data/datasets` | Alberto | Generador sintético determinista 10³–10⁶ |
+| #6 | `data/demo-stations` | Alberto | Estaciones de demo para M5 |
+| #7 | `fix/clang-cpp17` | René | Bug de C++17 en el registro (reportado por QA) + job de Clang |
+| #8 | `feature/dag_shortest_path` | Vanessa | Cambios solicitados (memoria O(V²) sin destino; el error de ciclo podía nombrar un vértice fuera del ciclo); corregido y fusionado |
+| #9 | `fix/memory-guard` | René | Tope de memoria del proceso, código de salida 7 y `memory_limit` en el JSON |
+| #10 | `data/qa-tests` | Alberto | Pruebas cruzadas de Dijkstra contra Bellman-Ford |
+| #11 | `fix/probe-utf8` | René | Prueba del tope de memoria con rutas con acentos; README al día |
+
+---
+
+## 9. Pruebas de estrés (QA)
+
+### 9.1 Metodología
+
+- Datasets sintéticos deterministas de 10³ a 10⁶ elementos (misma semilla = mismo archivo) y, para la entrega final, al menos un dataset real de OSM o DENUE.
+- Cada medición se repite N veces tras un calentamiento; se reporta la **mediana** (robusta a ruido del sistema), además de mínimo y máximo.
+- Se registra el hardware y el compilador de cada corrida.
+- Se compara la curva medida contra la complejidad teórica (por ejemplo, Dijkstra contra (V + E) log V).
+- Se compara contra una alternativa simple cuando aplica: Dijkstra con heap contra búsqueda lineal del mínimo, TSP con poda contra fuerza bruta, ABB óptimo contra ABB balanceado.
+
+### 9.2 Resultados
+
+**Dijkstra sobre datos sintéticos (10³ a 10⁵ nodos).**
+
+- **Hardware:** Intel Core i5-10210U (4 núcleos / 8 hilos), 7.8 GB de RAM, Windows 11 Home (build 26200).
+- **Compilador:** GCC 16.1.0 (MinGW-w64 UCRT64), preset `release`.
+- **Datos:** `scripts/data/generate_synthetic.py --n <n> --kinds nodes,streets` (semilla 42): retícula con 30 % de calles de un sentido.
+- **Consulta:** del nodo 1 al nodo n (esquinas opuestas de la retícula), `--repeat 10 --warmup 2`. Tope de memoria por defecto (75 % de la RAM).
+- No se corrió 10⁶ para no presionar la memoria de la laptop de 8 GB durante las mediciones.
+
+| Algoritmo | Tamaño | Mediana (ms) | Mín (ms) | Máx (ms) | Memoria est. | Dataset |
+|---|---|---:|---:|---:|---:|---|
+| dijkstra | n = 1 000 nodos, m = 1 936 calles | 0.4036 | 0.3857 | 0.4076 | 179 080 B (0.17 MiB) | `data/large/synthetic_n1000_s42` (sintético) |
+| dijkstra | n = 10 000 nodos, m = 19 800 calles | 4.2042 | 4.0652 | 4.5731 | 1 798 328 B (1.72 MiB) | `data/large/synthetic_n10000_s42` (sintético) |
+| dijkstra | n = 100 000 nodos, m = 199 367 calles | 46.6707 | 45.7676 | 52.3340 | 18 072 272 B (17.24 MiB) | `data/large/synthetic_n100000_s42` (sintético) |
+
+| Paso | n × | Mediana × | (V + E) log₂ V × |
+|---|---:|---:|---:|
+| 1 000 → 10 000 | 10 | 10.42 | 13.53 |
+| 10 000 → 100 000 | 10 | 11.10 | 12.56 |
+
+Fuente: `output/benchmarks.csv`, 3 filas de `dijkstra` con `synthetic=true` (`timestamp_utc` de 2026-11-30T02:11:47.064Z a 2026-11-30T02:11:48.365Z); `repetitions` = 10, `warmup` = 2, `build_type` = Release, `compiler` = GCC 16.1.0, `platform` = windows.
+
+El tiempo crece algo menos que (V + E) log₂ V. Es consistente con O((V + E) log V) como cota superior: la búsqueda se detiene al extraer el destino y, en una retícula, el heap rara vez llega a su tamaño máximo. Son datos **sintéticos**: muestran el escalamiento, no son evidencia sobre la ciudad.
+
+`[PENDIENTE: gráficas tiempo vs. tamaño, capturas de las corridas, demás algoritmos y al menos un dataset real (OSM o DENUE)]`
+
+---
+
+## 10. Supuestos, límites y riesgos
+
+### 10.1 Supuestos de datos
+
+- **`Es_Un_Sentido`:** `True` = solo Origen → Destino; `False` = doble sentido. Pendiente de confirmar con el profesor.
+- **DAG:** se modela como dependencias de obras públicas en formato de aristas (actividad en la arista, peso = duración en días).
+- **Capacidades de flujo:** carriles de OSM × capacidad por carril del HCM según el tipo de vía, con valores por defecto si falta el número de carriles.
+- **Voronoi:** latitud/longitud se proyectan a metros antes de calcular distancias euclidianas.
+
+### 10.2 Protección de `main`
+
+La regla de protección está configurada, pero GitHub no la aplica en repositorios privados de organizaciones con plan gratuito. Se mitiga con revisión obligatoria de cada PR por el Integration Architect y con verificación de que todo commit en `main` provenga de un PR fusionado.
+
+### 10.3 Memoria
+
+Durante la revisión del PR #8, una corrida con 20 000 vértices agotó la memoria de Windows en una laptop de 8 GB. Hubo dos correcciones:
+
+- **PR #8:** `dag_shortest_path` sin destino ya no guarda caminos completos; su salida es O(V).
+- **PR #9:** `urban_os` se impone un tope de memoria al arrancar.
+  - Prioridad: `--max-memory-mb` > `URBAN_OS_MAX_MEMORY_MB` > 75 % de la RAM física.
+  - Mecanismo: Job Object en Windows, `setrlimit` en Linux.
+  - Al rebasarlo, la corrida termina con "memoria insuficiente", el tope usado y el código de salida 7, sin afectar al sistema operativo. El tope aplicado queda en el JSON (`memory_limit`).
+
+Límite: en macOS y en las compilaciones con sanitizers el tope está desactivado.
+
+### 10.4 Datos sintéticos vs. reales
+
+Los fixtures y el generador sintético sirven para pruebas unitarias y para medir escalamiento, pero **no** sustituyen la evidencia con datos reales. Los resultados de la entrega final se reportarán con al menos un dataset de fuente oficial.
+
+---
+
+## 11. Siguientes pasos
+
+- [x] Corregir y fusionar el PR #8 (camino crítico en DAG).
+- [ ] Kruskal y Edmonds-Karp (Vanessa).
+- [ ] Mochila, TSP, Voronoi y ABB óptimo (Yael).
+- [ ] Tabla HCM, conversión de OSM y del DENUE, pruebas de estrés (Alberto).
+- [x] Tope de memoria automático (René, PR #9).
+- [ ] Integración final de los 8 algoritmos y corrida completa de estrés.
+- [ ] Completar las secciones `[PENDIENTE]` de este reporte.
+
+---
+
+## 12. Referencias
+
+- Cormen, T. H., Leiserson, C. E., Rivest, R. L. y Stein, C. *Introduction to Algorithms*, 4.ª ed. MIT Press. Caminos mínimos, MST, flujo máximo, programación dinámica.
+- Edmonds, J. y Karp, R. M. (1972). Theoretical improvements in algorithmic efficiency for network flow problems. *Journal of the ACM*, 19(2).
+- Gilbert, E. N. y Moore, E. F. (1959). Variable-length binary encodings. *Bell System Technical Journal*, 38(4).
+- Transportation Research Board. *Highway Capacity Manual*. `[PENDIENTE: edición y capítulo usados]`
+- OpenStreetMap contributors. Datos bajo licencia ODbL. https://www.openstreetmap.org
+- INEGI. Directorio Estadístico Nacional de Unidades Económicas (DENUE). https://www.inegi.org.mx/app/mapa/denue/
