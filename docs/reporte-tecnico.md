@@ -4,7 +4,7 @@
 TC2038 Análisis y Diseño de Algoritmos Avanzados · Tecnológico de Monterrey, Campus Toluca · Equipo T3
 Repositorio: `retotc20382026/T3repository` (privado)
 
-> **Estado del documento:** borrador vivo, corte al 29 de noviembre de 2026. Las secciones marcadas con `[PENDIENTE]` se completan cuando entre el PR correspondiente. Ningún número de este reporte se escribe a mano: todos salen de `output/benchmarks.csv` o de la salida de `ctest`.
+> **Estado del documento:** borrador vivo, corte al 29 de noviembre de 2026. Las secciones marcadas con `[PENDIENTE]` se completan cuando entre el PR correspondiente. Los tiempos salen de `output/benchmarks.csv` y los conteos de pruebas de `ctest`; cualquier otro dato cita su fuente (`docs/data-findings.md`, PRs).
 
 ---
 
@@ -38,7 +38,7 @@ El equipo eligió los módulos **2 (Ruteo de emergencias), 3 (Infraestructura y 
 | Algoritmos implementados | 2 de 8 (Dijkstra y camino crítico en DAG: Módulo 2 completo) + estructura de grafo compartida |
 | Pruebas automatizadas | 232 / 232 pasan (Release y Debug) |
 | Jobs de CI en cada PR | 5: `build-test (linux-gcc)`, `build-test (linux-clang)`, `build-test (windows-msvc)`, `sanitizers (asan-ubsan)`, `format (clang-format)` |
-| PRs fusionados | 11 (ninguno abierto al corte) |
+| PRs fusionados | 11 (ninguno abierto al corte; fuente: GitHub, `gh pr list`) |
 | Warnings de compilación | 0 (`-Wall -Wextra -Wpedantic`, `/W4`) |
 
 ---
@@ -90,9 +90,9 @@ El código se divide en tres librerías con dependencias en un solo sentido (de 
 
 | Capa | Contenido |
 |---|---|
-| `urban_cli` | Menú interactivo, comandos `list`, `run` y `validate`, parseo de argumentos, exportación |
+| `urban_cli` | Menú interactivo, comandos `list`, `run` y `validate`, parseo de argumentos |
 | `urban_modules` | Un archivo por algoritmo, agrupados por módulo; cada módulo se inscribe con `register_<módulo>(Registry&)` |
-| `urban_core` | Lector CSV por streaming, escritor JSON, cargadores con validación, timer, `Result`, registro de algoritmos |
+| `urban_core` | Lector CSV por streaming, escritor JSON, cargadores con validación, timer, `Result` y su exportación (`result.cpp`: JSON por corrida y `benchmarks.csv`), registro de algoritmos, tope de memoria |
 
 **Decisión clave — registro de algoritmos.** El menú se construye leyendo el registro, no a mano. Agregar un algoritmo implica tocar solo el archivo de su módulo y nunca `main.cpp`. Eso permite que los ingenieros trabajen en paralelo sin conflictos de merge, y que el CLI se actualice solo cuando entra un algoritmo nuevo.
 
@@ -141,12 +141,12 @@ Los datasets masivos quedan fuera de Git (`.gitignore`); se descargan con los sc
 
 ### 5.2 Hallazgos en los datos de muestra
 
-- `nodos.csv`: 15 nodos, IDs 1–15, sin duplicados.
-- `calles.csv`: 22 aristas; la columna se llama `Es_Un_Sentido` (no `Sentido`), con 7 `True` y 15 `False`. Sin distancias ≤ 0, sin referencias rotas ni nodos aislados; una sola componente conexa.
-- El par 1↔7 son dos calles de un sentido opuestas con distancias distintas (900 m y 950 m), no un duplicado.
-- El grafo contiene ciclos (no sirve como DAG) y no trae capacidades (no sirve directo para flujo máximo).
+- `nodos.csv`: 15 nodos, IDs 1–15, sin duplicados (fuente: `docs/data-findings.md`).
+- `calles.csv`: 22 aristas; la columna se llama `Es_Un_Sentido` (no `Sentido`), con 7 `True` y 15 `False`. Sin distancias ≤ 0, sin referencias rotas ni nodos aislados; una sola componente conexa (fuente: `docs/data-findings.md`).
+- El par 1↔7 son dos calles de un sentido opuestas con distancias distintas (900 m y 950 m), no un duplicado (fuente: `docs/data-findings.md`, líneas 9 y 23 de `calles.csv`).
+- El grafo contiene ciclos (no sirve como DAG) y no trae capacidades (no sirve directo para flujo máximo) (fuente: `docs/data-findings.md`).
 
-Detalle completo en `docs/data-findings.md`; contratos de cada archivo en `docs/data-contracts.md`.
+Detalle completo en `docs/data-findings.md`, generado con `scripts/inspect_data.py`; contratos de cada archivo en `docs/data-contracts.md`.
 
 ### 5.3 Regla de ingesta
 
@@ -162,7 +162,8 @@ Notación: V = vértices, E = aristas, n = elementos, W = capacidad de la mochil
 
 - Lista de adyacencia con mapeo de IDs externos a índices internos.
 - Soporta aristas dirigidas y no dirigidas según `Es_Un_Sentido`, pesos y capacidades.
-- **Espacio:** O(V + E). **Construcción:** O(V + E).
+- **Espacio:** O(V + E).
+- **Construcción:** O(V + E) esperado. El mapeo de IDs usa `std::unordered_map`, cuyas búsquedas e inserciones son O(1) en promedio pero O(V) en el peor caso (todas las llaves en la misma cubeta). En el peor caso la construcción es O(V · (V + E)) (`include/urban/modules/graph.hpp:12`).
 - En revisión se detectó y corrigió que IDs duplicados corrompían el mapeo, y que la versión inicial no soportaba DAG ni capacidades.
 
 ### 6.1 M2 — Dijkstra con min-heap · Vanessa Hermosillo · ✅ implementado (PR #3)
@@ -173,7 +174,9 @@ Notación: V = vértices, E = aristas, n = elementos, W = capacidad de la mochil
 | Proceso | Min-heap propio; se extrae el vértice de menor distancia tentativa y se relajan sus aristas salientes |
 | Salida | IDs del camino más corto en orden y costo total |
 | Tiempo | O((V + E) log V) |
-| Espacio | O(V + E): grafo + distancias, predecesores y heap O(V) |
+| Espacio | O(V + E): grafo O(V + E), distancias y predecesores O(V), heap **O(E)** (`src/modules/routing/dijkstra.cpp:29`) |
+
+**Por qué el heap es O(E):** con inserción perezosa, cuando una distancia mejora se mete una entrada nueva en lugar de actualizar la existente (el heap no tiene *decrease-key*), y las entradas viejas se descartan al sacarlas. Hay a lo más una relajación exitosa por flecha, así que el heap llega a E + 1 entradas, no a V. El tiempo sigue siendo O((V + E) log V) porque, sin aristas paralelas, E ≤ V² y cada operación del heap cuesta O(log E) ≤ O(2 log V).
 
 Tiempos sobre datos sintéticos de 10³ a 10⁵ nodos: sección 9.2. `[PENDIENTE: tiempos medidos sobre OSM]`
 
@@ -187,7 +190,7 @@ Tiempos sobre datos sintéticos de 10³ a 10⁵ nodos: sección 9.2. `[PENDIENTE
 | Tiempo | O(V + E) |
 | Espacio | O(V + E) |
 
-**Hallazgo en revisión:** sin nodo destino, la primera versión guardaba el camino completo de cada vértice, lo que hace crecer la memoria como O(V²). Con 20 000 vértices agotó la RAM de una laptop de 8 GB. Se corrigió en el mismo PR: sin destino se reporta costo y predecesor por vértice, lo que regresa la salida a O(V) y el espacio total a O(V + E). Ver sección 10.3.
+**Hallazgo en revisión:** sin nodo destino, la primera versión guardaba el camino completo de cada vértice, lo que hace crecer la memoria como O(V²). Con 20 000 vértices agotó la RAM de una laptop de 8 GB (fuente: revisión del PR #8). Se corrigió en el mismo PR: sin destino se reporta costo y predecesor por vértice, lo que regresa la salida a O(V) y el espacio total a O(V + E). Ver sección 10.3.
 
 ### 6.3 M3 — Kruskal + Union-Find · Vanessa Hermosillo · ⏳ pendiente
 
@@ -387,7 +390,7 @@ En cada PR hacia `main` corren 5 jobs en GitHub Actions:
 
 **Dijkstra sobre datos sintéticos (10³ a 10⁵ nodos).**
 
-- **Hardware:** Intel Core i5-10210U (4 núcleos / 8 hilos), 7.8 GB de RAM, Windows 11 Home (build 26200).
+- **Hardware:** Intel Core i5-10210U (4 núcleos / 8 hilos), 7.8 GB de RAM, Windows 11 Home (build 26200) (fuente: `Get-CimInstance Win32_Processor`, `Win32_ComputerSystem` y `Win32_OperatingSystem` en la máquina de medición).
 - **Compilador:** GCC 16.1.0 (MinGW-w64 UCRT64), preset `release`.
 - **Datos:** `scripts/data/generate_synthetic.py --n <n> --kinds nodes,streets` (semilla 42): retícula con 30 % de calles de un sentido.
 - **Consulta:** del nodo 1 al nodo n (esquinas opuestas de la retícula), `--repeat 10 --warmup 2`. Tope de memoria por defecto (75 % de la RAM).
@@ -406,7 +409,9 @@ En cada PR hacia `main` corren 5 jobs en GitHub Actions:
 
 Fuente: `output/benchmarks.csv`, 3 filas de `dijkstra` con `synthetic=true` (`timestamp_utc` de 2026-11-30T02:11:47.064Z a 2026-11-30T02:11:48.365Z); `repetitions` = 10, `warmup` = 2, `build_type` = Release, `compiler` = GCC 16.1.0, `platform` = windows.
 
-El tiempo crece algo menos que (V + E) log₂ V. Es consistente con O((V + E) log V) como cota superior: la búsqueda se detiene al extraer el destino y, en una retícula, el heap rara vez llega a su tamaño máximo. Son datos **sintéticos**: muestran el escalamiento, no son evidencia sobre la ciudad.
+**Alcance de la medición:** la consulta es de esquina a esquina y Dijkstra se detiene en cuanto extrae el destino del heap, así que **no recorre todo el grafo**: solo los vértices más cercanos al origen que el destino. Por eso el tiempo crece algo menos que (V + E) log₂ V, lo cual es consistente con O((V + E) log V) como cota superior, pero no mide el peor caso. Son datos **sintéticos**: muestran el escalamiento, no son evidencia sobre la ciudad.
+
+`[PENDIENTE: comparación contra Dijkstra sin heap (mínimo por búsqueda lineal, O(V²)), la alternativa simple con la que hay que contrastar; una consulta que recorra todo el grafo (destino inalcanzable o el más lejano) para medir el peor caso]`
 
 `[PENDIENTE: gráficas tiempo vs. tamaño, capturas de las corridas, demás algoritmos y al menos un dataset real (OSM o DENUE)]`
 
@@ -423,17 +428,19 @@ El tiempo crece algo menos que (V + E) log₂ V. Es consistente con O((V + E) lo
 
 ### 10.2 Protección de `main`
 
-La regla de protección está configurada, pero GitHub no la aplica en repositorios privados de organizaciones con plan gratuito. Se mitiga con revisión obligatoria de cada PR por el Integration Architect y con verificación de que todo commit en `main` provenga de un PR fusionado.
+GitHub no aplica la protección de ramas en repositorios privados de organizaciones con plan gratuito. Se mitiga con revisión obligatoria de cada PR por el Integration Architect, que es el único que aprueba y fusiona.
+
+`[PENDIENTE: workflow de CI que detecte un push directo a main (commits que no vengan de un PR fusionado) y lo reporte]`
 
 ### 10.3 Memoria
 
-Durante la revisión del PR #8, una corrida con 20 000 vértices agotó la memoria de Windows en una laptop de 8 GB. Hubo dos correcciones:
+Durante la revisión del PR #8, una corrida con 20 000 vértices agotó la memoria de Windows en una laptop de 8 GB (fuente: revisión del PR #8, cambios solicitados). Hubo dos correcciones:
 
 - **PR #8:** `dag_shortest_path` sin destino ya no guarda caminos completos; su salida es O(V).
 - **PR #9:** `urban_os` se impone un tope de memoria al arrancar.
-  - Prioridad: `--max-memory-mb` > `URBAN_OS_MAX_MEMORY_MB` > 75 % de la RAM física.
+  - Prioridad: `--max-memory-mb` > `URBAN_OS_MAX_MEMORY_MB` > 75 % de la RAM física (fuente: `include/urban/core/memory_limit.hpp`, `kDefaultMemoryPercent`).
   - Mecanismo: Job Object en Windows, `setrlimit` en Linux.
-  - Al rebasarlo, la corrida termina con "memoria insuficiente", el tope usado y el código de salida 7, sin afectar al sistema operativo. El tope aplicado queda en el JSON (`memory_limit`).
+  - Al rebasarlo, la corrida termina con "memoria insuficiente", el tope usado y el código de salida 7 (fuente: `src/cli/args.hpp`, `kExitOutOfMemory`), sin afectar al sistema operativo. El tope aplicado queda en el JSON (`memory_limit`).
 
 Límite: en macOS y en las compilaciones con sanitizers el tope está desactivado.
 
@@ -450,6 +457,7 @@ Los fixtures y el generador sintético sirven para pruebas unitarias y para medi
 - [ ] Mochila, TSP, Voronoi y ABB óptimo (Yael).
 - [ ] Tabla HCM, conversión de OSM y del DENUE, pruebas de estrés (Alberto).
 - [x] Tope de memoria automático (René, PR #9).
+- [ ] Workflow que detecte push directo a `main` (René).
 - [ ] Integración final de los 8 algoritmos y corrida completa de estrés.
 - [ ] Completar las secciones `[PENDIENTE]` de este reporte.
 
