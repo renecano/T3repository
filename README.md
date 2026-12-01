@@ -10,6 +10,16 @@ para una Smart City"** del curso **TC2038** (Tecnológico de Monterrey).
 > 4 de 8 (`dijkstra`, `dag_shortest_path`, `kruskal`, `max_flow_edmonds_karp`; Módulos 2 y 3 completos).** Los demás son *stubs* que responden "no implementado"
 > hasta que su ingeniero los programe en su rama.
 
+> **Migración del repositorio (1 de diciembre de 2026).** El proyecto se movió de
+> [`retotc20382026/T3repository`](https://github.com/retotc20382026/T3repository) (privado, en una organización con plan
+> gratuito) a [`renecano/T3repository`](https://github.com/renecano/T3repository) (público).
+> Motivo: acceso de colaboradores. En el repo público GitHub sí aplica la protección
+> de `main` con los checks requeridos. El historial de commits se copió íntegro
+> (`git push --mirror`): mismos commits, SHA y autores. Los PRs #1 a #16, con sus
+> revisiones y corridas de CI, quedan en el repo anterior. Los números de PR que
+> citan este README y el reporte técnico se refieren a ese repo; en el repo nuevo la
+> numeración empieza otra vez en #1.
+
 ## Contenido
 
 1. [Problema y fuente del reto](#problema-y-fuente-del-reto)
@@ -306,7 +316,7 @@ nombres de rama siguen la convención de [`CONTRIBUTING.md`](CONTRIBUTING.md#ram
 ### Integración — René Cano
 
 - [x] Estructura base, CMake, CLI, contratos de datos y CI — René Cano · `chore/project-setup`
-- [ ] Protección de main con checks requeridos — René Cano · sin rama
+- [x] Protección de main con checks requeridos (repo público `renecano/T3repository`) — René Cano · `chore/migrate-repo`
 - [ ] Validar con el equipo la justificación de módulos — René Cano · sin rama
 - [ ] Confirmar con el profesor el significado de `Es_Un_Sentido` — René Cano · sin rama
 - [ ] Integración final de los 8 algoritmos — René Cano · rama por definir
