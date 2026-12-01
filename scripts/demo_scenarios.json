@@ -68,7 +68,12 @@
       "data": "synthetic",
       "data_note": "data/fixtures/suministros.csv",
       "input": "data/fixtures",
-      "params": {"capacity": "50"}
+      "params": {"capacity": "50"},
+      "result": [
+        {"label": "valor máximo", "path": "solution.max_value"},
+        {"label": "peso usado", "path": "solution.used_weight_kg", "unit": "kg"}
+      ],
+      "expect": {"solution.max_value": 225, "solution.used_weight_kg": 49}
     },
     {
       "module": 4,
