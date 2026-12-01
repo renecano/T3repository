@@ -6,9 +6,9 @@ vial urbana. Proyecto del equipo T3 para el reto **"Urban OS – Motor Algorítm
 para una Smart City"** del curso **TC2038** (Tecnológico de Monterrey).
 
 > **Estado:** la infraestructura del repositorio está completa (ingesta, CLI,
-> registro, mediciones, exportación, pruebas, CI). **Algoritmos implementados:
-> 4 de 8 (`dijkstra`, `dag_shortest_path`, `kruskal`, `max_flow_edmonds_karp`; Módulos 2 y 3 completos).** Los demás son *stubs* que responden "no implementado"
-> hasta que su ingeniero los programe en su rama.
+> registro, mediciones, exportación, pruebas, CI). Los módulos 2 y 3 están
+> completos. El [checklist del equipo](#pendientes-para-el-equipo) muestra el
+> avance de los módulos 4 y 5.
 
 > **Migración del repositorio (1 de diciembre de 2026).** El proyecto se movió de
 > [`retotc20382026/T3repository`](https://github.com/retotc20382026/T3repository) (privado, en una organización con plan
@@ -53,7 +53,7 @@ El equipo eligió la **Opción A: aplicación de consola en C++**.
 |---|---|---|---|
 | 2 – Ruteo de emergencias | `dijkstra`, `dag_shortest_path` | Vanessa Hermosillo (Core 1) | completo (`dijkstra`, `dag_shortest_path`) |
 | 3 – Infraestructura y evacuación | `kruskal`, `max_flow_edmonds_karp` | Vanessa Hermosillo (Core 1) | completo (`kruskal`, `max_flow_edmonds_karp`) |
-| 4 – Logística operativa | `knapsack_01`, `tsp_branch_and_bound` | Yael (Core 2) | stub |
+| 4 - Logística operativa | `knapsack_01`, `tsp_branch_and_bound` | Yael (Core 2) | [Ver avance](#core-2--yael) |
 | 5 – Sectorización | `voronoi_locate`, `optimal_bst` | Yael (Core 2) | stub |
 
 El **Módulo 1 (procesamiento de cadenas) no se implementa**; por eso
@@ -222,7 +222,7 @@ Qué demuestra:
    | CSV sin las columnas requeridas | 3 |
    | algoritmo desconocido | 2 |
    | `source = sink` en flujo máximo | 2 |
-   | TSP fuera de 10 a 15 nodos | 2; 4 mientras sea stub |
+   | TSP fuera de 10 a 15 nodos | 2 |
    | tope de memoria bajo (`--max-memory-mb 64`) | 7 |
 
    Los archivos inválidos se generan en una carpeta temporal y se borran al terminar.
@@ -295,8 +295,8 @@ las sintéticas.
 
 Lo que **hoy** no hace o no está verificado:
 
-- 4 de los 8 algoritmos siguen siendo stubs (código 4, "no implementado"): los de
-  los Módulos 4 y 5. Están implementados los Módulos 2 y 3 completos.
+- Los algoritmos pendientes del [checklist](#pendientes-para-el-equipo)
+  responden con el código 4 ("no implementado").
 - `calles.csv` no trae capacidades ni es un DAG. El método y el modelo ya están
   decididos (capacidades desde OSM con valores del HCM; DAG de dependencias de
   obras públicas), pero los datos reales aún no existen: hoy solo hay fixtures
@@ -380,7 +380,7 @@ nombres de rama siguen la convención de [`CONTRIBUTING.md`](CONTRIBUTING.md#ram
 ### Core 2 — Yael
 
 - [ ] Mochila 0/1 con reconstrucción de la solución — Yael · `feature/knapsack_01`
-- [ ] TSP con ramificación y poda y conteo de ramas podadas — Yael · `feature/tsp_branch_and_bound`
+- [x] TSP con ramificación y poda y conteo de ramas podadas — Yael · `feature/tsp_branch_and_bound`
 - [ ] Voronoi con proyección a metros — Yael · `feature/voronoi_locate`
 - [ ] ABB óptimo de Gilbert y Moore y comparación contra ABB balanceado — Yael · `feature/optimal_bst`
 
