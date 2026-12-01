@@ -2,7 +2,7 @@
 
 **Motor algorítmico para una Smart City**
 TC2038 Análisis y Diseño de Algoritmos Avanzados · Tecnológico de Monterrey, Campus Toluca · Equipo T3
-Repositorio: `retotc20382026/T3repository` (privado)
+Repositorio: [`renecano/T3repository`](https://github.com/renecano/T3repository) (público). Hasta el 1 de diciembre de 2026: [`retotc20382026/T3repository`](https://github.com/retotc20382026/T3repository) (privado); ver la sección 8.5.
 
 > **Estado del documento:** borrador vivo, corte al 29 de noviembre de 2026. Las secciones marcadas con `[PENDIENTE]` se completan cuando entre el PR correspondiente. Los tiempos salen de `output/benchmarks.csv` y los conteos de pruebas de `ctest`; cualquier otro dato cita su fuente (`docs/data-findings.md`, PRs).
 
@@ -38,7 +38,7 @@ El equipo eligió los módulos **2 (Ruteo de emergencias), 3 (Infraestructura y 
 | Algoritmos implementados | 4 de 8 (Módulos 2 y 3 completos: Dijkstra, camino crítico en DAG, Kruskal, Edmonds-Karp) + estructura de grafo compartida |
 | Pruebas automatizadas | 265 / 265 pasan (Release y Debug) |
 | Jobs de CI en cada PR | 5: `build-test (linux-gcc)`, `build-test (linux-clang)`, `build-test (windows-msvc)`, `sanitizers (asan-ubsan)`, `format (clang-format)` |
-| PRs fusionados | 15 (ninguno abierto al corte; fuente: GitHub, `gh pr list`) |
+| PRs fusionados | 16 en el repo anterior (ninguno abierto al migrar; fuente: GitHub, `gh pr list`) |
 | Warnings de compilación | 0 (`-Wall -Wextra -Wpedantic`, `/W4`) |
 
 ---
@@ -364,6 +364,8 @@ En cada PR hacia `main` corren 5 jobs en GitHub Actions:
 
 ### 8.4 Historial de PRs
 
+Números de PR del repo anterior, `retotc20382026/T3repository` (ver 8.5).
+
 | PR | Rama | Autor | Resultado |
 |---|---|---|---|
 | #1 | `chore/project-setup` | René | Base del proyecto, CLI, contratos y CI |
@@ -381,6 +383,16 @@ En cada PR hacia `main` corren 5 jobs en GitHub Actions:
 | #13 | `feature/kruskal` | Vanessa | Kruskal + Union-Find; aprobado sin cambios, con notas menores |
 | #14 | `docs/estado-kruskal` | René | README y reporte al día tras Kruskal |
 | #15 | `feature/max_flow_edmonds_karp` | Vanessa | Edmonds-Karp con red residual y corte mínimo; aprobado, con nota menor (tolerancia con capacidades decimales) |
+| #16 | `docs/estado-edmonds-karp` | René | README y reporte al día tras Edmonds-Karp |
+
+### 8.5 Migración del repositorio
+
+- **Fecha:** 1 de diciembre de 2026.
+- **De:** [`retotc20382026/T3repository`](https://github.com/retotc20382026/T3repository), privado, en una organización con plan gratuito.
+- **A:** [`renecano/T3repository`](https://github.com/renecano/T3repository), público.
+- **Motivo:** acceso de colaboradores. Además, en un repo público GitHub sí aplica la protección de `main` (sección 10.2).
+- **Historial:** se copió íntegro con `git clone --bare` + `git push --mirror`. Se verificó que coinciden el número de ramas, los 65 commits de `main`, el SHA del último commit (`0a06581`) y los autores.
+- **PRs:** los PRs #1 a #16, con sus revisiones y corridas de CI, quedan en el [repo anterior](https://github.com/retotc20382026/T3repository/pulls?q=is%3Apr). No había PRs abiertos al migrar. En el repo nuevo la numeración de PRs empieza otra vez en #1.
 
 ---
 
@@ -436,9 +448,14 @@ Fuente: `output/benchmarks.csv`, 3 filas de `dijkstra` con `synthetic=true` (`ti
 
 ### 10.2 Protección de `main`
 
-GitHub no aplica la protección de ramas en repositorios privados de organizaciones con plan gratuito. Se mitiga con revisión obligatoria de cada PR por el Integration Architect, que es el único que aprueba y fusiona.
+Desde la migración (sección 8.5) el repositorio es público y GitHub aplica la regla de protección de `main`:
 
-`[PENDIENTE: workflow de CI que detecte un push directo a main (commits que no vengan de un PR fusionado) y lo reporte]`
+- Todo cambio entra por PR, con 1 aprobación y revisión de Code Owners (`.github/CODEOWNERS`). Las aprobaciones se descartan si llegan commits nuevos.
+- Requiere los 5 checks del CI en verde (`build-test (linux-gcc)`, `build-test (linux-clang)`, `build-test (windows-msvc)`, `sanitizers (asan-ubsan)`, `format (clang-format)`) y que la rama esté al día con `main`.
+- No se permite force push ni borrar `main`.
+- La regla no se aplica a administradores (`enforce_admins` desactivado). Así el Integration Architect puede fusionar sus propios PRs, porque GitHub no deja aprobar el PR propio. Es el único riesgo residual: un administrador podría saltarse la regla.
+
+Antes de la migración, en el repo privado de una organización con plan gratuito, GitHub no aplicaba la protección y solo se mitigaba con la revisión de cada PR por el Integration Architect.
 
 ### 10.3 Memoria
 
@@ -466,7 +483,7 @@ Los fixtures y el generador sintético sirven para pruebas unitarias y para medi
 - [ ] Mochila, TSP, Voronoi y ABB óptimo (Yael).
 - [ ] Tabla HCM, conversión de OSM y del DENUE, pruebas de estrés (Alberto).
 - [x] Tope de memoria automático (René, PR #9).
-- [ ] Workflow que detecte push directo a `main` (René).
+- [x] Protección de `main` aplicada (repo público, sección 10.2); sustituye al workflow que detectaría push directo.
 - [ ] Integración final de los 8 algoritmos y corrida completa de estrés.
 - [ ] Completar las secciones `[PENDIENTE]` de este reporte.
 
