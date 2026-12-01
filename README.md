@@ -27,13 +27,14 @@ para una Smart City"** del curso **TC2038** (Tecnológico de Monterrey).
 3. [Justificación de módulos](#justificación-de-módulos)
 4. [Compilar y correr](#compilar-y-correr)
 5. [Uso del CLI](#uso-del-cli)
-6. [Mapa del repositorio](#mapa-del-repositorio)
-7. [Datos y fuentes](#datos-y-fuentes)
-8. [Resultados medidos](#resultados-medidos)
-9. [Límites](#límites)
-10. [Equipo y roles](#equipo-y-roles)
-11. [Pendientes para el equipo](#pendientes-para-el-equipo)
-12. [Licencia y atribución](#licencia-y-atribución)
+6. [Demo](#demo)
+7. [Mapa del repositorio](#mapa-del-repositorio)
+8. [Datos y fuentes](#datos-y-fuentes)
+9. [Resultados medidos](#resultados-medidos)
+10. [Límites](#límites)
+11. [Equipo y roles](#equipo-y-roles)
+12. [Pendientes para el equipo](#pendientes-para-el-equipo)
+13. [Licencia y atribución](#licencia-y-atribución)
 
 ## Problema y fuente del reto
 
@@ -187,6 +188,52 @@ una fila a `output/benchmarks.csv`. Esquemas en
 (faltantes o inválidos) · 4 no implementado · 5 el algoritmo no pudo resolver la
 entrada · 6 error al exportar · 7 memoria insuficiente. El programa nunca colapsa: todo error se reporta
 con mensaje claro y archivo/línea cuando aplica.
+
+## Demo
+
+`scripts/demo.py` corre el binario real `urban_os` con los escenarios de
+[`scripts/demo_scenarios.json`](scripts/demo_scenarios.json) y muestra el sistema integrado de punta a punta:
+
+```sh
+cmake --build --preset release                 # binario Release
+python scripts/demo.py                         # demo completa
+python scripts/demo.py --check                 # verificación (la corre ctest y el CI)
+python scripts/demo.py --bin <ruta/urban_os>   # otro binario (por defecto build/<preset>/bin)
+```
+
+Qué demuestra:
+
+1. **Los algoritmos, en orden por módulo:** resultado clave, mediana en ms y estado.
+   - **OK:** sale con 0 y coincide con el valor esperado del JSON.
+   - **PENDIENTE:** stub, código 4.
+   - **ERROR:** cualquier otra cosa.
+
+   También indica si los datos son **REALES** (profesor), **DEMO** (derivados de los
+   del profesor) o **SINTÉTICOS** (fixtures). Dijkstra usa 2 → 8 con los datos del
+   profesor: 3300 m por 2 → 4 → 6 → 8.
+2. **La robustez:** casos inválidos con su mensaje y su código de salida.
+
+   | Caso | Código |
+   |---|---:|
+   | nodo inexistente | 2 |
+   | parámetro faltante | 2 |
+   | DAG con ciclo | 5 |
+   | archivo inexistente | 3 |
+   | CSV sin las columnas requeridas | 3 |
+   | algoritmo desconocido | 2 |
+   | `source = sink` en flujo máximo | 2 |
+   | TSP fuera de 10 a 15 nodos | 2; 4 mientras sea stub |
+   | tope de memoria bajo (`--max-memory-mb 64`) | 7 |
+
+   Los archivos inválidos se generan en una carpeta temporal y se borran al terminar.
+3. **Las salidas:** los JSON y `benchmarks.csv` de la corrida quedan en `output/demo/`.
+
+El script no tiene datos propios. Cuando lleguen datasets reales (OSM, DENUE), o un
+stub pase a implementado, solo se cambia `scripts/demo_scenarios.json`. La prueba
+`demo.integration_check` de `ctest` corre `--check` contra el binario recién
+compilado en los jobs de Linux (GCC y Clang), Windows (MSVC) y sanitizers. Con
+sanitizers, el caso de memoria queda como OMITIDO porque ahí el tope está
+desactivado por diseño.
 
 ## Mapa del repositorio
 

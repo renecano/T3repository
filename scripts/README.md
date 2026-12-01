@@ -7,6 +7,7 @@ Python. Solo usan la biblioteca estándar de Python 3.
 |---|---|
 | `inspect_data.py` | Inspección reproducible (solo lectura) de los datos del profesor. Genera los números de `docs/data-findings.md`. `python -I scripts/inspect_data.py` |
 | `format.py` | Aplica (`python scripts/format.py`) o verifica (`--check`, lo que corre el CI) clang-format **18.1.8** sobre `include/`, `src/` y `tests/`. |
+| `demo.py` | Demo de integración: corre `urban_os` con los escenarios de `demo_scenarios.json` (algoritmos + casos inválidos). `--check` es la prueba `demo.integration_check` de `ctest`. Ver la sección *Demo* del README. |
 
 ## Benchmarks (Data & QA)
 

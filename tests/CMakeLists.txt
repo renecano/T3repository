@@ -136,6 +136,20 @@ add_test(NAME cli.smoke.missing_file
 set_tests_properties(cli.smoke.missing_file PROPERTIES
     PASS_REGULAR_EXPRESSION "archivo faltante")
 
+# --- Demo de integración (scripts/demo.py --check) --------------------------
+# Corre el binario recién compilado con los escenarios de scripts/demo_scenarios.json:
+# cada algoritmo implementado sale con 0 y su resultado esperado, cada stub con 4,
+# y cada caso inválido con su código. Las salidas van a la carpeta de build.
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME demo.integration_check
+        COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/scripts/demo.py" --check
+            --bin "$<TARGET_FILE:urban_os>" --out "${CMAKE_CURRENT_BINARY_DIR}/demo_output")
+    set_tests_properties(demo.integration_check PROPERTIES TIMEOUT 300)
+else()
+    message(STATUS "Python 3 no encontrado: se omite demo.integration_check")
+endif()
+
 # Una corrida por algoritmo registrado, con los datos que su contrato requiere.
 function(urban_add_run_smoke algorithm)
     add_test(NAME cli.run.${algorithm}

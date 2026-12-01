@@ -36,7 +36,7 @@ El equipo eligió los módulos **2 (Ruteo de emergencias), 3 (Infraestructura y 
 | Indicador | Valor |
 |---|---|
 | Algoritmos implementados | 4 de 8 (Módulos 2 y 3 completos: Dijkstra, camino crítico en DAG, Kruskal, Edmonds-Karp) + estructura de grafo compartida |
-| Pruebas automatizadas | 265 / 265 pasan (Release y Debug) |
+| Pruebas automatizadas | 266 / 266 pasan (Release y Debug) |
 | Jobs de CI en cada PR | 5: `build-test (linux-gcc)`, `build-test (linux-clang)`, `build-test (windows-msvc)`, `sanitizers (asan-ubsan)`, `format (clang-format)` |
 | PRs fusionados | 16 en el repo anterior (ninguno abierto al migrar; fuente: GitHub, `gh pr list`) |
 | Warnings de compilación | 0 (`-Wall -Wextra -Wpedantic`, `/W4`) |
@@ -334,7 +334,7 @@ Parámetros de cada algoritmo, tal como los reporta `urban_os list`, con un coma
 
 ### 8.1 Pruebas
 
-GoogleTest + `ctest`. **265 pruebas, todas pasan** en Release y Debug (5 de ellas quedan en *Skipped*: las 4 corridas de humo de los algoritmos que siguen como stub y la de Voronoi sobre las estaciones de demo; pasan a *Passed* solas cuando se implementan):
+GoogleTest + `ctest`. **266 pruebas, todas pasan** en Release y Debug (5 de ellas quedan en *Skipped*: las 4 corridas de humo de los algoritmos que siguen como stub y la de Voronoi sobre las estaciones de demo; pasan a *Passed* solas cuando se implementan):
 
 - **Núcleo:** casos borde del lector CSV (comillas, CRLF/LF/CR, BOM, campos vacíos, errores con número de línea), escape del JSON, cargadores con datos válidos e inválidos, timer y registro.
 - **CLI:** parseo de argumentos y corridas reales del ejecutable.
@@ -342,6 +342,7 @@ GoogleTest + `ctest`. **265 pruebas, todas pasan** en Release y Debug (5 de ella
 - **Por algoritmo:** cada PR trae sus propias pruebas con casos borde (entrada vacía, nodo inexistente, inalcanzable, ciclos, empates).
 - **QA:** Dijkstra contra Bellman-Ford sobre 200 grafos aleatorios con semilla fija (PR #10); los scripts de datos pasan `urban_os validate` en cada corrida.
 - **Tope de memoria:** un ejecutable de prueba aplica un tope real de 256 MB, lo rebasa a propósito y verifica el código 7 y el registro en el resultado (PR #9).
+- **Demo de integración:** `demo.integration_check` corre `scripts/demo.py --check` contra el binario (sección 8.6).
 
 ### 8.2 Integración continua (bonus)
 
@@ -393,6 +394,37 @@ Números de PR del repo anterior, `retotc20382026/T3repository` (ver 8.5).
 - **Motivo:** acceso de colaboradores. Además, en un repo público GitHub sí aplica la protección de `main` (sección 10.2).
 - **Historial:** se copió íntegro con `git clone --bare` + `git push --mirror`. Se verificó que coinciden el número de ramas, los 65 commits de `main`, el SHA del último commit (`0a06581`) y los autores.
 - **PRs:** los PRs #1 a #16, con sus revisiones y corridas de CI, quedan en el [repo anterior](https://github.com/retotc20382026/T3repository/pulls?q=is%3Apr). No había PRs abiertos al migrar. En el repo nuevo la numeración de PRs empieza otra vez en #1.
+
+### 8.6 Demo de integración
+
+`scripts/demo.py` ejecuta el binario real `urban_os` con los escenarios de `scripts/demo_scenarios.json`. Solo usa la biblioteca estándar de Python y funciona igual en Windows y Linux.
+
+```bash
+cmake --build --preset release
+python scripts/demo.py            # demo completa: tablas para la presentación
+python scripts/demo.py --check    # verificación: código != 0 si algo no coincide
+```
+
+**Qué demuestra:**
+
+- **Integración de punta a punta:** cada algoritmo se ejecuta como lo haría un usuario (ingesta CSV → validación → algoritmo → `Result` → JSON y `benchmarks.csv` en `output/demo/`), en orden por módulo.
+  - Muestra el resultado clave, la mediana y el estado. OK significa código 0 y valor esperado; PENDIENTE significa stub con código 4.
+  - Marca qué datos son reales (`data/sample`), de demo (`data/demo`, derivados de los del profesor) o sintéticos (`data/fixtures`), y comprueba que la marca coincida con el `synthetic` del JSON.
+- **Robustez:** 9 casos inválidos con su mensaje y su código de salida (nodo inexistente, parámetro faltante, DAG con ciclo, archivo inexistente, CSV sin las columnas requeridas, algoritmo desconocido, `source = sink` en flujo, TSP fuera de 10 a 15 nodos y tope de memoria bajo). Ninguno colapsa: cada uno termina con el código documentado en la sección 7.4.
+- **Regresión en el CI:** `ctest` corre `demo.py --check` (prueba `demo.integration_check`) contra el binario recién compilado en los jobs de GCC, Clang, MSVC y sanitizers.
+  - **Algoritmos:** cada implementado sale con 0 y con su valor esperado, cada stub con 4, y todo algoritmo registrado tiene escenario.
+  - **Casos inválidos:** cada uno sale con su código esperado.
+  - **Dependencias:** un caso que depende de un stub (TSP fuera de rango) espera 4 hasta que se implemente.
+
+Los datos de la demo se cambian solo en el JSON. Por ejemplo, cuando entren OSM o DENUE no hay que tocar el script.
+
+### 8.7 Capturas de la demo
+
+`[PENDIENTE: captura de la tabla de algoritmos de python scripts/demo.py (Release, máquina de la sección 9.2)]`
+
+`[PENDIENTE: captura de la parte de robustez con los 9 casos inválidos, sus mensajes y códigos de salida]`
+
+`[PENDIENTE: captura de la corrida de demo.integration_check en el CI (los 5 jobs en verde)]`
 
 ---
 
