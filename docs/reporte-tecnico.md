@@ -35,10 +35,10 @@ El equipo eligió los módulos **2 (Ruteo de emergencias), 3 (Infraestructura y 
 
 | Indicador | Valor |
 |---|---|
-| Algoritmos implementados | 3 de 8 (Dijkstra y camino crítico en DAG: Módulo 2 completo; Kruskal) + estructura de grafo compartida |
-| Pruebas automatizadas | 251 / 251 pasan (Release y Debug) |
+| Algoritmos implementados | 4 de 8 (Módulos 2 y 3 completos: Dijkstra, camino crítico en DAG, Kruskal, Edmonds-Karp) + estructura de grafo compartida |
+| Pruebas automatizadas | 265 / 265 pasan (Release y Debug) |
 | Jobs de CI en cada PR | 5: `build-test (linux-gcc)`, `build-test (linux-clang)`, `build-test (windows-msvc)`, `sanitizers (asan-ubsan)`, `format (clang-format)` |
-| PRs fusionados | 13 (ninguno abierto al corte; fuente: GitHub, `gh pr list`) |
+| PRs fusionados | 15 (ninguno abierto al corte; fuente: GitHub, `gh pr list`) |
 | Warnings de compilación | 0 (`-Wall -Wextra -Wpedantic`, `/W4`) |
 
 ---
@@ -204,15 +204,17 @@ Tiempos sobre datos sintéticos de 10³ a 10⁵ nodos: sección 9.2. `[PENDIENTE
 
 Con los datos del profesor: presupuesto de 11 550 m con 14 calles y 8 descartadas, una componente (fuente: PR #13, confirmado con un Kruskal independiente sobre `calles.csv` en la revisión). `[PENDIENTE: tiempos de Kruskal en la sección 9.2]`
 
-### 6.4 M3 — Flujo máximo (Edmonds-Karp) · Vanessa Hermosillo · ⏳ pendiente
+### 6.4 M3 — Flujo máximo (Edmonds-Karp) · Vanessa Hermosillo · ✅ implementado (PR #15)
 
 | | |
 |---|---|
-| Entrada | Grafo dirigido con capacidades (vehículos/hora), fuente y sumidero |
+| Entrada | Red de capacidades (`nodos.csv`, `capacidades.csv`: arcos dirigidos en vehículos/hora), `--param source=<ID>`, `--param sink=<ID>` |
 | Proceso | BFS para encontrar caminos aumentantes en el grafo residual hasta agotarlos |
-| Salida | Flujo máximo de vehículos por hora |
-| Tiempo esperado | O(V · E²) |
-| Espacio esperado | O(V + E) para el grafo residual |
+| Salida | Flujo máximo (vehículos/hora), flujo por arco y corte mínimo (su capacidad es igual al flujo máximo) |
+| Tiempo | O(V · E²) en el peor caso: O(V · E) aumentos y cada BFS cuesta O(V + E) |
+| Espacio | O(V + E) para la red residual (un arco inverso por arco) |
+
+Con `data/sample` + `data/fixtures/capacidades.csv` (sintético), 1→9 = 2 100 veh/h; coincide con un Edmonds-Karp independiente en Python en cinco parejas (fuente: revisión del PR #15). `[PENDIENTE: tiempos en la sección 9.2 y capacidades reales (OSM + HCM)]`
 
 ### 6.5 M4 — Mochila 0/1 · Yael · ⏳ pendiente
 
@@ -312,7 +314,7 @@ Parámetros de cada algoritmo, tal como los reporta `urban_os list`, con un coma
 | `dijkstra` | `origin` (entero), `destination` (entero) | `run dijkstra --input data/sample --param origin=1 --param destination=15` | implementado |
 | `dag_shortest_path` | `source` (entero), `target` (entero, opcional), `mode` (`shortest` por defecto \| `critical`) | `run dag_shortest_path --input data/fixtures --param source=1 --param target=7 --param mode=critical` | implementado |
 | `kruskal` | ninguno | `run kruskal --input data/sample` | implementado |
-| `max_flow_edmonds_karp` | `source` (entero), `sink` (entero) | `run max_flow_edmonds_karp --input data/sample --file capacities=data/fixtures/capacidades.csv --param source=1 --param sink=9` | stub (código 4) |
+| `max_flow_edmonds_karp` | `source` (entero), `sink` (entero) | `run max_flow_edmonds_karp --input data/sample --file capacities=data/fixtures/capacidades.csv --param source=1 --param sink=9` | implementado |
 | `knapsack_01` | `capacity` (entero, kg) | `run knapsack_01 --input data/fixtures --param capacity=50` | stub (código 4) |
 | `tsp_branch_and_bound` | ninguno | `run tsp_branch_and_bound --input data/fixtures` | stub (código 4) |
 | `voronoi_locate` | `lat` (real), `lon` (real) | `run voronoi_locate --input data/demo --param lat=19.29 --param lon=-99.655` | stub (código 4) |
@@ -332,7 +334,7 @@ Parámetros de cada algoritmo, tal como los reporta `urban_os list`, con un coma
 
 ### 8.1 Pruebas
 
-GoogleTest + `ctest`. **251 pruebas, todas pasan** en Release y Debug (6 de ellas quedan en *Skipped*: las 5 corridas de humo de los algoritmos que siguen como stub y la de Voronoi sobre las estaciones de demo; pasan a *Passed* solas cuando se implementan):
+GoogleTest + `ctest`. **265 pruebas, todas pasan** en Release y Debug (5 de ellas quedan en *Skipped*: las 4 corridas de humo de los algoritmos que siguen como stub y la de Voronoi sobre las estaciones de demo; pasan a *Passed* solas cuando se implementan):
 
 - **Núcleo:** casos borde del lector CSV (comillas, CRLF/LF/CR, BOM, campos vacíos, errores con número de línea), escape del JSON, cargadores con datos válidos e inválidos, timer y registro.
 - **CLI:** parseo de argumentos y corridas reales del ejecutable.
@@ -377,6 +379,8 @@ En cada PR hacia `main` corren 5 jobs en GitHub Actions:
 | #11 | `fix/probe-utf8` | René | Prueba del tope de memoria con rutas con acentos; README al día |
 | #12 | `docs/reporte-tecnico` | René | Este reporte técnico |
 | #13 | `feature/kruskal` | Vanessa | Kruskal + Union-Find; aprobado sin cambios, con notas menores |
+| #14 | `docs/estado-kruskal` | René | README y reporte al día tras Kruskal |
+| #15 | `feature/max_flow_edmonds_karp` | Vanessa | Edmonds-Karp con red residual y corte mínimo; aprobado, con nota menor (tolerancia con capacidades decimales) |
 
 ---
 
@@ -458,7 +462,7 @@ Los fixtures y el generador sintético sirven para pruebas unitarias y para medi
 
 - [x] Corregir y fusionar el PR #8 (camino crítico en DAG).
 - [x] Kruskal (Vanessa, PR #13).
-- [ ] Edmonds-Karp (Vanessa).
+- [x] Edmonds-Karp (Vanessa, PR #15).
 - [ ] Mochila, TSP, Voronoi y ABB óptimo (Yael).
 - [ ] Tabla HCM, conversión de OSM y del DENUE, pruebas de estrés (Alberto).
 - [x] Tope de memoria automático (René, PR #9).

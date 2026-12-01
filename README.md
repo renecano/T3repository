@@ -7,7 +7,7 @@ para una Smart City"** del curso **TC2038** (Tecnológico de Monterrey).
 
 > **Estado:** la infraestructura del repositorio está completa (ingesta, CLI,
 > registro, mediciones, exportación, pruebas, CI). **Algoritmos implementados:
-> 3 de 8 (`dijkstra`, `dag_shortest_path`, `kruskal`; Módulo 2 completo).** Los demás son *stubs* que responden "no implementado"
+> 4 de 8 (`dijkstra`, `dag_shortest_path`, `kruskal`, `max_flow_edmonds_karp`; Módulos 2 y 3 completos).** Los demás son *stubs* que responden "no implementado"
 > hasta que su ingeniero los programe en su rama.
 
 ## Contenido
@@ -41,7 +41,7 @@ El equipo eligió la **Opción A: aplicación de consola en C++**.
 | Módulo | Algoritmos (nombre en el CLI) | Responsable | Estado |
 |---|---|---|---|
 | 2 – Ruteo de emergencias | `dijkstra`, `dag_shortest_path` | Vanessa Hermosillo (Core 1) | completo (`dijkstra`, `dag_shortest_path`) |
-| 3 – Infraestructura y evacuación | `kruskal`, `max_flow_edmonds_karp` | Vanessa Hermosillo (Core 1) | `kruskal` implementado · `max_flow_edmonds_karp` stub |
+| 3 – Infraestructura y evacuación | `kruskal`, `max_flow_edmonds_karp` | Vanessa Hermosillo (Core 1) | completo (`kruskal`, `max_flow_edmonds_karp`) |
 | 4 – Logística operativa | `knapsack_01`, `tsp_branch_and_bound` | Yael (Core 2) | stub |
 | 5 – Sectorización | `voronoi_locate`, `optimal_bst` | Yael (Core 2) | stub |
 
@@ -238,8 +238,8 @@ las sintéticas.
 
 Lo que **hoy** no hace o no está verificado:
 
-- 5 de los 8 algoritmos siguen siendo stubs (código 4, "no implementado"); están
-  implementados `dijkstra`, `dag_shortest_path` (Módulo 2) y `kruskal` (Módulo 3).
+- 4 de los 8 algoritmos siguen siendo stubs (código 4, "no implementado"): los de
+  los Módulos 4 y 5. Están implementados los Módulos 2 y 3 completos.
 - `calles.csv` no trae capacidades ni es un DAG. El método y el modelo ya están
   decididos (capacidades desde OSM con valores del HCM; DAG de dependencias de
   obras públicas), pero los datos reales aún no existen: hoy solo hay fixtures
@@ -292,7 +292,7 @@ nombres de rama siguen la convención de [`CONTRIBUTING.md`](CONTRIBUTING.md#ram
 **Entrega intermedia (semana 3)**
 
 - [ ] Diagramas EPS revisados — René Cano · rama por definir
-- [ ] Al menos 2 módulos funcionando — Vanessa Hermosillo y Yael · ramas de sus algoritmos
+- [x] Al menos 2 módulos funcionando (Módulos 2 y 3) — Vanessa Hermosillo y Yael · ramas de sus algoritmos
 - [ ] Lectura dinámica de datasets sin hardcodear — todo el equipo · todas las ramas
 - [ ] Commits semánticos de todos los roles — todo el equipo · todas las ramas
 
@@ -318,7 +318,7 @@ nombres de rama siguen la convención de [`CONTRIBUTING.md`](CONTRIBUTING.md#ram
 - [x] Min-heap propio + Dijkstra (el min-heap va en la misma rama) — Vanessa Hermosillo · `feature/dijkstra`
 - [x] Camino crítico en DAG con detección de ciclos — Vanessa Hermosillo · `feature/dag_shortest_path`
 - [x] Union-Find + Kruskal — Vanessa Hermosillo · `feature/kruskal`
-- [ ] Edmonds-Karp — Vanessa Hermosillo · `feature/max_flow_edmonds_karp`
+- [x] Edmonds-Karp — Vanessa Hermosillo · `feature/max_flow_edmonds_karp`
 
 ### Core 2 — Yael
 
