@@ -42,7 +42,7 @@ core::AlgorithmInfo optimal_bst_info() {
     info.description =
         "Árbol binario de búsqueda óptimo de colonias por frecuencia (Gilbert-Moore) vs. ABB "
         "balanceado";
-    info.time_complexity = "O(n^3) (O(n^2) con la optimización de Knuth)";
+    info.time_complexity = "O(n^3)";
     info.space_complexity = "O(n^2)";
     info.inputs = {InputKind::Colonies};
     info.run = &sectorization::run_optimal_bst;

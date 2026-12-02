@@ -379,7 +379,7 @@ nombres de rama siguen la convención de [`CONTRIBUTING.md`](CONTRIBUTING.md#ram
 - [x] Mochila 0/1 con reconstrucción de la solución — Yael · `feature/knapsack_01`
 - [x] TSP con ramificación y poda y conteo de ramas podadas — Yael · `feature/tsp_branch_and_bound`
 - [x] Voronoi con proyección a metros — Yael · `feature/voronoi_locate`
-- [ ] ABB óptimo de Gilbert y Moore y comparación contra ABB balanceado — Yael · `feature/optimal_bst`
+- [x] ABB óptimo de Gilbert y Moore y comparación contra ABB balanceado — Yael · `feature/optimal_bst`
 
 ### Data & QA — Alberto Guillen
 
