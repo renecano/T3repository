@@ -4,7 +4,7 @@
 TC2038 Análisis y Diseño de Algoritmos Avanzados · Tecnológico de Monterrey, Campus Toluca · Equipo T3
 Repositorio: [`renecano/T3repository`](https://github.com/renecano/T3repository) (público). Hasta el 1 de diciembre de 2026: [`retotc20382026/T3repository`](https://github.com/retotc20382026/T3repository) (privado); ver la sección 8.5.
 
-> **Estado del documento:** borrador vivo, corte al 29 de noviembre de 2026. Las secciones marcadas con `[PENDIENTE]` se completan cuando entre el PR correspondiente. Los tiempos salen de `output/benchmarks.csv` y los conteos de pruebas de `ctest`; cualquier otro dato cita su fuente (`docs/data-findings.md`, PRs).
+> **Estado del documento:** borrador vivo, corte al 1 de diciembre de 2026. Las secciones marcadas con `[PENDIENTE]` se completan cuando entre el PR correspondiente. Los tiempos salen de `output/benchmarks.csv` y los conteos de pruebas de `ctest`; cualquier otro dato cita su fuente (`docs/data-findings.md`, PRs).
 
 ---
 
@@ -35,10 +35,10 @@ El equipo eligió los módulos **2 (Ruteo de emergencias), 3 (Infraestructura y 
 
 | Indicador | Valor |
 |---|---|
-| Algoritmos implementados | 4 de 8 (Módulos 2 y 3 completos: Dijkstra, camino crítico en DAG, Kruskal, Edmonds-Karp) + estructura de grafo compartida |
-| Pruebas automatizadas | 266 / 266 pasan (Release y Debug) |
+| Algoritmos implementados | 6 de 8 (Módulos 2, 3 y 4 completos: Dijkstra, camino crítico en DAG, Kruskal, Edmonds-Karp, mochila 0/1, TSP con ramificación y poda) + estructura de grafo compartida |
+| Pruebas automatizadas | 275 / 275 pasan (Release y Debug) |
 | Jobs de CI en cada PR | 5: `build-test (linux-gcc)`, `build-test (linux-clang)`, `build-test (windows-msvc)`, `sanitizers (asan-ubsan)`, `format (clang-format)` |
-| PRs fusionados | 16 en el repo anterior (ninguno abierto al migrar; fuente: GitHub, `gh pr list`) |
+| PRs fusionados | 16 en el repo anterior (ninguno abierto al migrar) y 4 en el actual (fuente: GitHub, `gh pr list`; sección 8.4) |
 | Warnings de compilación | 0 (`-Wall -Wextra -Wpedantic`, `/W4`) |
 
 ---
@@ -216,25 +216,33 @@ Con los datos del profesor: presupuesto de 11 550 m con 14 calles y 8 descartada
 
 Con `data/sample` + `data/fixtures/capacidades.csv` (sintético), 1→9 = 2 100 veh/h; coincide con un Edmonds-Karp independiente en Python en cinco parejas (fuente: revisión del PR #15). `[PENDIENTE: tiempos en la sección 9.2 y capacidades reales (OSM + HCM)]`
 
-### 6.5 M4 — Mochila 0/1 · Yael · ⏳ pendiente
+### 6.5 M4 — Mochila 0/1 · Yael · ✅ implementado (PR #4)
 
 | | |
 |---|---|
-| Entrada | Capacidad del camión y lista de suministros (peso, prioridad) |
-| Proceso | Tabulación de programación dinámica y reconstrucción de la selección |
-| Salida | Valor máximo y suministros a cargar |
-| Tiempo esperado | O(n · W) |
-| Espacio esperado | O(n · W) para poder reconstruir la selección (O(W) si solo se pidiera el valor) |
+| Entrada | Suministros (`suministros.csv`: peso entero > 0 en kg y valor ≥ 0) y `--param capacity=<kg>` |
+| Proceso | Tabla de programación dinámica de (n + 1) × (W + 1): la fila i solo consulta la fila i − 1, así cada suministro se usa a lo más una vez. La reconstrucción recorre la tabla hacia atrás y, en empate, conserva la solución sin el artículo |
+| Salida | Valor máximo, peso usado e IDs de los suministros elegidos |
+| Tiempo | O(n · W): cada celda se calcula en O(1); la reconstrucción visita n filas (`src/modules/logistics/knapsack_01.cpp:7`) |
+| Espacio | O(n · W): se guarda la tabla completa para reconstruir la selección (O(W) bastaría si solo se pidiera el valor) |
 
-### 6.6 M4 — TSP con ramificación y poda · Yael · ⏳ pendiente
+Es **pseudo-polinomial**: W es el valor numérico de la capacidad, no el tamaño de la entrada, así que la tabla crece con los kilogramos. Por eso la memoria se controla en dos niveles: una capacidad ≤ 0 termina con código 2; una tabla que no se puede representar termina con código 7 antes de reservar (`knapsack_01.cpp:33`); y una tabla representable pero mayor que el tope de memoria también termina con código 7. En la revisión, `capacity=100000000` y `capacity=2000000000` con `--max-memory-mb 512` terminaron con "memoria insuficiente" sin afectar al sistema (fuente: revisión del PR #4).
+
+Con `data/fixtures/suministros.csv` (sintético) y capacidad 50: valor 225 con 49 kg y 6 suministros (S01, S02, S03, S05, S06, S08). Coincide con una enumeración de todos los subconjuntos en 120 instancias aleatorias de 1 a 14 suministros, con valores fraccionarios y empates (fuente: revisión del PR #4). `[PENDIENTE: tiempos en la sección 9.2]`
+
+### 6.6 M4 — TSP con ramificación y poda · Yael · ✅ implementado (PR #3)
 
 | | |
 |---|---|
-| Entrada | Matriz de distancias de 10 a 15 nodos críticos |
-| Proceso | Búsqueda en profundidad con cota inferior; se poda toda rama cuyo costo parcial más la cota supere la mejor solución conocida |
-| Salida | Ciclo hamiltoniano óptimo, su costo y número de ramas podadas |
-| Tiempo esperado | O(n!) en el peor caso; la poda reduce los nodos explorados en la práctica (se mide) |
-| Espacio esperado | O(n²) por la matriz + O(n) de la recursión |
+| Entrada | Matriz de distancias de 10 a 15 puntos (`matriz_tsp.csv`, distancias ≥ 0; acepta matrices asimétricas y arcos de costo 0). Sin parámetros: el recorrido sale de la primera etiqueta y regresa a ella |
+| Proceso | Vecino más cercano da la primera solución completa. Después, búsqueda en profundidad que prueba los destinos de más cercano a más lejano y poda cuando la cota inferior no puede mejorar la mejor solución |
+| Salida | Recorrido óptimo, su costo, estados evaluados (`explored_nodes`) y subárboles podados (`pruned_branches`) |
+| Tiempo | O(n!) en el peor caso: con origen fijo, los prefijos posibles suman ≈ e · (n − 1)! y cada uno cuesta O(n) (cota y recorrido de destinos); ordenar los destinos cuesta O(n² log n) (`src/modules/logistics/tsp_branch_and_bound.cpp:7`) |
+| Espacio | O(n²) por la matriz y el orden de destinos; la ruta y la recursión ocupan O(n) |
+
+**Cota inferior** (`tsp_branch_and_bound.cpp:84-110`): costo parcial + el arco más barato del punto actual a un pendiente + la salida más barata de cada punto pendiente (cada uno debe salir exactamente una vez, incluido el que regresa al origen). Es válida porque las distancias son ≥ 0; el cargador rechaza las negativas con código 3 (`src/core/loaders.cpp:539`). Una segunda comprobación suma el arco mínimo en el mismo orden que una ruta real, de modo que el redondeo en punto flotante no puede descartar un recorrido estrictamente mejor.
+
+Con `data/fixtures/matriz_tsp.csv` (sintético, 10 puntos): costo 16 119, 878 estados evaluados y 690 subárboles podados. Coincide con la enumeración de todas las permutaciones en 24 matrices de 10 puntos (enteras dirigidas, valores de 0 a 3 con muchos empates, reales y simétricas). Con 15 puntos, el máximo del reto, una matriz dirigida aleatoria evaluó 518 016 estados y una euclidiana 4 588 136; la corrida completa tardó menos de 0.4 s en la máquina de la sección 9.2 (fuente: revisión del PR #3; tiempo de pared con `--repeat 1`, no es una medición de benchmark). `[PENDIENTE: tiempos en la sección 9.2 y comparación contra fuerza bruta (sección 9.1)]`
 
 ### 6.7 M5 — Voronoi (vecino más cercano) · Yael · ⏳ pendiente
 
@@ -315,8 +323,8 @@ Parámetros de cada algoritmo, tal como los reporta `urban_os list`, con un coma
 | `dag_shortest_path` | `source` (entero), `target` (entero, opcional), `mode` (`shortest` por defecto \| `critical`) | `run dag_shortest_path --input data/fixtures --param source=1 --param target=7 --param mode=critical` | implementado |
 | `kruskal` | ninguno | `run kruskal --input data/sample` | implementado |
 | `max_flow_edmonds_karp` | `source` (entero), `sink` (entero) | `run max_flow_edmonds_karp --input data/sample --file capacities=data/fixtures/capacidades.csv --param source=1 --param sink=9` | implementado |
-| `knapsack_01` | `capacity` (entero, kg) | `run knapsack_01 --input data/fixtures --param capacity=50` | stub (código 4) |
-| `tsp_branch_and_bound` | ninguno | `run tsp_branch_and_bound --input data/fixtures` | stub (código 4) |
+| `knapsack_01` | `capacity` (entero, kg) | `run knapsack_01 --input data/fixtures --param capacity=50` | implementado |
+| `tsp_branch_and_bound` | ninguno | `run tsp_branch_and_bound --input data/fixtures` | implementado |
 | `voronoi_locate` | `lat` (real), `lon` (real) | `run voronoi_locate --input data/demo --param lat=19.29 --param lon=-99.655` | stub (código 4) |
 | `optimal_bst` | ninguno | `run optimal_bst --input data/fixtures` | stub (código 4) |
 
@@ -334,7 +342,7 @@ Parámetros de cada algoritmo, tal como los reporta `urban_os list`, con un coma
 
 ### 8.1 Pruebas
 
-GoogleTest + `ctest`. **266 pruebas, todas pasan** en Release y Debug (5 de ellas quedan en *Skipped*: las 4 corridas de humo de los algoritmos que siguen como stub y la de Voronoi sobre las estaciones de demo; pasan a *Passed* solas cuando se implementan):
+GoogleTest + `ctest`. **275 pruebas, todas pasan** en Release y Debug (3 de ellas quedan en *Skipped*: las 2 corridas de humo de los algoritmos que siguen como stub, `voronoi_locate` y `optimal_bst`, y la de Voronoi sobre las estaciones de demo; pasan a *Passed* solas cuando se implementan):
 
 - **Núcleo:** casos borde del lector CSV (comillas, CRLF/LF/CR, BOM, campos vacíos, errores con número de línea), escape del JSON, cargadores con datos válidos e inválidos, timer y registro.
 - **CLI:** parseo de argumentos y corridas reales del ejecutable.
@@ -386,6 +394,15 @@ Números de PR del repo anterior, `retotc20382026/T3repository` (ver 8.5).
 | #15 | `feature/max_flow_edmonds_karp` | Vanessa | Edmonds-Karp con red residual y corte mínimo; aprobado, con nota menor (tolerancia con capacidades decimales) |
 | #16 | `docs/estado-edmonds-karp` | René | README y reporte al día tras Edmonds-Karp |
 
+En el repo actual, `renecano/T3repository`, la numeración empieza otra vez en #1:
+
+| PR | Rama | Autor | Resultado |
+|---|---|---|---|
+| #1 | `chore/migrate-repo` | René | Notas de la migración (sección 8.5) |
+| #2 | `chore/demo` | René | Demo de integración y prueba `demo.integration_check` (sección 8.6) |
+| #3 | `feature/tsp_branch_and_bound` | Yael | TSP con ramificación y poda; aprobado sin cambios, con nota menor (guion en el README) |
+| #4 | `feature/knapsack_01` | Yael | Mochila 0/1 con reconstrucción; aprobado sin cambios. El conflicto del README con el #3 se resolvió en la rama conservando ambas casillas |
+
 ### 8.5 Migración del repositorio
 
 - **Fecha:** 1 de diciembre de 2026.
@@ -414,7 +431,7 @@ python scripts/demo.py --check    # verificación: código != 0 si algo no coinc
 - **Regresión en el CI:** `ctest` corre `demo.py --check` (prueba `demo.integration_check`) contra el binario recién compilado en los jobs de GCC, Clang, MSVC y sanitizers.
   - **Algoritmos:** cada implementado sale con 0 y con su valor esperado, cada stub con 4, y todo algoritmo registrado tiene escenario.
   - **Casos inválidos:** cada uno sale con su código esperado.
-  - **Dependencias:** un caso que depende de un stub (TSP fuera de rango) espera 4 hasta que se implemente.
+  - **Dependencias:** un caso que depende de un algoritmo que sigue como stub espera 4 hasta que se implemente. El de TSP fuera de rango sale con 2 desde el PR #3.
 
 Los datos de la demo se cambian solo en el JSON. Por ejemplo, cuando entren OSM o DENUE no hay que tocar el script.
 
@@ -512,7 +529,8 @@ Los fixtures y el generador sintético sirven para pruebas unitarias y para medi
 - [x] Corregir y fusionar el PR #8 (camino crítico en DAG).
 - [x] Kruskal (Vanessa, PR #13).
 - [x] Edmonds-Karp (Vanessa, PR #15).
-- [ ] Mochila, TSP, Voronoi y ABB óptimo (Yael).
+- [x] Mochila 0/1 y TSP (Yael, PRs #4 y #3 del repo actual).
+- [ ] Voronoi y ABB óptimo (Yael).
 - [ ] Tabla HCM, conversión de OSM y del DENUE, pruebas de estrés (Alberto).
 - [x] Tope de memoria automático (René, PR #9).
 - [x] Protección de `main` aplicada (repo público, sección 10.2); sustituye al workflow que detectaría push directo.

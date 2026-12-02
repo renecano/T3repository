@@ -237,7 +237,7 @@ plataforma.
 | Validación | O(n log n) por ordenamiento para duplicados y referencias | — |
 | Memoria de registros | O(n + m) | medir con datasets reales (QA) |
 | Conversión OSM → CSV | — | script en `scripts/` (Data & QA, ver `data/raw/README.md`) |
-| Algoritmos | stubs | complejidad adecuada (heap binario en Dijkstra, Union-Find con compresión...) |
+| Algoritmos | 6 de 8 implementados (Módulos 2, 3 y 4: Dijkstra con min-heap, Kruskal con Union-Find...); Voronoi y ABB óptimo siguen como stubs | medir con datasets reales de OSM (QA) y terminar el Módulo 5 |
 | Estimación de memoria | campo `estimated_bytes` por módulo | que cada módulo lo llene |
 
 Límites conocidos de este diseño:
