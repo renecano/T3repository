@@ -6,9 +6,11 @@ vial urbana. Proyecto del equipo T3 para el reto **"Urban OS – Motor Algorítm
 para una Smart City"** del curso **TC2038** (Tecnológico de Monterrey).
 
 > **Estado:** la infraestructura del repositorio está completa (ingesta, CLI,
-> registro, mediciones, exportación, pruebas, CI). Los módulos 2 y 3 están
-> completos. El [checklist del equipo](#pendientes-para-el-equipo) muestra el
-> avance de los módulos 4 y 5.
+> registro, mediciones, exportación, pruebas, CI). **Algoritmos implementados:
+> 6 de 8** (`dijkstra`, `dag_shortest_path`, `kruskal`, `max_flow_edmonds_karp`,
+> `knapsack_01`, `tsp_branch_and_bound`; Módulos 2, 3 y 4 completos). Los dos del
+> Módulo 5 siguen como *stubs* que responden "no implementado". El
+> [checklist del equipo](#pendientes-para-el-equipo) muestra el avance.
 
 > **Migración del repositorio (1 de diciembre de 2026).** El proyecto se movió de
 > [`retotc20382026/T3repository`](https://github.com/retotc20382026/T3repository) (privado, en una organización con plan
@@ -53,8 +55,8 @@ El equipo eligió la **Opción A: aplicación de consola en C++**.
 |---|---|---|---|
 | 2 – Ruteo de emergencias | `dijkstra`, `dag_shortest_path` | Vanessa Hermosillo (Core 1) | completo (`dijkstra`, `dag_shortest_path`) |
 | 3 – Infraestructura y evacuación | `kruskal`, `max_flow_edmonds_karp` | Vanessa Hermosillo (Core 1) | completo (`kruskal`, `max_flow_edmonds_karp`) |
-| 4 – Logística operativa | `knapsack_01`, `tsp_branch_and_bound` | Yael (Core 2) | [Ver avance](#core-2--yael) |
-| 5 – Sectorización | `voronoi_locate`, `optimal_bst` | Yael (Core 2) | stub |
+| 4 – Logística operativa | `knapsack_01`, `tsp_branch_and_bound` | Yael (Core 2) | completo (`knapsack_01`, `tsp_branch_and_bound`) |
+| 5 – Sectorización | `voronoi_locate`, `optimal_bst` | Yael (Core 2) | stub ([ver avance](#core-2--yael)) |
 
 El **Módulo 1 (procesamiento de cadenas) no se implementa**; por eso
 `traffic_logs.txt` no se usa ni se versiona.
@@ -295,8 +297,8 @@ las sintéticas.
 
 Lo que **hoy** no hace o no está verificado:
 
-- Los algoritmos pendientes del [checklist](#pendientes-para-el-equipo)
-  responden con el código 4 ("no implementado").
+- 2 de los 8 algoritmos siguen siendo stubs (código 4, "no implementado"): los del
+  Módulo 5 (`voronoi_locate`, `optimal_bst`). Los Módulos 2, 3 y 4 están completos.
 - `calles.csv` no trae capacidades ni es un DAG. El método y el modelo ya están
   decididos (capacidades desde OSM con valores del HCM; DAG de dependencias de
   obras públicas), pero los datos reales aún no existen: hoy solo hay fixtures
