@@ -291,6 +291,7 @@ def plot(rows, env, out_dir):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    import matplotlib.ticker
 
     out_dir.mkdir(parents=True, exist_ok=True)
     footer = f"{env['cpu']} · {env['ram_gb']} GB · {env['compilador']} · preset {env['preset']} · mediana de {rows[0]['repeticiones']}"
@@ -315,6 +316,7 @@ def plot(rows, env, out_dir):
         for ax in axes:
             ax.set_xscale("log")
             ax.set_yscale("log")
+            ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())  # evita etiquetas encimadas
             ax.set_ylabel("tiempo (ms, mediana ± desv.)")
             ax.grid(True, which="both", alpha=0.3)
             ax.legend(fontsize=8)
