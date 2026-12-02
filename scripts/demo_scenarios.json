@@ -81,7 +81,13 @@
       "data": "synthetic",
       "data_note": "data/fixtures/matriz_tsp.csv (10 puntos)",
       "input": "data/fixtures",
-      "params": {}
+      "params": {},
+      "result": [
+        {"label": "costo", "path": "solution.cost"},
+        {"label": "ruta", "path": "solution.tour", "join": " -> "},
+        {"label": "ramas podadas", "path": "metrics.pruned_branches"}
+      ],
+      "expect": {"solution.cost": 16119, "solution.tour.0": "P01", "solution.tour.10": "P01"}
     },
     {
       "module": 5,

@@ -53,7 +53,7 @@ El equipo eligió la **Opción A: aplicación de consola en C++**.
 |---|---|---|---|
 | 2 – Ruteo de emergencias | `dijkstra`, `dag_shortest_path` | Vanessa Hermosillo (Core 1) | completo (`dijkstra`, `dag_shortest_path`) |
 | 3 – Infraestructura y evacuación | `kruskal`, `max_flow_edmonds_karp` | Vanessa Hermosillo (Core 1) | completo (`kruskal`, `max_flow_edmonds_karp`) |
-| 4 - Logística operativa | `knapsack_01`, `tsp_branch_and_bound` | Yael (Core 2) | [Ver avance](#core-2--yael) |
+| 4 – Logística operativa | `knapsack_01`, `tsp_branch_and_bound` | Yael (Core 2) | [Ver avance](#core-2--yael) |
 | 5 – Sectorización | `voronoi_locate`, `optimal_bst` | Yael (Core 2) | stub |
 
 El **Módulo 1 (procesamiento de cadenas) no se implementa**; por eso
@@ -222,7 +222,7 @@ Qué demuestra:
    | CSV sin las columnas requeridas | 3 |
    | algoritmo desconocido | 2 |
    | `source = sink` en flujo máximo | 2 |
-   | TSP fuera de 10 a 15 nodos | 2; 4 mientras sea stub |
+   | TSP fuera de 10 a 15 nodos | 2 |
    | tope de memoria bajo (`--max-memory-mb 64`) | 7 |
 
    Los archivos inválidos se generan en una carpeta temporal y se borran al terminar.
@@ -380,7 +380,7 @@ nombres de rama siguen la convención de [`CONTRIBUTING.md`](CONTRIBUTING.md#ram
 ### Core 2 — Yael
 
 - [x] Mochila 0/1 con reconstrucción de la solución — Yael · `feature/knapsack_01`
-- [ ] TSP con ramificación y poda y conteo de ramas podadas — Yael · `feature/tsp_branch_and_bound`
+- [x] TSP con ramificación y poda y conteo de ramas podadas — Yael · `feature/tsp_branch_and_bound`
 - [ ] Voronoi con proyección a metros — Yael · `feature/voronoi_locate`
 - [ ] ABB óptimo de Gilbert y Moore y comparación contra ABB balanceado — Yael · `feature/optimal_bst`
 

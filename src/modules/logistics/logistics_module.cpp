@@ -38,7 +38,7 @@ core::AlgorithmInfo tsp_info() {
     info.module = kLogisticsModule;
     info.description =
         "Ruta de reparto óptima que visita cada punto una vez (TSP por ramificación y poda)";
-    info.time_complexity = "O(n! * n) peor caso";
+    info.time_complexity = "O(n!) peor caso";
     info.space_complexity = "O(n^2)";
     info.inputs = {InputKind::TspMatrix};
     info.run = &logistics::run_tsp_branch_and_bound;
