@@ -1,0 +1,7 @@
+# Herramientas de Data & QA (Alberto Guillen). En un entorno propio:
+#   python3 -m venv .venv && .venv/bin/pip install -r requirements-qa.txt
+# urban_os no depende de Python; esto es solo para compilar, formatear y medir.
+cmake==4.4.5
+ninja==1.13.2
+clang-format==18.1.8   # la misma versión que el CI (scripts/format.py)
+matplotlib==3.11.2     # gráficas de scripts/bench.py
