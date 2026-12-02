@@ -103,7 +103,12 @@
       "data": "synthetic",
       "data_note": "data/fixtures/colonias.csv",
       "input": "data/fixtures",
-      "params": {}
+      "params": {},
+      "result": [
+        {"label": "comparaciones esperadas (óptimo)", "path": "metrics.optimal_cost"},
+        {"label": "comparaciones esperadas (balanceado)", "path": "metrics.balanced_cost"}
+      ],
+      "expect": {"metrics.optimal_cost": 2.125, "metrics.balanced_cost": 2.825}
     }
   ],
   "invalid_cases": [
