@@ -226,6 +226,15 @@ def command(*cmd):
         return None
 
 
+def preset_name(bin_dir):
+    """build/<preset>/bin[/<config>] -> <preset>; MSVC deja el binario en bin/Release."""
+    try:
+        first = bin_dir.resolve().relative_to((REPO / "build").resolve()).parts[0]
+    except (ValueError, IndexError):
+        return str(bin_dir)
+    return "sin preset (build/)" if first == "bin" else first
+
+
 def environment(engine_env, preset):
     cpu = ram = None
     if sys.platform == "darwin":
@@ -431,6 +440,9 @@ def main():
         plot(read_rows(args.replot / "benchmarks.csv"), env, args.plots_dir)
         return
 
+    assert preset_name(REPO / "build" / "msvc" / "bin" / "Release") == "msvc"
+    assert preset_name(REPO / "build" / "release" / "bin") == "release"
+
     args.out = args.out or REPO / "output" / args.campaign
     unknown = set(args.only.split(",")) - set(CAMPAIGNS)
     if unknown:
@@ -445,7 +457,7 @@ def main():
         if name in args.only.split(","):
             print(f"== {name}", flush=True)
             getattr(bench, name)()
-    env = environment(bench.environment, args.bin_dir.parent.name)  # build/<preset>/bin
+    env = environment(bench.environment, preset_name(args.bin_dir))
     write_outputs(args.out, bench.rows, env)
     print(f"resultados: {args.out / 'benchmarks.csv'}")
     if env["build_type"] and env["build_type"] != "Release":

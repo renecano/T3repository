@@ -40,7 +40,7 @@ siguen como stub. La campaña completa tarda ~80 s.
 - **Qué incluye cada muestra:** toda la llamada a `run`, es decir, armar las estructuras, el
   algoritmo y la salida, igual que `timing` en el JSON del motor. La lectura de los CSV queda
   fuera.
-- **Pico RSS:** es la memoria máxima del proceso completo, medida con `wait4`. Incluye cargar los
+- **Pico RSS:** es la memoria máxima del proceso completo, medida con `wait4` (macOS y Linux; en Windows no se mide). Incluye cargar los
   CSV y todas las repeticiones, así que es una cota superior de lo que usa el algoritmo.
 - **Curvas teóricas:** cada curva es `c·f(n)`, con la constante `c` ajustada por media
   geométrica de `t/f(n)`. Así cada punto pesa igual en la escala log-log.
@@ -266,4 +266,6 @@ Fuente: `output/stress-2026-12-02/benchmarks.csv` (todas las filas tienen `sinte
   mediciones en Windows con GCC.
 - Una sola instancia por tamaño de TSP y de mochila. Otras matrices u otros pesos pueden podar
   más o menos.
-- El pico RSS es del proceso completo, no solo del algoritmo. En Windows no se mide.
+- El pico RSS es del proceso completo, no solo del algoritmo.
+- En Windows `bench.py` no mide la RAM total (`ram_gb` queda vacío en `entorno.json`) ni el pico
+  RSS (`memoria_pico_mb` queda vacío): Python no tiene `wait4` ahí. El tiempo sí se mide igual.
