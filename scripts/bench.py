@@ -142,7 +142,7 @@ class Bench:
         _, n, m, samples = text.strip().splitlines()[-1].split(",")
         name = Path(source[1]).name if source[0] == "--input" else f"denso_n{source[1]}"
         return self.add({"modulo": "routing", "algoritmo": "dijkstra",
-                         "implementacion": "heap" if impl == "heap" else "sin_heap",
+                         "implementacion": {"heap": "heap", "naive": "sin_heap", "build": "solo_grafo"}[impl],
                          "caso": case, "n": int(n), "m": int(m),
                          **stats([float(s) for s in samples.split(";")]),
                          "memoria_pico_mb": mb(peak), "memoria_estimada_mb": None,
@@ -168,8 +168,9 @@ class Bench:
         for n in self.sizes(GRID_SIZES):
             if n <= NAIVE_GRID_MAX:
                 self.qa_dijkstra("naive", "retícula, inalcanzable", ["--input", str(self.grid(n))])
+            self.qa_dijkstra("build", "retícula, inalcanzable", ["--input", str(self.grid(n))])
         for n in self.sizes(DENSE_SIZES):
-            for impl in ("heap", "naive"):
+            for impl in ("heap", "naive", "build"):
                 self.qa_dijkstra(impl, "denso, inalcanzable", ["--dense", str(n), "--seed", str(SEED)])
 
     def dag_shortest_path(self):
@@ -335,6 +336,7 @@ def plot(rows, env, out_dir):
         series(ax, pick("dijkstra", "heap", case), "con heap", theory=heap_cost, theory_label="c·(V+E)·log V")
         series(ax, pick("dijkstra", "sin_heap", case), "sin heap (búsqueda lineal)", style="s-",
                theory=lambda r: r["n"] ** 2, theory_label="c·V²")
+        series(ax, pick("dijkstra", "solo_grafo", case), "solo armar el grafo, O(V+E)", style="^:")
         ax.set_xlabel("V (esquinas)")
         ax.set_title(f"Peor caso (destino inalcanzable) · {title}", fontsize=9)
     finish(fig, axes, "bench_dijkstra_heap_vs_naive", "Dijkstra con heap O((V+E) log V) vs. sin heap O(V²)")

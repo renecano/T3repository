@@ -1,16 +1,20 @@
 // Benchmark de Dijkstra con heap (motor, Core 1) contra sin heap (referencia
 // de QA) · Data & QA (Alberto Guillen). Lo usa scripts/bench.py.
 //
-//   urban_qa_bench_dijkstra --impl heap|naive (--input <dir> | --dense <n>)
-//                           [--seed 42] [--repeat 5] [--warmup 1]
+//   urban_qa_bench_dijkstra --impl heap|naive|build (--input <dir> | --dense <n>)
+//                           [--weights random|adversarial] [--seed 42] [--repeat 5] [--warmup 1]
 //
 // Siempre mide el PEOR caso: se agrega en memoria una esquina aislada como
 // destino, así que ambos recorren todo lo alcanzable desde el origen (el primer
 // nodo). Los archivos no se modifican. --dense arma en memoria un grafo
-// completo de n esquinas (E = n(n-1)/2 calles de doble sentido, 1-1000 m).
+// completo de n esquinas (E = n(n-1)/2 calles de doble sentido) con pesos al
+// azar de 1-1000 m, o "adversarial": w(i,i+1) = 1 y w(i,j) = 2n - 2i si j > i+1.
+// Así las esquinas se fijan en orden 0,1,2,... y cada una MEJORA la distancia de
+// todas las siguientes (i + 2n - 2i baja con i): Θ(V²) inserciones al heap.
 //
 // Salida (una línea): impl,n,m,muestra_ms;muestra_ms;...
-// Cada muestra incluye armar el grafo, igual que `urban_os run dijkstra`.
+// Cada muestra incluye armar el grafo, igual que `urban_os run dijkstra`;
+// --impl build mide solo eso, para separar el costo O(V + E) del algoritmo.
 
 #include <algorithm>
 #include <chrono>
@@ -32,7 +36,7 @@ namespace {
 
 using namespace urban::core;
 
-Dataset dense_graph(std::size_t n, unsigned seed) {
+Dataset dense_graph(std::size_t n, unsigned seed, bool adversarial) {
     std::mt19937 rng(seed);
     std::uniform_int_distribution<int> length(1, 1000);
     std::vector<NodeRecord> nodes;
@@ -43,8 +47,10 @@ Dataset dense_graph(std::size_t n, unsigned seed) {
     streets.reserve(n * (n - 1) / 2);
     for (std::size_t i = 0; i < n; ++i) {
         for (std::size_t j = i + 1; j < n; ++j) {
-            streets.push_back(
-                {nodes[i].id, nodes[j].id, static_cast<double>(length(rng)), false, 0});
+            const double weight = !adversarial ? length(rng)
+                                  : j == i + 1 ? 1.0
+                                               : static_cast<double>(2 * n - 2 * i);
+            streets.push_back({nodes[i].id, nodes[j].id, weight, false, 0});
         }
     }
     Dataset data;
@@ -54,8 +60,9 @@ Dataset dense_graph(std::size_t n, unsigned seed) {
 }
 
 int usage() {
-    std::cerr << "uso: urban_qa_bench_dijkstra --impl heap|naive (--input <dir> | --dense <n>) "
-                 "[--seed S] [--repeat R] [--warmup W]\n";
+    std::cerr
+        << "uso: urban_qa_bench_dijkstra --impl heap|naive|build (--input <dir> | --dense <n>) "
+           "[--weights random|adversarial] [--seed S] [--repeat R] [--warmup W]\n";
     return 2;
 }
 
@@ -64,6 +71,7 @@ int usage() {
 int main(int argc, char** argv) {
     std::string impl;
     std::string input;
+    std::string weights = "random";
     std::size_t dense = 0;
     unsigned seed = 42;
     int repeat = 5;
@@ -77,6 +85,8 @@ int main(int argc, char** argv) {
             input = value;
         } else if (key == "--dense") {
             dense = std::strtoull(value.c_str(), nullptr, 10);
+        } else if (key == "--weights") {
+            weights = value;
         } else if (key == "--seed") {
             seed = static_cast<unsigned>(std::strtoul(value.c_str(), nullptr, 10));
         } else if (key == "--repeat") {
@@ -87,8 +97,8 @@ int main(int argc, char** argv) {
             return usage();
         }
     }
-    if ((impl != "heap" && impl != "naive") || input.empty() == (dense < 2) || repeat < 1 ||
-        warmup < 0) {
+    if ((impl != "heap" && impl != "naive" && impl != "build") || input.empty() == (dense < 2) ||
+        repeat < 1 || warmup < 0 || (weights != "random" && weights != "adversarial")) {
         return usage();
     }
 
@@ -101,7 +111,7 @@ int main(int argc, char** argv) {
         }
         data = std::move(*loaded);
     } else {
-        data = dense_graph(dense, seed);
+        data = dense_graph(dense, seed, weights == "adversarial");
     }
 
     // Peor caso: destino aislado (inalcanzable), agregado solo en memoria.
@@ -135,8 +145,11 @@ int main(int argc, char** argv) {
                 std::cerr << format_error(g.error()) << '\n';
                 return 1;
             }
-            reachable = urban::qa::naive_dijkstra(*g, g->index_of(origin), g->index_of(isolated)) <
-                        std::numeric_limits<double>::infinity();
+            if (impl == "naive") {
+                reachable =
+                    urban::qa::naive_dijkstra(*g, g->index_of(origin), g->index_of(isolated)) <
+                    std::numeric_limits<double>::infinity();
+            }
         }
         const std::chrono::duration<double, std::milli> elapsed =
             std::chrono::steady_clock::now() - start;
