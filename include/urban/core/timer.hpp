@@ -6,6 +6,11 @@
 // asignador de memoria) y luego `repetitions` corridas medidas. Reporta
 // mediana, mínimo y máximo en milisegundos; la mediana es robusta ante
 // interrupciones del sistema operativo, por eso es la métrica principal.
+//
+// La variante con `prepare` lo llama antes de cada corrida, FUERA del reloj.
+// El runner lo usa para liberar la salida de la corrida anterior antes de
+// calcular la siguiente: así nunca conviven dos soluciones en memoria y su
+// destrucción no se cuenta como tiempo del algoritmo.
 
 #include <chrono>
 #include <cstddef>
@@ -49,10 +54,12 @@ TimingStats summarize(std::vector<double> samples_ms, std::size_t warmup = 0);
 // Límite superior razonable para --repeat (evita corridas de horas por error).
 inline constexpr std::size_t kMaxRepetitions = 100000;
 
-// Ejecuta fn() (que devuelve Status) `warmup` + `repetitions` veces.
-// Se detiene en el primer error y lo devuelve.
-template <typename Fn>
-Expected<TimingStats> measure(std::size_t repetitions, std::size_t warmup, Fn&& fn) {
+// Ejecuta fn() (que devuelve Status) `warmup` + `repetitions` veces; antes de
+// cada una llama a prepare() sin medirlo. Se detiene en el primer error y lo
+// devuelve.
+template <typename Fn, typename Prepare>
+Expected<TimingStats> measure(std::size_t repetitions, std::size_t warmup, Fn&& fn,
+                              Prepare&& prepare) {
     if (repetitions == 0 || repetitions > kMaxRepetitions) {
         return make_error(
             ErrorCode::InvalidArgument,
@@ -63,6 +70,7 @@ Expected<TimingStats> measure(std::size_t repetitions, std::size_t warmup, Fn&& 
                           "el calentamiento no puede exceder " + std::to_string(kMaxRepetitions));
     }
     for (std::size_t i = 0; i < warmup; ++i) {
+        prepare();
         Status status = fn();
         if (!status) {
             return status.error();
@@ -71,6 +79,7 @@ Expected<TimingStats> measure(std::size_t repetitions, std::size_t warmup, Fn&& 
     std::vector<double> samples;
     samples.reserve(repetitions);
     for (std::size_t i = 0; i < repetitions; ++i) {
+        prepare();
         Stopwatch watch;
         Status status = fn();
         const double elapsed = watch.elapsed_ms();
@@ -80,6 +89,12 @@ Expected<TimingStats> measure(std::size_t repetitions, std::size_t warmup, Fn&& 
         samples.push_back(elapsed);
     }
     return summarize(std::move(samples), warmup);
+}
+
+// Igual, sin preparación entre corridas.
+template <typename Fn>
+Expected<TimingStats> measure(std::size_t repetitions, std::size_t warmup, Fn&& fn) {
+    return measure(repetitions, warmup, std::forward<Fn>(fn), [] {});
 }
 
 }  // namespace urban::core

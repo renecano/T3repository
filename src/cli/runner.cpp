@@ -128,15 +128,21 @@ core::Expected<core::Result> execute_run(const core::Registry& registry,
     }
 
     const core::RunContext ctx{*dataset, *params};
+    // Solo se conserva la salida de la última corrida. Se libera la anterior antes
+    // de cada corrida (fuera del reloj): si no, la solución previa sigue viva
+    // mientras se calcula la nueva y el pico de memoria tiene dos copias.
     core::AlgorithmOutput last;
-    auto timing = core::measure(options.repeat, options.warmup, [&]() -> core::Status {
-        auto output = invoke_safely(*algorithm, ctx);
-        if (!output) {
-            return output.error();
-        }
-        last = std::move(output.value());
-        return core::Status::success();
-    });
+    auto timing = core::measure(
+        options.repeat, options.warmup,
+        [&]() -> core::Status {
+            auto output = invoke_safely(*algorithm, ctx);
+            if (!output) {
+                return output.error();
+            }
+            last = std::move(output.value());
+            return core::Status::success();
+        },
+        [&] { last = core::AlgorithmOutput{}; });
     if (!timing) {
         return timing.error();
     }
