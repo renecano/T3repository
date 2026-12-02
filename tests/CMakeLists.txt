@@ -58,7 +58,9 @@ urban_add_test(urban_cli_tests
 # --- Tope de memoria ---------------------------------------------------------
 # Ejecutable aparte (no GoogleTest): aplica un tope REAL de 256 MB a su propio
 # proceso, rebasa el tope a propósito y verifica el código 7 y el registro en el
-# Result. 77 = se omite (sanitizers o macOS, donde el tope se desactiva por diseño).
+# Result. También repite una solución de 160 MB bajo el tope de 256 MB: pasa solo
+# si el runner libera la solución anterior antes de cada corrida.
+# 77 = se omite (sanitizers o macOS, donde el tope se desactiva por diseño).
 add_executable(urban_memory_guard_probe cli/memory_guard_probe.cpp)
 target_link_libraries(urban_memory_guard_probe PRIVATE urban::cli)
 target_compile_definitions(urban_memory_guard_probe PRIVATE URBAN_SOURCE_DIR="${PROJECT_SOURCE_DIR}")

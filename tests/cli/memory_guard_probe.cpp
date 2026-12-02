@@ -6,6 +6,7 @@
 // Códigos: 0 = pasa, 1 = falla, 77 = se omite (plataforma sin tope o
 // compilación con sanitizers, donde el tope se desactiva por diseño).
 
+#include <cstddef>
 #include <cstdint>
 #include <exception>
 #include <iostream>
@@ -32,6 +33,10 @@ constexpr std::uint64_t kLimitMb = 256;
 // Si el tope no funcionara, el algoritmo glotón se detiene aquí en lugar de
 // agotar la memoria de la máquina del CI.
 constexpr std::uint64_t kSafetyStopBytes = 8 * kLimitMb * 1024 * 1024;
+// Solución que cabe una vez bajo el tope (160 MB + el resto del proceso < 256 MB)
+// pero no dos veces (320 MB). Comprueba que el runner no conserva la solución de
+// la corrida anterior mientras calcula la siguiente.
+constexpr std::size_t kBigSolutionBytes = std::size_t{160} * 1024 * 1024;
 
 int failures = 0;
 
@@ -66,6 +71,14 @@ Expected<AlgorithmOutput> greedy_run(const RunContext&) {
     return output;
 }
 
+// Una sola solución grande: un string de 160 MB (una asignación, sin copias).
+Expected<AlgorithmOutput> big_solution_run(const RunContext&) {
+    AlgorithmOutput output;
+    output.solution = json::Value(std::string(kBigSolutionBytes, 'x'));
+    output.estimated_bytes = kBigSolutionBytes;
+    return output;
+}
+
 Registry probe_registry() {
     Registry registry;
     ModuleInfo module;
@@ -75,7 +88,8 @@ Registry probe_registry() {
     (void)registry.add_module(module);
     for (const auto& [name, run] :
          {std::pair<const char*, RunFunction>{"probe_small", &small_run},
-          std::pair<const char*, RunFunction>{"probe_greedy", &greedy_run}}) {
+          std::pair<const char*, RunFunction>{"probe_greedy", &greedy_run},
+          std::pair<const char*, RunFunction>{"probe_big_solution", &big_solution_run}}) {
         AlgorithmInfo info;
         info.name = name;
         info.module = "probe";
@@ -138,7 +152,22 @@ int run_probe() {
               "el JSON incluye memory_limit con limit_mb=256 y source=flag");
     }
 
-    // 2) Un algoritmo que se pasa termina con el código 7 y un mensaje claro.
+    // 2) Repetir una salida grande no duplica el pico: la solución anterior se
+    //    libera antes de cada corrida, así que 1 + 3 corridas caben bajo el tope.
+    {
+        urban::cli::RunOptions repeated = options_for("probe_big_solution", data_dir);
+        repeated.warmup = 1;
+        repeated.repeat = 3;
+        auto big = urban::cli::execute_run(registry, repeated);
+        check(big.has_value(), "4 corridas con una solución de 160 MB caben bajo 256 MB" +
+                                   (big ? std::string() : " (" + format_error(big.error()) + ")"));
+        if (big) {
+            check(big->solution.as_string().size() == kBigSolutionBytes,
+                  "el resultado conserva la solución completa de la última corrida");
+        }
+    }
+
+    // 3) Un algoritmo que se pasa termina con el código 7 y un mensaje claro.
     std::ostringstream out;
     std::ostringstream err;
     const int code =

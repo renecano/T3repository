@@ -2,6 +2,9 @@
 
 #include <gtest/gtest.h>
 
+#include <chrono>
+#include <string>
+#include <thread>
 #include <vector>
 
 namespace {
@@ -51,6 +54,25 @@ TEST(Timer, MeasureRunsWarmupPlusRepetitions) {
     EXPECT_LE(stats->min_ms, stats->median_ms);
     EXPECT_LE(stats->median_ms, stats->max_ms);
     EXPECT_GE(stats->min_ms, 0.0);
+}
+
+TEST(Timer, MeasurePreparesBeforeEachRunOutsideTheClock) {
+    std::string log;
+    auto stats = measure(
+        3, 2,
+        [&]() -> Status {
+            log += 'r';
+            return Status::success();
+        },
+        [&] {
+            log += 'p';
+            // Si prepare quedara dentro del reloj, cada muestra mediría >= 20 ms.
+            std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        });
+    ASSERT_TRUE(stats);
+    EXPECT_EQ(log, "prprprprpr");  // 2 de calentamiento + 3 medidas, prepare antes de cada una
+    EXPECT_EQ(stats->samples_ms.size(), 3U);
+    EXPECT_LT(stats->median_ms, 20.0);
 }
 
 TEST(Timer, MeasureStopsAtFirstError) {
