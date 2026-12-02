@@ -15,10 +15,15 @@
 // Salida (una línea): impl,n,m,muestra_ms;muestra_ms;...
 // Cada muestra incluye armar el grafo, igual que `urban_os run dijkstra`;
 // --impl build mide solo eso, para separar el costo O(V + E) del algoritmo.
+//
+// Rutas con acentos: en Windows los argumentos se leen como UTF-16 y se pasan a
+// UTF-8, igual que urban_os (src/cli/main.cpp), y la ruta se arma con
+// path_from_utf8. Cualquier excepción termina con código 1, nunca en un aborto.
 
 #include <algorithm>
 #include <chrono>
 #include <cstdlib>
+#include <exception>
 #include <iostream>
 #include <limits>
 #include <random>
@@ -28,13 +33,47 @@
 
 #include "naive_dijkstra.hpp"
 #include "urban/core/loaders.hpp"
+#include "urban/core/platform.hpp"
 #include "urban/core/registry.hpp"
 #include "urban/modules/graph.hpp"
 #include "urban/modules/routing.hpp"
 
+#ifdef _WIN32
+#include <windows.h>
+
+// shellapi.h requiere que windows.h se incluya antes (bloque aparte para que
+// clang-format no los reordene).
+#include <shellapi.h>
+#endif
+
 namespace {
 
 using namespace urban::core;
+
+// Copia de collect_arguments de src/cli/main.cpp (no se expone en una biblioteca).
+std::vector<std::string> collect_arguments(int argc, char** argv) {
+#ifdef _WIN32
+    int wide_count = 0;
+    LPWSTR* wide_args = CommandLineToArgvW(GetCommandLineW(), &wide_count);
+    if (wide_args != nullptr) {
+        std::vector<std::string> args;
+        for (int i = 1; i < wide_count; ++i) {
+            const int bytes =
+                WideCharToMultiByte(CP_UTF8, 0, wide_args[i], -1, nullptr, 0, nullptr, nullptr);
+            std::string arg(bytes > 0 ? static_cast<std::size_t>(bytes) : 0U, '\0');
+            if (bytes > 0) {
+                WideCharToMultiByte(CP_UTF8, 0, wide_args[i], -1, arg.data(), bytes, nullptr,
+                                    nullptr);
+                arg.resize(static_cast<std::size_t>(bytes) - 1);  // quita el '\0' final
+            }
+            args.push_back(std::move(arg));
+        }
+        LocalFree(wide_args);
+        return args;
+    }
+#endif
+    return std::vector<std::string>(argv + (argc > 0 ? 1 : 0), argv + argc);
+}
 
 Dataset dense_graph(std::size_t n, unsigned seed, bool adversarial) {
     std::mt19937 rng(seed);
@@ -66,9 +105,7 @@ int usage() {
     return 2;
 }
 
-}  // namespace
-
-int main(int argc, char** argv) {
+int run(const std::vector<std::string>& args) {
     std::string impl;
     std::string input;
     std::string weights = "random";
@@ -76,9 +113,12 @@ int main(int argc, char** argv) {
     unsigned seed = 42;
     int repeat = 5;
     int warmup = 1;
-    for (int i = 1; i + 1 < argc; i += 2) {
-        const std::string key = argv[i];
-        const std::string value = argv[i + 1];
+    if (args.size() % 2 != 0) {
+        return usage();
+    }
+    for (std::size_t i = 0; i < args.size(); i += 2) {
+        const std::string& key = args[i];
+        const std::string& value = args[i + 1];
         if (key == "--impl") {
             impl = value;
         } else if (key == "--input") {
@@ -104,7 +144,8 @@ int main(int argc, char** argv) {
 
     Dataset data;
     if (!input.empty()) {
-        auto loaded = load_dataset({input, {}}, {InputKind::Nodes, InputKind::Streets});
+        auto loaded =
+            load_dataset({path_from_utf8(input), {}}, {InputKind::Nodes, InputKind::Streets});
         if (!loaded) {
             std::cerr << format_error(loaded.error()) << '\n';
             return 3;
@@ -168,4 +209,17 @@ int main(int argc, char** argv) {
     }
     std::cout << '\n';
     return 0;
+}
+
+}  // namespace
+
+int main(int argc, char** argv) {
+    try {
+        return run(collect_arguments(argc, argv));
+    } catch (const std::exception& e) {
+        std::cerr << "error: " << e.what() << '\n';
+    } catch (...) {
+        std::cerr << "error: excepción desconocida\n";
+    }
+    return 1;
 }

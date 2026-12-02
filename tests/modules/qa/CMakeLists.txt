@@ -16,12 +16,13 @@ if(Python3_Interpreter_FOUND)
             --check --urban-os "$<TARGET_FILE:urban_os>")
     set_tests_properties(qa.data.demo_stations_up_to_date PROPERTIES TIMEOUT 60)
 
-    # scripts/bench.py de punta a punta con tamaños mínimos (sin gráficas ni matplotlib).
+    # scripts/bench.py de punta a punta con tamaños mínimos (sin gráficas ni matplotlib),
+    # en carpetas con acentos: en Windows argv llega en la página ANSI si no se convierte.
     add_test(NAME qa.bench.smoke
         COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/scripts/bench.py"
             --skip-build --bin-dir "$<TARGET_FILE_DIR:urban_os>" --max-n 1000 --tsp-max 10
-            --repeat 1 --no-plots --out "${CMAKE_CURRENT_BINARY_DIR}/bench_smoke"
-            --data-dir "${CMAKE_CURRENT_BINARY_DIR}/bench_smoke_data")
+            --repeat 1 --no-plots --out "${CMAKE_CURRENT_BINARY_DIR}/bench_smoke_estrés_ñ"
+            --data-dir "${CMAKE_CURRENT_BINARY_DIR}/bench_smoke_datos_estrés_ñ")
     set_tests_properties(qa.bench.smoke PROPERTIES TIMEOUT 120)
 else()
     message(STATUS "Python 3 no encontrado: se omiten las pruebas qa.data.*")
@@ -46,3 +47,17 @@ urban_add_test(urban_qa_tests
 # referencia de QA). No es prueba: lo corre scripts/bench.py.
 add_executable(urban_qa_bench_dijkstra bench_dijkstra.cpp)
 target_link_libraries(urban_qa_bench_dijkstra PRIVATE urban::cli)
+if(WIN32)
+    target_link_libraries(urban_qa_bench_dijkstra PRIVATE shell32)  # CommandLineToArgvW
+endif()
+
+# El benchmark con una ruta con acentos (copia de los datos del profesor en
+# estrés_ñ_ω/): falla si argv o la ruta no se tratan como UTF-8 en Windows. La ω
+# no existe en cp1252, así que también falla con MSVC si se pierde la conversión.
+set(_qa_accented_dir "${CMAKE_CURRENT_BINARY_DIR}/estrés_ñ_ω")
+file(COPY "${PROJECT_SOURCE_DIR}/data/sample/nodos.csv" "${PROJECT_SOURCE_DIR}/data/sample/calles.csv"
+    DESTINATION "${_qa_accented_dir}")
+add_test(NAME qa.bench.dijkstra_accented_path
+    COMMAND urban_qa_bench_dijkstra --impl heap --input "${_qa_accented_dir}" --repeat 1 --warmup 0)
+set_tests_properties(qa.bench.dijkstra_accented_path PROPERTIES
+    PASS_REGULAR_EXPRESSION "^heap,16,22," TIMEOUT 60)
