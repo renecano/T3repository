@@ -17,8 +17,8 @@ core::AlgorithmInfo voronoi_info() {
     info.name = "voronoi_locate";
     info.module = kSectorizationModule;
     info.description = "Ubica la celda de Voronoi (estación más cercana) de un punto de emergencia";
-    info.time_complexity = "O(k) por consulta; O(k log k) si se construye el diagrama";
-    info.space_complexity = "O(k)";
+    info.time_complexity = "O(k) por consulta";
+    info.space_complexity = "O(1) adicional";
     info.inputs = {InputKind::Stations};
 
     ParamSpec lat;
@@ -42,7 +42,7 @@ core::AlgorithmInfo optimal_bst_info() {
     info.description =
         "Árbol binario de búsqueda óptimo de colonias por frecuencia (Gilbert-Moore) vs. ABB "
         "balanceado";
-    info.time_complexity = "O(n^3) (O(n^2) con la optimización de Knuth)";
+    info.time_complexity = "O(n^3)";
     info.space_complexity = "O(n^2)";
     info.inputs = {InputKind::Colonies};
     info.run = &sectorization::run_optimal_bst;

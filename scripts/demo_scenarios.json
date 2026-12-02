@@ -95,7 +95,12 @@
       "data": "demo",
       "data_note": "data/demo/estaciones.csv (nodos 7, 9, 14 del profesor)",
       "input": "data/demo",
-      "params": {"lat": "19.29", "lon": "-99.655"}
+      "params": {"lat": "19.29", "lon": "-99.655"},
+      "result": [
+        {"label": "estación", "path": "solution.station_id"},
+        {"label": "distancia", "path": "solution.distance_m", "unit": "m"}
+      ],
+      "expect": {"solution.station_id": "7", "solution.distance_m": 764.531658213}
     },
     {
       "module": 5,
@@ -103,7 +108,12 @@
       "data": "synthetic",
       "data_note": "data/fixtures/colonias.csv",
       "input": "data/fixtures",
-      "params": {}
+      "params": {},
+      "result": [
+        {"label": "comparaciones esperadas (óptimo)", "path": "metrics.optimal_cost"},
+        {"label": "comparaciones esperadas (balanceado)", "path": "metrics.balanced_cost"}
+      ],
+      "expect": {"metrics.optimal_cost": 2.125, "metrics.balanced_cost": 2.825}
     }
   ],
   "invalid_cases": [
