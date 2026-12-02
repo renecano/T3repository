@@ -15,6 +15,14 @@ if(Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/scripts/data/make_demo_stations.py"
             --check --urban-os "$<TARGET_FILE:urban_os>")
     set_tests_properties(qa.data.demo_stations_up_to_date PROPERTIES TIMEOUT 60)
+
+    # scripts/bench.py de punta a punta con tamaños mínimos (sin gráficas ni matplotlib).
+    add_test(NAME qa.bench.smoke
+        COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/scripts/bench.py"
+            --skip-build --bin-dir "$<TARGET_FILE_DIR:urban_os>" --max-n 1000 --tsp-max 10
+            --repeat 1 --no-plots --out "${CMAKE_CURRENT_BINARY_DIR}/bench_smoke"
+            --data-dir "${CMAKE_CURRENT_BINARY_DIR}/bench_smoke_data")
+    set_tests_properties(qa.bench.smoke PROPERTIES TIMEOUT 120)
 else()
     message(STATUS "Python 3 no encontrado: se omiten las pruebas qa.data.*")
 endif()
@@ -31,4 +39,10 @@ set_tests_properties(qa.run.voronoi_locate_demo PROPERTIES SKIP_RETURN_CODE 4 TI
 # bruta sobre grafos aleatorios con semilla fija.
 urban_add_test(urban_qa_tests
     cross_check_test.cpp
+    naive_dijkstra_test.cpp
 )
+
+# Benchmark de Dijkstra con heap (motor) contra sin heap (naive_dijkstra.hpp, solo
+# referencia de QA). No es prueba: lo corre scripts/bench.py.
+add_executable(urban_qa_bench_dijkstra bench_dijkstra.cpp)
+target_link_libraries(urban_qa_bench_dijkstra PRIVATE urban::cli)
