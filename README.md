@@ -302,9 +302,8 @@ Lo que **hoy** no hace o no está verificado:
 - **SUPUESTO pendiente de confirmar con el profesor:** `Es_Un_Sentido` `True` =
   solo origen → destino, `False` = doble sentido. También es suposición el datum
   WGS84 de las coordenadas.
-- `voronoi_locate` debe proyectar lat/lon a metros antes de medir distancias
-  euclidianas; la precisión depende de la proyección elegida (equirectangular
-  local o UTM 14N).
+- `voronoi_locate` usa una proyección equirectangular local en metros.
+  Las distancias son aproximadas a escala de ciudad.
 - `timing` mide la llamada completa al algoritmo (construcción de estructuras +
   algoritmo + salida). La ingesta se reporta aparte en `load_ms`.
 - `estimated_bytes` lo estima cada módulo; no es una medición del uso real de
@@ -379,7 +378,7 @@ nombres de rama siguen la convención de [`CONTRIBUTING.md`](CONTRIBUTING.md#ram
 
 - [x] Mochila 0/1 con reconstrucción de la solución — Yael · `feature/knapsack_01`
 - [x] TSP con ramificación y poda y conteo de ramas podadas — Yael · `feature/tsp_branch_and_bound`
-- [ ] Voronoi con proyección a metros — Yael · `feature/voronoi_locate`
+- [x] Voronoi con proyección a metros — Yael · `feature/voronoi_locate`
 - [x] ABB óptimo de Gilbert y Moore y comparación contra ABB balanceado — Yael · `feature/optimal_bst`
 
 ### Data & QA — Alberto Guillen

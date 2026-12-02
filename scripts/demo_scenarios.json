@@ -95,7 +95,12 @@
       "data": "demo",
       "data_note": "data/demo/estaciones.csv (nodos 7, 9, 14 del profesor)",
       "input": "data/demo",
-      "params": {"lat": "19.29", "lon": "-99.655"}
+      "params": {"lat": "19.29", "lon": "-99.655"},
+      "result": [
+        {"label": "estación", "path": "solution.station_id"},
+        {"label": "distancia", "path": "solution.distance_m", "unit": "m"}
+      ],
+      "expect": {"solution.station_id": "7", "solution.distance_m": 764.531658213}
     },
     {
       "module": 5,
