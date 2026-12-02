@@ -140,7 +140,7 @@ class Bench:
         code, text, peak = run_measured(cmd)
         check(code, text, cmd)
         _, n, m, samples = text.strip().splitlines()[-1].split(",")
-        name = Path(source[1]).name if source[0] == "--input" else f"denso_n{source[1]}"
+        name = Path(source[1]).name if source[0] == "--input" else f"denso_{source[-1]}_n{source[1]}"
         return self.add({"modulo": "routing", "algoritmo": "dijkstra",
                          "implementacion": {"heap": "heap", "naive": "sin_heap", "build": "solo_grafo"}[impl],
                          "caso": case, "n": int(n), "m": int(m),
@@ -169,9 +169,11 @@ class Bench:
             if n <= NAIVE_GRID_MAX:
                 self.qa_dijkstra("naive", "retícula, inalcanzable", ["--input", str(self.grid(n))])
             self.qa_dijkstra("build", "retícula, inalcanzable", ["--input", str(self.grid(n))])
-        for n in self.sizes(DENSE_SIZES):
-            for impl in ("heap", "naive", "build"):
-                self.qa_dijkstra(impl, "denso, inalcanzable", ["--dense", str(n), "--seed", str(SEED)])
+        # Denso al azar: pocas relajaciones mejoran algo. Adversarial: todas mejoran (Θ(V²) pushes).
+        for weights, case in (("random", "denso al azar, inalcanzable"), ("adversarial", "denso adversarial, inalcanzable")):
+            for n in self.sizes(DENSE_SIZES):
+                for impl in ("heap", "naive", "build"):
+                    self.qa_dijkstra(impl, case, ["--dense", str(n), "--seed", str(SEED), "--weights", weights])
 
     def dag_shortest_path(self):
         for n in self.sizes(GRID_SIZES):
@@ -304,7 +306,8 @@ def plot(rows, env, out_dir):
             return
         xs = [x(r) for r in sel]
         ts = [r["tiempo_ms_mediana"] for r in sel]
-        ax.errorbar(xs, ts, yerr=[r["tiempo_ms_desv"] for r in sel], fmt=style, capsize=3, label=label)
+        if style != "none":  # "none": solo la curva teórica sobre estos puntos
+            ax.errorbar(xs, ts, yerr=[r["tiempo_ms_desv"] for r in sel], fmt=style, capsize=3, label=label)
         if theory:
             ax.plot(xs, fit(sel, ts, theory), "--", alpha=0.7, label=theory_label)
 
@@ -331,14 +334,16 @@ def plot(rows, env, out_dir):
     ax.set_xlabel("V (esquinas de la retícula)")
     finish(fig, [ax], "bench_dijkstra", "Dijkstra con min-heap · retícula ~2V calles")
 
-    fig, axes = plt.subplots(1, 2, figsize=(12, 5))
-    for ax, case, title in ((axes[0], "retícula", "rala: retícula, E ≈ 2V"), (axes[1], "denso", "densa: completa, E = V(V-1)/2")):
+    fig, axes = plt.subplots(1, 3, figsize=(17, 5))
+    for ax, case, title in ((axes[0], "retícula", "rala: retícula, E ≈ 2V"),
+                            (axes[1], "denso al azar", "completa, pesos al azar"),
+                            (axes[2], "denso adversarial", "completa, toda relajación mejora")):
         series(ax, pick("dijkstra", "heap", case), "con heap", theory=heap_cost, theory_label="c·(V+E)·log V")
         series(ax, pick("dijkstra", "sin_heap", case), "sin heap (búsqueda lineal)", style="s-",
                theory=lambda r: r["n"] ** 2, theory_label="c·V²")
         series(ax, pick("dijkstra", "solo_grafo", case), "solo armar el grafo, O(V+E)", style="^:")
         ax.set_xlabel("V (esquinas)")
-        ax.set_title(f"Peor caso (destino inalcanzable) · {title}", fontsize=9)
+        ax.set_title(f"destino inalcanzable · {title}", fontsize=9)
     finish(fig, axes, "bench_dijkstra_heap_vs_naive", "Dijkstra con heap O((V+E) log V) vs. sin heap O(V²)")
 
     fig, ax = plt.subplots(figsize=(7, 5))
