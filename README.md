@@ -6,11 +6,9 @@ vial urbana. Proyecto del equipo T3 para el reto **"Urban OS – Motor Algorítm
 para una Smart City"** del curso **TC2038** (Tecnológico de Monterrey).
 
 > **Estado:** la infraestructura del repositorio está completa (ingesta, CLI,
-> registro, mediciones, exportación, pruebas, CI). **Algoritmos implementados:
-> 6 de 8** (`dijkstra`, `dag_shortest_path`, `kruskal`, `max_flow_edmonds_karp`,
-> `knapsack_01`, `tsp_branch_and_bound`; Módulos 2, 3 y 4 completos). Los dos del
-> Módulo 5 siguen como *stubs* que responden "no implementado". El
-> [checklist del equipo](#pendientes-para-el-equipo) muestra el avance.
+> registro, mediciones, exportación, pruebas, CI). Los módulos 2, 3 y 4 están
+> completos. El [checklist del equipo](#pendientes-para-el-equipo) muestra el
+> avance del módulo 5.
 
 > **Migración del repositorio (1 de diciembre de 2026).** El proyecto se movió de
 > [`retotc20382026/T3repository`](https://github.com/retotc20382026/T3repository) (privado, en una organización con plan
@@ -56,7 +54,7 @@ El equipo eligió la **Opción A: aplicación de consola en C++**.
 | 2 – Ruteo de emergencias | `dijkstra`, `dag_shortest_path` | Vanessa Hermosillo (Core 1) | completo (`dijkstra`, `dag_shortest_path`) |
 | 3 – Infraestructura y evacuación | `kruskal`, `max_flow_edmonds_karp` | Vanessa Hermosillo (Core 1) | completo (`kruskal`, `max_flow_edmonds_karp`) |
 | 4 – Logística operativa | `knapsack_01`, `tsp_branch_and_bound` | Yael (Core 2) | completo (`knapsack_01`, `tsp_branch_and_bound`) |
-| 5 – Sectorización | `voronoi_locate`, `optimal_bst` | Yael (Core 2) | stub ([ver avance](#core-2--yael)) |
+| 5 – Sectorización | `voronoi_locate`, `optimal_bst` | Yael (Core 2) | [Ver avance](#core-2--yael) |
 
 El **Módulo 1 (procesamiento de cadenas) no se implementa**; por eso
 `traffic_logs.txt` no se usa ni se versiona.
@@ -297,8 +295,6 @@ las sintéticas.
 
 Lo que **hoy** no hace o no está verificado:
 
-- 2 de los 8 algoritmos siguen siendo stubs (código 4, "no implementado"): los del
-  Módulo 5 (`voronoi_locate`, `optimal_bst`). Los Módulos 2, 3 y 4 están completos.
 - `calles.csv` no trae capacidades ni es un DAG. El método y el modelo ya están
   decididos (capacidades desde OSM con valores del HCM; DAG de dependencias de
   obras públicas), pero los datos reales aún no existen: hoy solo hay fixtures
@@ -306,9 +302,8 @@ Lo que **hoy** no hace o no está verificado:
 - **SUPUESTO pendiente de confirmar con el profesor:** `Es_Un_Sentido` `True` =
   solo origen → destino, `False` = doble sentido. También es suposición el datum
   WGS84 de las coordenadas.
-- `voronoi_locate` debe proyectar lat/lon a metros antes de medir distancias
-  euclidianas; la precisión depende de la proyección elegida (equirectangular
-  local o UTM 14N).
+- `voronoi_locate` usa una proyección equirectangular local en metros.
+  Las distancias son aproximadas a escala de ciudad.
 - `timing` mide la llamada completa al algoritmo (construcción de estructuras +
   algoritmo + salida). La ingesta se reporta aparte en `load_ms`.
 - `estimated_bytes` lo estima cada módulo; no es una medición del uso real de
@@ -383,7 +378,7 @@ nombres de rama siguen la convención de [`CONTRIBUTING.md`](CONTRIBUTING.md#ram
 
 - [x] Mochila 0/1 con reconstrucción de la solución — Yael · `feature/knapsack_01`
 - [x] TSP con ramificación y poda y conteo de ramas podadas — Yael · `feature/tsp_branch_and_bound`
-- [ ] Voronoi con proyección a metros — Yael · `feature/voronoi_locate`
+- [x] Voronoi con proyección a metros — Yael · `feature/voronoi_locate`
 - [ ] ABB óptimo de Gilbert y Moore y comparación contra ABB balanceado — Yael · `feature/optimal_bst`
 
 ### Data & QA — Alberto Guillen
