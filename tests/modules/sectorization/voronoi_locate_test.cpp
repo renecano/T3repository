@@ -54,6 +54,7 @@ TEST(VoronoiLocate, WrapsLongitudeAtTheAntimeridian) {
 
 TEST(VoronoiLocate, RejectsOutOfRangeCoordinatesAndEmptyStations) {
     Dataset data;
+    data.set_stations({});
     auto latitude = locate(data, "91", "0");
     ASSERT_FALSE(latitude);
     EXPECT_EQ(latitude.error().code, ErrorCode::InvalidArgument);
