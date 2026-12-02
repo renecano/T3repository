@@ -385,7 +385,7 @@ nombres de rama siguen la convención de [`CONTRIBUTING.md`](CONTRIBUTING.md#ram
 
 - [x] Script que genere `data/demo/estaciones.csv` desde `nodos.csv` — Alberto Guillen · `data/demo-stations`
 - [x] Generador sintético de 10³ a 10⁶ validado contra el contrato (para las pruebas de estrés) — Alberto Guillen · `data/datasets`
-- [ ] Tabla de capacidad por carril con cita del HCM — Alberto Guillen · `data/hcm-capacities`
+- [x] Tabla de capacidad por carril con cita del HCM — Alberto Guillen · `data/hcm-capacities`
 - [ ] Descarga y conversión de OSM al contrato de calles — Alberto Guillen · `data/osm-ingest`
 - [ ] Descarga y conversión del DENUE al contrato de estaciones — Alberto Guillen · `data/denue-ingest`
 - [ ] Datasets con fuente para obras públicas, suministros, matriz TSP y colonias con frecuencia — Alberto Guillen · `data/datasets`

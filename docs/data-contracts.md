@@ -97,26 +97,87 @@ Capacidad(arco) = carriles en ese sentido × capacidad por carril(tipo de highwa
    - si no, `lanes`: completo en vías de un sentido y `lanes / 2` (redondeo hacia
      abajo, mínimo 1) en vías de doble sentido;
    - si falta `lanes`, el **valor por defecto** del tipo de vía (tabla abajo).
-3. **Capacidad por carril:** valor de referencia del **Highway Capacity Manual
-   (HCM)** según el tipo de `highway`. Data & QA cita la edición y el capítulo de
-   cada valor. El HCM expresa la capacidad en vehículos ligeros equivalentes por
-   hora por carril (pc/h/ln); el contrato usa vehículos/hora, así que la
-   conversión (o el supuesto de que son equivalentes) se documenta.
-4. **Trazabilidad:** la tabla de valores, los valores por defecto y el número de
+3. **Capacidad por carril** según el tipo de `highway` (tabla abajo). Las vías
+   principales usan valores del **Highway Capacity Manual (HCM)** tomados de una
+   fuente secundaria (FHWA); los enlaces de autopista y `trunk` y las calles
+   locales, que el HCM no cubre en esa fuente, usan **valores por defecto de
+   modelación** (MATSim y Zilske et al., basados en FGSV 2009). Los valores del
+   HCM están en vehículos ligeros equivalentes por hora por carril (pc/h/ln); el
+   contrato los usa como veh/h con fHV = 1 (*supuesto del equipo*: sin corrección
+   por vehículos pesados).
+4. **`trunk` con semáforo** (*decisión del equipo*; regla completa abajo): el
+   tramo usa la fila de arteria.
+5. **Trazabilidad:** la tabla de valores, los valores por defecto y el número de
    arcos que usaron un valor por defecto se publican en el `SOURCE.md` del dataset
    (ver `data/large/README.md`).
 
-Tabla a completar por Data & QA (no se inventan valores; cada celda lleva su
-referencia):
+Tabla de Data & QA. No se inventan valores: cada celda lleva su fuente (lista
+abajo). Los mapeos de OSM a categorías del HCM (`motorway` → autopista,
+`trunk` → carretera de varios carriles, `primary` y `secondary` → arteria
+semaforizada, `tertiary` → colectora semaforizada) son *decisión del equipo*.
 
-| `highway` | Capacidad por carril (veh/h) | Carriles por defecto por sentido | Referencia (HCM, edición y capítulo) |
+| `highway` | Capacidad por carril (veh/h) | Carriles por defecto por sentido | Fuente |
 |---|---|---|---|
-| `motorway` / `motorway_link` | por definir | por definir | por definir |
-| `trunk` / `trunk_link` | por definir | por definir | por definir |
-| `primary` / `primary_link` | por definir | por definir | por definir |
-| `secondary` / `secondary_link` | por definir | por definir | por definir |
-| `tertiary` / `tertiary_link` | por definir | por definir | por definir |
-| `unclassified`, `residential`, `living_street` | por definir | por definir | por definir |
+| `motorway` | **2 400** (FFS ≥ 70 mi/h). Si la vía trae `maxspeed`: `1 700 + 10·FFS`, con FFS = `maxspeed` en mi/h (km/h ÷ 1.609344) y tope 2 400 (*decisión del equipo*) | **2** | [FHWA N.1], ecuación (2): `BaseCap = 1,700 + 10·FFS` (FFS ≤ 70), `2,400` (FFS > 70); BFFS urbana = 70 mi/h; “based on information found in *HCM* Exhibit 23-3”. Carriles: [OSM lanes] (“2 or more” en un sentido) |
+| `motorway_link` | **1 500** | **1** | Valor por defecto de modelación (fuente secundaria, basado en FGSV 2009), no medido en México. [MATSim]: 1 500 por carril, 1 carril por sentido. [Zilske 2011]: 1 500 veh/h, 1 carril. Coinciden |
+| `trunk` | **2 200** (FFS > 60 mi/h). Si la vía trae `maxspeed`: `1 000 + 20·FFS`, FFS en mi/h, tope 2 200 (*decisión del equipo*). **Tramo con semáforo: 855** (regla abajo) | **2** | [FHWA N.2], ecuación (10): `BaseCap = 1,000 + 20·FFS` (FFS ≤ 60), `2,200` (FFS > 60); “based on information found in *HCM* Exhibit 21-3”. Tramo con semáforo: fila de `primary`. Carriles: [OSM lanes] (“2 or more” en un sentido) |
+| `trunk_link` | **1 000** | **1** | Valor por defecto de modelación (fuente secundaria, basado en FGSV 2009), no medido en México. [Zilske 2011]: 1 000 veh/h, 1 carril. **Diferencia:** [MATSim] da 1 500 por carril; el equipo usa 1 000, el valor conservador |
+| `primary`, `primary_link`, `secondary`, `secondary_link` | **855** = 1 900 × g/C 0.45 | **1** | [FHWA N.5]: flujo de saturación base 1 900 pcphpl, con “a slightly modified version of *HCM* Equation 16-4” (versión ligeramente modificada); capacidad del acceso por la *HCM* ecuación 16-6, `C_A = Σᵢ sᵢ · gᵢ/C`; g/C por defecto 0.45 para arterias (“*NCHRP 387*, Table 9-3”). El producto por carril (1 900 × g/C, sin factores de ajuste) es derivado: no está escrito en la fuente. Carriles: [OSM lanes] |
+| `tertiary`, `tertiary_link` | **760** = 1 900 × g/C 0.40 | **1** | [FHWA N.5], igual que la fila anterior, con g/C por defecto 0.40 para colectoras (“*NCHRP 387*, Table 9-3”). Producto derivado. Carriles: [OSM lanes] |
+| `unclassified` | **600** | **1** | Valor por defecto de modelación (fuente secundaria, basado en FGSV 2009), no medido en México. [MATSim]: 600 por carril, 1 carril por sentido. [Zilske 2011]: 600 veh/h, 1 carril. Coinciden |
+| `residential` | **600** | **1** | Valor por defecto de modelación (fuente secundaria, basado en FGSV 2009), no medido en México. [MATSim]: 600 por carril, 1 carril por sentido. [Zilske 2011]: 600 veh/h, 1 carril. Coinciden |
+| `living_street` | **300** | **1** | Valor por defecto de modelación (fuente secundaria, basado en FGSV 2009), no medido en México. [MATSim]: 300 por carril, 1 carril por sentido. [Zilske 2011]: 300 veh/h, 1 carril. Coinciden |
+
+**Regla para `trunk` con semáforo** (*decisión del equipo*). Se decide **por
+tramo del grafo** (entre dos intersecciones), no por vía completa: un tramo de
+`trunk` que contiene al menos un nodo OSM con `highway=traffic_signals` usa la
+fila de arteria (855 veh/h por carril, 1 900 × g/C 0.45); los tramos sin
+semáforo conservan 2 200 (o la fórmula de `maxspeed`). Justificación: la
+capacidad de un acceso semaforizado la define el flujo de saturación por la
+fracción de verde efectivo (*HCM* ecuación 16-6 según [FHWA N.5]:
+`C_A = Σᵢ sᵢ · gᵢ/C`), no la capacidad de flujo continuo. El script de
+`data/osm-ingest` aplica la regla y reporta cuántos tramos `trunk` quedaron en
+cada fila; el conteo va a `docs/data-findings.md`. **Límite:** la regla depende
+de que los semáforos estén mapeados en OSM; un semáforo que falte en OSM deja el
+tramo con 2 200.
+
+**Límites de la tabla.** Ningún valor está medido en México. Los del HCM llegan
+por una fuente secundaria (el equipo no consultó el HCM). Los valores por defecto
+de modelación son alemanes (FGSV 2009) y solo se toman sus valores base: no se
+aplican los ajustes de MATSim (por ejemplo, duplicar la capacidad de enlaces de
+menos de 50 m).
+
+**Fuentes** (consultadas el 2 de diciembre de 2026, salvo donde se indica):
+
+- **[FHWA N.1], [FHWA N.2], [FHWA N.5]**: Federal Highway Administration,
+  *HPMS Field Manual*, Apéndice N:
+  [N.1, autopistas](https://www.fhwa.dot.gov/ohim/hpmsmanl/appn1.cfm),
+  [N.2, carreteras de varios carriles](https://www.fhwa.dot.gov/ohim/hpmsmanl/appn2.cfm),
+  [N.5, intersecciones semaforizadas](https://www.fhwa.dot.gov/ohim/hpmsmanl/appn5.cfm)
+  (las tres “Updated: 10/12/2022”). Obra del gobierno de EE. UU. Las páginas
+  describen sus procedimientos como los del *HCM 2000*; las citas de cada valor
+  dicen solo “*HCM*” y aquí se copian así.
+- **[MATSim]**: MATSim, `contribs/osm`,
+  [`LinkProperties.java`](https://github.com/matsim-org/matsim-libs/blob/067ec396bf5a0c357206f79e9176c3a9e0b15f1d/contribs/osm/src/main/java/org/matsim/contrib/osm/networkReader/LinkProperties.java),
+  commit `067ec39` (15-07-2025); rama principal:
+  [`main`](https://github.com/matsim-org/matsim-libs/blob/main/contribs/osm/src/main/java/org/matsim/contrib/osm/networkReader/LinkProperties.java).
+  Constructor `LinkProperties(hierarchyLevel, lanesPerDirection, freespeed,
+  laneCapacity, oneway)`. El archivo no declara la unidad de `laneCapacity` ni
+  cita la fuente de los valores.
+- **[Zilske 2011]**: Zilske, M., Neumann, A. y Nagel, K. (2011). *OpenStreetMap
+  for traffic simulation*. En *Proceedings of the 1st European State of the Map
+  (SotM-EU 2011)*, Viena, pp. 126–134. Tabla 1, “Highway characteristics inside
+  city boundaries” (p. 128).
+  DOI [10.14279/depositonce-4679](https://doi.org/10.14279/depositonce-4679)
+  (copia: [core.ac.uk](https://core.ac.uk/download/57709292.pdf)); licencia
+  CC BY-NC 3.0 DE. Según el texto (p. 127), la capacidad por tipo de vía viene
+  de FGSV (2009), *Handbuch für die Bemessung von Straßenverkehrsanlagen*. La
+  tabla da “Capacity (veh/h)” y “Number of lanes” sin decir “por carril” ni “por
+  sentido”; esa lectura sale de los campos `laneCapacity` y `lanesPerDirection`
+  de MATSim, el software de los mismos autores.
+- **[OSM lanes]**: OpenStreetMap Wiki,
+  [Key:lanes](https://wiki.openstreetmap.org/wiki/Key:lanes), sección
+  *Assumptions* (rev. 3119789, consultada el 21-11-2026).
 
 El fixture `data/fixtures/capacidades.csv` es **sintético** y **no** sigue este
 método: solo existe para pruebas.
@@ -260,7 +321,7 @@ Advertencia si todas las frecuencias son 0. Fixture sintético:
 | Archivo | Algoritmo | Fuente propuesta | Estado |
 |---|---|---|---|
 | `nodos.csv`, `calles.csv` grandes | M2, M3 | OpenStreetMap (Overpass) → script de conversión | pendiente |
-| `capacidades.csv` | `max_flow_edmonds_karp` | OSM: carriles × capacidad por carril por tipo de vía (valores de referencia del HCM) | método decidido; datos pendientes |
+| `capacidades.csv` | `max_flow_edmonds_karp` | OSM: carriles × capacidad por carril por tipo de vía (HCM vía FHWA; valores por defecto de modelación de MATSim y Zilske et al. 2011) | tabla con fuentes; datos pendientes (`data/osm-ingest`) |
 | `dag.csv` | `dag_shortest_path` | tabla de obras públicas (tarea, duración, predecesoras) → aristas | modelo decidido; datos pendientes |
 | `estaciones.csv` (demo) | `voronoi_locate` | derivado de `data/sample/nodos.csv` (nodos 7, 9, 14) | pendiente (script) |
 | `estaciones.csv` (real) | `voronoi_locate` | INEGI DENUE | pendiente |
