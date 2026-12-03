@@ -1,0 +1,18 @@
+{
+  "_comentario": "Tabla de docs/data-contracts.md (sección capacities). Fuente de cada valor: ese documento. La prueba qa.data.osm_ingest_unit falla si este archivo y la tabla del documento difieren.",
+  "highway": {
+    "motorway":       {"per_lane": 2400, "default_lanes": 2, "maxspeed_formula": {"base": 1700, "per_mph": 10}},
+    "motorway_link":  {"per_lane": 1500, "default_lanes": 1},
+    "trunk":          {"per_lane": 2200, "default_lanes": 2, "maxspeed_formula": {"base": 1000, "per_mph": 20}, "signalized_as": "primary"},
+    "trunk_link":     {"per_lane": 1000, "default_lanes": 1},
+    "primary":        {"per_lane": 855,  "default_lanes": 1},
+    "primary_link":   {"per_lane": 855,  "default_lanes": 1},
+    "secondary":      {"per_lane": 855,  "default_lanes": 1},
+    "secondary_link": {"per_lane": 855,  "default_lanes": 1},
+    "tertiary":       {"per_lane": 760,  "default_lanes": 1},
+    "tertiary_link":  {"per_lane": 760,  "default_lanes": 1},
+    "unclassified":   {"per_lane": 600,  "default_lanes": 1},
+    "residential":    {"per_lane": 600,  "default_lanes": 1},
+    "living_street":  {"per_lane": 300,  "default_lanes": 1}
+  }
+}
