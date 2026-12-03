@@ -4,7 +4,7 @@
   "repeat": 5,
   "warmup": 1,
   "data_labels": {
-    "real": "datos reales (profesor, OSM o DENUE): synthetic=false",
+    "real": "datos reales (profesor, OSM, DENUE o derivados de ellos): synthetic=false",
     "demo": "derivados de datos reales (data/demo): synthetic=false",
     "synthetic": "fixtures o generador: synthetic=true, no son evidencia"
   },
@@ -78,16 +78,16 @@
     {
       "module": 4,
       "algorithm": "tsp_branch_and_bound",
-      "data": "synthetic",
-      "data_note": "data/fixtures/matriz_tsp.csv (10 puntos)",
-      "input": "data/fixtures",
+      "data": "real",
+      "data_note": "data/tsp/hospitales_publicos_toluca: bomberos de Toluca + 13 hospitales públicos (DENUE), distancias por calle (OSM, asimétrica)",
+      "input": "data/tsp/hospitales_publicos_toluca",
       "params": {},
       "result": [
-        {"label": "costo", "path": "solution.cost"},
+        {"label": "costo", "path": "solution.cost", "unit": "m"},
         {"label": "ruta", "path": "solution.tour", "join": " -> "},
         {"label": "ramas podadas", "path": "metrics.pruned_branches"}
       ],
-      "expect": {"solution.cost": 16119, "solution.tour.0": "P01", "solution.tour.10": "P01"}
+      "expect": {"solution.cost": 32587.19, "solution.tour.0": "2498804", "solution.tour.14": "2498804"}
     },
     {
       "module": 5,
