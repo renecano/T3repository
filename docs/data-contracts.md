@@ -281,7 +281,7 @@ degenerada). Parámetros asociados: `lat`, `lon` del punto de emergencia.
 | Uso | Fuente | Cómo se obtiene |
 |---|---|---|
 | Demo y pruebas pequeñas | `data/sample/nodos.csv` | Data & QA genera con un script un `estaciones.csv` derivado (p. ej. en `data/demo/`) con los nodos de servicios de emergencia: 7 `Hospital General`, 9 `Estación de Bomberos Sur` y 14 `Cruz Roja`. `ID` = ID del nodo y `Tipo` asignado por el script. `data/sample/` no se modifica. |
-| Dataset real | INEGI DENUE | `id` → `ID`, `nom_estab` → `Nombre`, `latitud`/`longitud` → `Latitud`/`Longitud`; `Tipo` según la clase SCIAN. Convertir a UTF-8 antes. |
+| Dataset real | INEGI DENUE | `ID` → `ID`, `NOM_ESTAB` → `Nombre`, `LATITUD`/`LONGITUD` → `Latitud`/`Longitud`; `Tipo` según la clase SCIAN (`hospital`, `ambulancia`, `bomberos`). El script convierte de Latin-1 a UTF-8. Ver `data/README.md`. |
 
 `nodos.csv` **no** puede usarse directo como estaciones
 (`--file stations=data/sample/nodos.csv` falla): le falta la columna `Tipo` y
@@ -323,8 +323,8 @@ Advertencia si todas las frecuencias son 0. Fixture sintético:
 | `nodos.csv`, `calles.csv` | M2, M3 | OpenStreetMap (Overpass) → `scripts/data/osm_ingest.py` | **listo**: demo versionada en `data/osm/toluca_metepec_demo/`; estrés en `data/large/toluca_metepec_estres/` (se regenera) |
 | `capacidades.csv` | `max_flow_edmonds_karp` | OSM: carriles × capacidad por carril por tipo de vía (HCM vía FHWA; valores por defecto de modelación de MATSim y Zilske et al. 2011) | **listo**: mismo script y mismas carpetas |
 | `dag.csv` | `dag_shortest_path` | tabla de obras públicas (tarea, duración, predecesoras) → aristas | modelo decidido; datos pendientes |
-| `estaciones.csv` (demo) | `voronoi_locate` | derivado de `data/sample/nodos.csv` (nodos 7, 9, 14) | pendiente (script) |
-| `estaciones.csv` (real) | `voronoi_locate` | INEGI DENUE | pendiente |
+| `estaciones.csv` (demo) | `voronoi_locate` | derivado de `data/sample/nodos.csv` (nodos 7, 9, 14) | **listo**: `scripts/data/make_demo_stations.py` → `data/demo/` |
+| `estaciones.csv` (real) | `voronoi_locate` | INEGI DENUE 11/2026 (hospitales, ambulancias y bomberos de Toluca y Metepec) | **listo**: `scripts/data/denue_ingest.py` → `data/denue/toluca_metepec/` (70 estaciones) |
 | `suministros.csv` | `knapsack_01` | catálogo citable de insumos de emergencia | pendiente |
 | `matriz_tsp.csv` | `tsp_branch_and_bound` | distancias reales (p. ej. Dijkstra sobre OSM entre 10–15 puntos) | pendiente |
 | `colonias.csv` | `optimal_bst` | catálogo de colonias + frecuencias citables | pendiente |

@@ -20,14 +20,22 @@ script en `scripts/` para que sea reproducible, y el resultado va a `data/large/
 
 ## INEGI DENUE (estaciones → `estaciones.csv`)
 
-- **Fuente:** [DENUE, descarga masiva](https://www.inegi.org.mx/app/descarga/) o
-  [API del DENUE](https://www.inegi.org.mx/servicios/api_denue.html) (requiere token).
-- **Licencia:** Términos de libre uso de la información del INEGI. Hay que citar la fuente.
-- **Filtrado:** por municipio (Toluca, Estado de México) y por la clase de
-  actividad SCIAN de los servicios de emergencia que use el equipo (bomberos,
-  hospitales, seguridad pública). Data & QA documenta los códigos exactos.
-- **Codificación:** los CSV del DENUE pueden venir en Latin-1. Hay que
-  convertirlos a UTF-8: el cargador rechaza texto que no sea UTF-8 válido.
+- **Fuente:** INEGI, Directorio Estadístico Nacional de Unidades Económicas
+  (DENUE), [descarga masiva](https://www.inegi.org.mx/app/descarga/?ti=6). No
+  requiere token.
+- **Licencia:** [Términos de Libre Uso de la Información del
+  INEGI](https://www.inegi.org.mx/inegi/terminos.html): hay que dar crédito a
+  INEGI, avisar de las transformaciones y no alterar los metadatos al copiar.
+- **Cómo se descarga (a mano, en el navegador):** en la página de descarga
+  masiva, filtrar *Área geográfica: México* y *Formato: CSV* y bajar los archivos
+  del DENUE del Estado de México. La edición 11/2026 viene en dos partes,
+  `denue_15_1_csv.zip` y `denue_15_2_csv.zip`. Se guardan **sin descomprimir** en
+  `data/raw/denue/`. La página arma la lista con JavaScript y protege la ruta de
+  descarga, así que no se automatiza; la dirección antigua
+  `…/contenidos/masiva/denue/denue_15_csv.zip` ya no existe.
+- **Conversión:** `scripts/data/denue_ingest.py` (ver
+  [`data/README.md`](../README.md#inegi-denue--scriptsdatadenue_ingestpy)). El
+  CSV viene en Latin-1 y el script lo convierte a UTF-8.
 
 ## Obras públicas (dependencias → `dag.csv`)
 
