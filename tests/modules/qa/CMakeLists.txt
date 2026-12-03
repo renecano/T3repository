@@ -54,6 +54,14 @@ if(Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/colonias_test.py"
             --urban-os "$<TARGET_FILE:urban_os>")
     set_tests_properties(qa.data.colonias_unit PROPERTIES TIMEOUT 300)
+
+    # scripts/data/dslib_dag.py: Excel sintéticos (DSLIB no tiene licencia; no se versiona ni un
+    # extracto) y camino crítico del motor igual al calculado a mano. Si DSLIB está descargado
+    # en data/raw/dslib, también los dos proyectos reales; si no, esa parte se omite.
+    add_test(NAME qa.data.dslib_dag_unit
+        COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/dslib_dag_test.py"
+            --urban-os "$<TARGET_FILE:urban_os>")
+    set_tests_properties(qa.data.dslib_dag_unit PROPERTIES TIMEOUT 300)
 else()
     message(STATUS "Python 3 no encontrado: se omiten las pruebas qa.data.*")
 endif()
