@@ -1,0 +1,14 @@
+{
+  "_comentario": "Puntos de matriz_tsp.csv: estaciones del DENUE (data/denue) dentro del rectángulo de una red de OSM (data/osm). El origen va primero; el resto se ordena por ID del DENUE. Ver data/README.md, sección Matriz del TSP.",
+  "conjuntos": {
+    "hospitales_publicos_toluca": {
+      "estaciones": "data/denue/toluca_metepec",
+      "red": "data/osm/toluca_metepec_demo",
+      "area": "toluca_metepec_demo",
+      "origen": "2498804",
+      "clases": ["622112", "622312"],
+      "out": "data/tsp/hospitales_publicos_toluca",
+      "descripcion": "Recorrido de abasto que sale de la Coordinación Municipal de Protección Civil y Bomberos de Toluca y visita todos los hospitales públicos (SCIAN 622112 y 622312) del área de la demo de OSM."
+    }
+  }
+}
