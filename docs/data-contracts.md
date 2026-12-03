@@ -320,8 +320,8 @@ Advertencia si todas las frecuencias son 0. Fixture sintético:
 
 | Archivo | Algoritmo | Fuente propuesta | Estado |
 |---|---|---|---|
-| `nodos.csv`, `calles.csv` grandes | M2, M3 | OpenStreetMap (Overpass) → script de conversión | pendiente |
-| `capacidades.csv` | `max_flow_edmonds_karp` | OSM: carriles × capacidad por carril por tipo de vía (HCM vía FHWA; valores por defecto de modelación de MATSim y Zilske et al. 2011) | tabla con fuentes; datos pendientes (`data/osm-ingest`) |
+| `nodos.csv`, `calles.csv` | M2, M3 | OpenStreetMap (Overpass) → `scripts/data/osm_ingest.py` | **listo**: demo versionada en `data/osm/toluca_metepec_demo/`; estrés en `data/large/toluca_metepec_estres/` (se regenera) |
+| `capacidades.csv` | `max_flow_edmonds_karp` | OSM: carriles × capacidad por carril por tipo de vía (HCM vía FHWA; valores por defecto de modelación de MATSim y Zilske et al. 2011) | **listo**: mismo script y mismas carpetas |
 | `dag.csv` | `dag_shortest_path` | tabla de obras públicas (tarea, duración, predecesoras) → aristas | modelo decidido; datos pendientes |
 | `estaciones.csv` (demo) | `voronoi_locate` | derivado de `data/sample/nodos.csv` (nodos 7, 9, 14) | pendiente (script) |
 | `estaciones.csv` (real) | `voronoi_locate` | INEGI DENUE | pendiente |

@@ -1,0 +1,13 @@
+{
+  "_comentario": "Rectángulos de descarga (sur, oeste, norte, este; grados WGS84). Son parámetros: --bbox los sustituye.",
+  "toluca_metepec_demo": {
+    "bbox": [19.245, -99.675, 19.305, -99.595],
+    "out": "data/osm/toluca_metepec_demo",
+    "descripcion": "Centro de Toluca (incluye el Palacio de Gobierno, nodo 1 de data/sample) y el norte de Metepec, unos 6.7 km × 8.4 km. Tamaño mediano para la demo; se versiona."
+  },
+  "toluca_metepec_estres": {
+    "bbox": [19.0764, -99.7824, 19.4923, -99.5127],
+    "out": "data/large/toluca_metepec_estres",
+    "descripcion": "Unión de los rectángulos envolventes de las relaciones OSM 5606541 (Toluca, ref:INEGI 15106) y 5606024 (Metepec, ref:INEGI 15054), consultados en Overpass (osm_base 2026-12-02T23:46:54Z) y redondeados hacia afuera a 4 decimales. Es un rectángulo, no el límite municipal: incluye partes de municipios vecinos. Para estrés; no se versiona."
+  }
+}

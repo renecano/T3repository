@@ -24,9 +24,23 @@ if(Python3_Interpreter_FOUND)
             --repeat 1 --no-plots --out "${CMAKE_CURRENT_BINARY_DIR}/bench_smoke_estrés_ñ"
             --data-dir "${CMAKE_CURRENT_BINARY_DIR}/bench_smoke_datos_estrés_ñ")
     set_tests_properties(qa.bench.smoke PROPERTIES TIMEOUT 120)
+
+    # scripts/data/osm_ingest.py: reglas con XML escritos a mano y un extracto real de OSM
+    # (fixtures/osm_centro_toluca, ODbL) de punta a punta con `urban_os validate`. También
+    # falla si osm_capacity_table.json deja de coincidir con docs/data-contracts.md.
+    add_test(NAME qa.data.osm_ingest_unit
+        COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/osm_ingest_test.py"
+            --urban-os "$<TARGET_FILE:urban_os>")
+    set_tests_properties(qa.data.osm_ingest_unit PROPERTIES TIMEOUT 120)
 else()
     message(STATUS "Python 3 no encontrado: se omiten las pruebas qa.data.*")
 endif()
+
+# La red vial de OSM versionada (data/osm/) cumple el contrato con el motor real.
+add_test(NAME qa.data.osm_demo_valid
+    COMMAND urban_os validate --input data/osm/toluca_metepec_demo
+    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+set_tests_properties(qa.data.osm_demo_valid PROPERTIES TIMEOUT 60)
 
 # voronoi_locate sobre las estaciones de demo. Código 4 (stub) = Skipped; se activa
 # solo cuando Core 2 implemente el algoritmo.

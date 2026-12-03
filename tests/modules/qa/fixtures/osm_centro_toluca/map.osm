@@ -1,0 +1,599 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="Overpass API 0.7.62.11 87bfad18">
+<note>The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.</note>
+<meta osm_base="2026-12-02T23:49:59Z"/>
+
+  <node id="680912743" lat="19.2944536" lon="-99.6578182"/>
+  <node id="680912751" lat="19.2902525" lon="-99.6576644">
+    <tag k="highway" v="traffic_signals"/>
+  </node>
+  <node id="680912760" lat="19.2880601" lon="-99.6576959">
+    <tag k="highway" v="traffic_signals"/>
+  </node>
+  <node id="1269450035" lat="19.2939354" lon="-99.6582580"/>
+  <node id="1269451216" lat="19.2905233" lon="-99.6581351"/>
+  <node id="1269451788" lat="19.2939220" lon="-99.6577710"/>
+  <node id="1269452795" lat="19.2934570" lon="-99.6587934"/>
+  <node id="1269454141" lat="19.2932746" lon="-99.6544468">
+    <tag k="highway" v="traffic_signals"/>
+  </node>
+  <node id="1584356009" lat="19.2902660" lon="-99.6550913">
+    <tag k="highway" v="traffic_signals"/>
+  </node>
+  <node id="1584356044" lat="19.2920809" lon="-99.6551297">
+    <tag k="highway" v="traffic_signals"/>
+  </node>
+  <node id="1986270154" lat="19.2932316" lon="-99.6557569">
+    <tag k="highway" v="traffic_signals"/>
+    <tag k="traffic_signals" v="signal"/>
+  </node>
+  <node id="2104841776" lat="19.2917816" lon="-99.6597558"/>
+  <node id="2104841777" lat="19.2912689" lon="-99.6616288"/>
+  <node id="2104841778" lat="19.2919359" lon="-99.6614817"/>
+  <node id="2104841779" lat="19.2918735" lon="-99.6607715"/>
+  <node id="2104849711" lat="19.2920935" lon="-99.6544226">
+    <tag k="highway" v="traffic_signals"/>
+  </node>
+  <node id="2141793177" lat="19.2903480" lon="-99.6582612"/>
+  <node id="2146033151" lat="19.2920761" lon="-99.6554840"/>
+  <node id="2334642950" lat="19.2911470" lon="-99.6609638"/>
+  <node id="2334642984" lat="19.2926094" lon="-99.6596901"/>
+  <node id="2334648409" lat="19.2939195" lon="-99.6554147"/>
+  <node id="2334648444" lat="19.2968592" lon="-99.6583121"/>
+  <node id="2334680345" lat="19.2940259" lon="-99.6577790"/>
+  <node id="2334680351" lat="19.2941201" lon="-99.6588413"/>
+  <node id="2334680373" lat="19.2949011" lon="-99.6588251"/>
+  <node id="2334680380" lat="19.2953640" lon="-99.6590240"/>
+  <node id="2334680391" lat="19.2953748" lon="-99.6589701"/>
+  <node id="2334680413" lat="19.2961281" lon="-99.6581793"/>
+  <node id="2666302773" lat="19.2939173" lon="-99.6549728"/>
+  <node id="3209237242" lat="19.2920727" lon="-99.6557848"/>
+  <node id="3209283915" lat="19.2920506" lon="-99.6567766"/>
+  <node id="3226800747" lat="19.2902286" lon="-99.6583765">
+    <tag k="highway" v="traffic_signals"/>
+  </node>
+  <node id="3497161710" lat="19.2916512" lon="-99.6576691"/>
+  <node id="3521569302" lat="19.2908663" lon="-99.6581917"/>
+  <node id="3521569305" lat="19.2917506" lon="-99.6581783"/>
+  <node id="3523909405" lat="19.2908786" lon="-99.6585031"/>
+  <node id="3523909406" lat="19.2908868" lon="-99.6586875"/>
+  <node id="3523909407" lat="19.2909047" lon="-99.6590915"/>
+  <node id="3523909416" lat="19.2909462" lon="-99.6598364"/>
+  <node id="3666892662" lat="19.2939195" lon="-99.6566378"/>
+  <node id="3703313211" lat="19.2934268" lon="-99.6588476"/>
+  <node id="3703313214" lat="19.2938929" lon="-99.6583384"/>
+  <node id="3703313215" lat="19.2939224" lon="-99.6582952"/>
+  <node id="3703313216" lat="19.2939394" lon="-99.6582320"/>
+  <node id="5411442699" lat="19.2932284" lon="-99.6558371"/>
+  <node id="5815900656" lat="19.2920203" lon="-99.6576786"/>
+  <node id="5815900658" lat="19.2920151" lon="-99.6577713"/>
+  <node id="5815900659" lat="19.2919964" lon="-99.6578434"/>
+  <node id="5815900660" lat="19.2919600" lon="-99.6579208"/>
+  <node id="5815900661" lat="19.2919297" lon="-99.6579634"/>
+  <node id="5815900662" lat="19.2918822" lon="-99.6580198"/>
+  <node id="5815900663" lat="19.2918461" lon="-99.6580513"/>
+  <node id="5815900664" lat="19.2918189" lon="-99.6580788"/>
+  <node id="5815900665" lat="19.2917879" lon="-99.6580969"/>
+  <node id="5815900667" lat="19.2917495" lon="-99.6581305"/>
+  <node id="5815900670" lat="19.2929936" lon="-99.6577160">
+    <tag k="highway" v="traffic_signals"/>
+  </node>
+  <node id="5815900671" lat="19.2930803" lon="-99.6565922"/>
+  <node id="5866709540" lat="19.2911425" lon="-99.6609429"/>
+  <node id="5866736922" lat="19.2908657" lon="-99.6581736"/>
+  <node id="5866778362" lat="19.2902715" lon="-99.6583351"/>
+  <node id="5866778363" lat="19.2902932" lon="-99.6576635"/>
+  <node id="5866778365" lat="19.2902997" lon="-99.6550918"/>
+  <node id="5866809583" lat="19.2920429" lon="-99.6551287"/>
+  <node id="5866972736" lat="19.2931805" lon="-99.6558351"/>
+  <node id="7261679083" lat="19.2943441" lon="-99.6588311"/>
+  <node id="7843807755" lat="19.2939161" lon="-99.6538281"/>
+  <node id="7851187076" lat="19.2933561" lon="-99.6590323"/>
+  <node id="7851197793" lat="19.2937863" lon="-99.6584456"/>
+  <node id="7851197795" lat="19.2940587" lon="-99.6584536"/>
+  <node id="7851464154" lat="19.2916746" lon="-99.6581338"/>
+  <node id="7851464155" lat="19.2904947" lon="-99.6581459"/>
+  <node id="7851464156" lat="19.2904607" lon="-99.6581666"/>
+  <node id="7851464157" lat="19.2931200" lon="-99.6562603"/>
+  <node id="7851464158" lat="19.2920632" lon="-99.6562187"/>
+  <node id="7851464159" lat="19.2908631" lon="-99.6581313"/>
+  <node id="8074127972" lat="19.2953296" lon="-99.6589009"/>
+  <node id="8074127973" lat="19.2953555" lon="-99.6589116"/>
+  <node id="8074127974" lat="19.2953696" lon="-99.6589240"/>
+  <node id="8074127975" lat="19.2953746" lon="-99.6589430"/>
+  <node id="8074559215" lat="19.2954441" lon="-99.6580459"/>
+  <node id="8074559216" lat="19.2947176" lon="-99.6578749"/>
+  <node id="8074559617" lat="19.2950163" lon="-99.6579507"/>
+  <node id="8074559618" lat="19.2942924" lon="-99.6577980"/>
+  <node id="8074559619" lat="19.2943858" lon="-99.6578082"/>
+  <node id="8074559620" lat="19.2945442" lon="-99.6578349"/>
+  <node id="8077259602" lat="19.2946193" lon="-99.6578517"/>
+  <node id="8077259604" lat="19.2953332" lon="-99.6580212"/>
+  <node id="8080603603" lat="19.2952536" lon="-99.6588828"/>
+  <node id="8080603604" lat="19.2950979" lon="-99.6588499"/>
+  <node id="8080603605" lat="19.2947663" lon="-99.6588171"/>
+  <node id="8080603606" lat="19.2946182" lon="-99.6588171"/>
+  <node id="8080603607" lat="19.2940774" lon="-99.6588100"/>
+  <node id="8080603608" lat="19.2940825" lon="-99.6588244"/>
+  <node id="8080603609" lat="19.2940891" lon="-99.6588345"/>
+  <node id="8080603610" lat="19.2941027" lon="-99.6588399"/>
+  <node id="8083535069" lat="19.2934749" lon="-99.6587705"/>
+  <node id="8083535070" lat="19.2934404" lon="-99.6588199"/>
+  <node id="8083535071" lat="19.2920075" lon="-99.6578069"/>
+  <node id="8083535072" lat="19.2919797" lon="-99.6578840"/>
+  <node id="8083535073" lat="19.2905875" lon="-99.6581305"/>
+  <node id="8083535074" lat="19.2905562" lon="-99.6581309"/>
+  <node id="8083758147" lat="19.2930039" lon="-99.6576418">
+    <tag k="button_operated" v="no"/>
+    <tag k="crossing" v="traffic_signals"/>
+    <tag k="highway" v="crossing"/>
+    <tag k="traffic_signals:sound" v="no"/>
+    <tag k="traffic_signals:vibration" v="no"/>
+  </node>
+  <node id="8083758163" lat="19.2932119" lon="-99.6559216"/>
+  <node id="8083758164" lat="19.2931866" lon="-99.6560088"/>
+  <node id="8083758165" lat="19.2931448" lon="-99.6561576"/>
+  <node id="8083758166" lat="19.2930955" lon="-99.6563749"/>
+  <node id="8083758167" lat="19.2930841" lon="-99.6564795">
+    <tag k="highway" v="traffic_signals"/>
+    <tag k="traffic_signals" v="signal"/>
+  </node>
+  <node id="8083758168" lat="19.2930170" lon="-99.6575531"/>
+  <node id="8083758169" lat="19.2930309" lon="-99.6574049"/>
+  <node id="8083827175" lat="19.2917904" lon="-99.6598457"/>
+  <node id="8083827176" lat="19.2917752" lon="-99.6596539"/>
+  <node id="8083827177" lat="19.2909550" lon="-99.6599060"/>
+  <node id="8083827178" lat="19.2909677" lon="-99.6599785"/>
+  <node id="8084460145" lat="19.2928969" lon="-99.6582021"/>
+  <node id="8084460157" lat="19.2926717" lon="-99.6593675"/>
+  <node id="8087091539" lat="19.2926825" lon="-99.6593116"/>
+  <node id="8347063782" lat="19.2909854" lon="-99.6551025"/>
+  <node id="8347063787" lat="19.2897535" lon="-99.6576716"/>
+  <node id="8818350525" lat="19.2939167" lon="-99.6543750"/>
+  <node id="8837065537" lat="19.2929465" lon="-99.6577121"/>
+  <node id="8837065543" lat="19.2920419" lon="-99.6570391">
+    <tag k="crossing" v="uncontrolled"/>
+    <tag k="crossing:markings" v="yes"/>
+    <tag k="highway" v="crossing"/>
+  </node>
+  <node id="8859182530" lat="19.2941676" lon="-99.6588391"/>
+  <node id="8859182531" lat="19.2941834" lon="-99.6590734"/>
+  <node id="8859230013" lat="19.2909305" lon="-99.6595698"/>
+  <node id="8859230014" lat="19.2927341" lon="-99.6590447"/>
+  <node id="8859239318" lat="19.2939198" lon="-99.6567920"/>
+  <node id="8862509831" lat="19.2918202" lon="-99.6601777"/>
+  <node id="8862689504" lat="19.2957282" lon="-99.6581013"/>
+  <node id="9373895195" lat="19.2930738" lon="-99.6566986">
+    <tag k="crossing" v="uncontrolled"/>
+    <tag k="crossing:markings" v="yes"/>
+    <tag k="highway" v="crossing"/>
+  </node>
+  <node id="10042996878" lat="19.2939195" lon="-99.6558003">
+    <tag k="button_operated" v="no"/>
+    <tag k="crossing:signals" v="yes"/>
+    <tag k="highway" v="crossing"/>
+    <tag k="traffic_signals:sound" v="no"/>
+    <tag k="traffic_signals:vibration" v="no"/>
+  </node>
+  <node id="10054083746" lat="19.2932549" lon="-99.6550473"/>
+  <node id="10054083749" lat="19.2939178" lon="-99.6550669">
+    <tag k="crossing:markings" v="yes"/>
+    <tag k="crossing:signals" v="no"/>
+    <tag k="highway" v="crossing"/>
+  </node>
+  <node id="10065023102" lat="19.2917693" lon="-99.6593014"/>
+  <node id="10065023104" lat="19.2917579" lon="-99.6586164"/>
+  <node id="10065023106" lat="19.2917542" lon="-99.6583942"/>
+  <node id="10131699385" lat="19.2930432" lon="-99.6572032"/>
+  <node id="10131702222" lat="19.2924810" lon="-99.6576914"/>
+  <node id="11972582697" lat="19.2920228" lon="-99.6575901">
+    <tag k="button_operated" v="no"/>
+    <tag k="crossing:signals" v="yes"/>
+    <tag k="highway" v="crossing"/>
+    <tag k="traffic_signals:sound" v="no"/>
+    <tag k="traffic_signals:vibration" v="no"/>
+  </node>
+  <node id="11972582700" lat="19.2932304" lon="-99.6557875">
+    <tag k="button_operated" v="no"/>
+    <tag k="crossing" v="traffic_signals"/>
+    <tag k="highway" v="crossing"/>
+    <tag k="traffic_signals:sound" v="no"/>
+    <tag k="traffic_signals:vibration" v="no"/>
+  </node>
+  <node id="11972582701" lat="19.2921405" lon="-99.6557879">
+    <tag k="crossing:markings" v="yes"/>
+    <tag k="crossing:signals" v="no"/>
+    <tag k="highway" v="crossing"/>
+  </node>
+  <node id="11972582705" lat="19.2930164" lon="-99.6558277">
+    <tag k="button_operated" v="no"/>
+    <tag k="crossing:signals" v="yes"/>
+    <tag k="highway" v="crossing"/>
+    <tag k="traffic_signals:sound" v="no"/>
+    <tag k="traffic_signals:vibration" v="no"/>
+  </node>
+  <node id="11972582718" lat="19.2930834" lon="-99.6564995">
+    <tag k="button_operated" v="no"/>
+    <tag k="crossing" v="traffic_signals"/>
+    <tag k="highway" v="crossing"/>
+    <tag k="traffic_signals:sound" v="no"/>
+    <tag k="traffic_signals:vibration" v="no"/>
+  </node>
+  <node id="11972582721" lat="19.2932262" lon="-99.6566001">
+    <tag k="highway" v="traffic_signals"/>
+    <tag k="traffic_signals" v="signal"/>
+    <tag k="traffic_signals:direction" v="forward"/>
+  </node>
+  <node id="11972582758" lat="19.2919481" lon="-99.6576773">
+    <tag k="button_operated" v="no"/>
+    <tag k="crossing:signals" v="yes"/>
+    <tag k="highway" v="crossing"/>
+    <tag k="traffic_signals:sound" v="no"/>
+    <tag k="traffic_signals:vibration" v="no"/>
+  </node>
+  <node id="11972582771" lat="19.2929171" lon="-99.6577108">
+    <tag k="button_operated" v="no"/>
+    <tag k="crossing" v="traffic_signals"/>
+    <tag k="crossing:island" v="yes"/>
+    <tag k="highway" v="crossing"/>
+    <tag k="traffic_signals:sound" v="no"/>
+    <tag k="traffic_signals:vibration" v="no"/>
+  </node>
+  <node id="11972582777" lat="19.2931891" lon="-99.6565981">
+    <tag k="crossing" v="traffic_signals"/>
+    <tag k="highway" v="crossing"/>
+  </node>
+  <node id="12664904515" lat="19.2920951" lon="-99.6546403"/>
+  <node id="12846460127" lat="19.2920647" lon="-99.6576803">
+    <tag k="button_operated" v="no"/>
+    <tag k="crossing:island" v="yes"/>
+    <tag k="crossing:signals" v="yes"/>
+    <tag k="highway" v="crossing"/>
+    <tag k="traffic_signals:sound" v="no"/>
+    <tag k="traffic_signals:vibration" v="no"/>
+  </node>
+  <node id="13913136923" lat="19.2920618" lon="-99.6562825"/>
+  <node id="13913136931" lat="19.2920494" lon="-99.6568119"/>
+  <way id="224670049">
+    <nd ref="2334680345"/>
+    <nd ref="7851197795"/>
+    <nd ref="8080603607"/>
+    <nd ref="8080603608"/>
+    <nd ref="8080603609"/>
+    <nd ref="8080603610"/>
+    <nd ref="2334680351"/>
+    <tag k="highway" v="residential"/>
+    <tag k="name" v="Callejón José Hernández"/>
+    <tag k="surface" v="concrete"/>
+  </way>
+  <way id="224670071">
+    <nd ref="2334680351"/>
+    <nd ref="8859182530"/>
+    <nd ref="7261679083"/>
+    <nd ref="8080603606"/>
+    <nd ref="8080603605"/>
+    <nd ref="2334680373"/>
+    <nd ref="8080603604"/>
+    <nd ref="8080603603"/>
+    <nd ref="8074127972"/>
+    <nd ref="8074127973"/>
+    <nd ref="8074127974"/>
+    <nd ref="8074127975"/>
+    <nd ref="2334680391"/>
+    <nd ref="2334680380"/>
+    <tag k="alt_name" v="Andador Xóchitl"/>
+    <tag k="highway" v="residential"/>
+    <tag k="name" v="Calle Xóchitl"/>
+  </way>
+  <way id="314875486">
+    <nd ref="3209237242"/>
+    <nd ref="11972582701"/>
+    <nd ref="11972582705"/>
+    <nd ref="5866972736"/>
+    <nd ref="5411442699"/>
+    <tag k="alt_name" v="Calle Mariano Riva Palacio"/>
+    <tag k="bicycle" v="yes"/>
+    <tag k="foot" v="yes"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lane_markings" v="no"/>
+    <tag k="name" v="Rivapalacio"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="surface" v="paving_stones"/>
+    <tag k="width" v="7"/>
+  </way>
+  <way id="362363682">
+    <nd ref="3666892662"/>
+    <nd ref="11972582721"/>
+    <nd ref="11972582777"/>
+    <nd ref="5815900671"/>
+    <tag k="highway" v="secondary"/>
+    <tag k="name" v="Calle Primo de Verdad"/>
+    <tag k="surface" v="concrete"/>
+  </way>
+  <way id="614574580">
+    <nd ref="2104841777"/>
+    <nd ref="2334642950"/>
+    <nd ref="5866709540"/>
+    <nd ref="8083827178"/>
+    <nd ref="8083827177"/>
+    <nd ref="3523909416"/>
+    <nd ref="8859230013"/>
+    <nd ref="3523909407"/>
+    <nd ref="3523909406"/>
+    <nd ref="3523909405"/>
+    <nd ref="3521569302"/>
+    <nd ref="5866736922"/>
+    <nd ref="7851464159"/>
+    <tag k="highway" v="residential"/>
+    <tag k="name" v="Calle Nigromante"/>
+    <tag k="oneway" v="yes"/>
+  </way>
+  <way id="614574582">
+    <nd ref="2104841778"/>
+    <nd ref="2104841779"/>
+    <nd ref="8862509831"/>
+    <nd ref="8083827175"/>
+    <nd ref="2104841776"/>
+    <nd ref="8083827176"/>
+    <nd ref="10065023102"/>
+    <nd ref="10065023104"/>
+    <nd ref="10065023106"/>
+    <nd ref="3521569305"/>
+    <nd ref="5815900667"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lanes" v="2"/>
+    <tag k="name" v="Calle Aquiles Serdán"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="surface" v="asphalt"/>
+  </way>
+  <way id="614932093">
+    <nd ref="5815900656"/>
+    <nd ref="12846460127"/>
+    <nd ref="10131702222"/>
+    <nd ref="11972582771"/>
+    <nd ref="8837065537"/>
+    <nd ref="5815900670"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lanes" v="2"/>
+    <tag k="name" v="Calle Nicolás Bravo"/>
+    <tag k="surface" v="paving_stones"/>
+  </way>
+  <way id="614932098">
+    <nd ref="5815900667"/>
+    <nd ref="5815900665"/>
+    <nd ref="5815900664"/>
+    <nd ref="5815900663"/>
+    <nd ref="5815900662"/>
+    <nd ref="5815900661"/>
+    <nd ref="5815900660"/>
+    <nd ref="8083535072"/>
+    <nd ref="5815900659"/>
+    <nd ref="8083535071"/>
+    <nd ref="5815900658"/>
+    <nd ref="5815900656"/>
+    <tag k="highway" v="secondary"/>
+    <tag k="lanes" v="2"/>
+    <tag k="name" v="Vicente Villada"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="surface" v="paving_stones"/>
+  </way>
+  <way id="614932103">
+    <nd ref="5815900667"/>
+    <nd ref="7851464154"/>
+    <nd ref="7851464159"/>
+    <nd ref="8083535073"/>
+    <nd ref="8083535074"/>
+    <nd ref="1269451216"/>
+    <nd ref="7851464155"/>
+    <nd ref="7851464156"/>
+    <nd ref="2141793177"/>
+    <nd ref="5866778362"/>
+    <nd ref="3226800747"/>
+    <tag k="highway" v="secondary"/>
+    <tag k="lanes" v="2"/>
+    <tag k="name" v="Calle 5 de Febrero"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="surface" v="paving_stones"/>
+  </way>
+  <way id="614932124">
+    <nd ref="1269451788"/>
+    <nd ref="2334680345"/>
+    <nd ref="8074559618"/>
+    <nd ref="8074559619"/>
+    <nd ref="680912743"/>
+    <nd ref="8074559620"/>
+    <nd ref="8077259602"/>
+    <nd ref="8074559216"/>
+    <nd ref="8074559617"/>
+    <nd ref="8077259604"/>
+    <nd ref="8074559215"/>
+    <nd ref="8862689504"/>
+    <nd ref="2334680413"/>
+    <nd ref="2334648444"/>
+    <tag k="highway" v="tertiary"/>
+    <tag k="lanes" v="2"/>
+    <tag k="name" v="Calle Nicolás Bravo"/>
+    <tag k="surface" v="concrete"/>
+  </way>
+  <way id="778052580">
+    <nd ref="5815900670"/>
+    <nd ref="8084460145"/>
+    <nd ref="8859230014"/>
+    <nd ref="8087091539"/>
+    <nd ref="8084460157"/>
+    <nd ref="2334642984"/>
+    <tag k="bus:lanes" v="||designated"/>
+    <tag k="hgv" v="no"/>
+    <tag k="highway" v="secondary"/>
+    <tag k="lanes" v="3"/>
+    <tag k="name" v="Avenida Sebastián Lerdo de Tejada"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="short_name" v="Lerdo"/>
+    <tag k="surface" v="asphalt"/>
+  </way>
+  <way id="840336094">
+    <nd ref="680912760"/>
+    <nd ref="8347063787"/>
+    <nd ref="680912751"/>
+    <nd ref="5866778363"/>
+    <nd ref="3497161710"/>
+    <nd ref="11972582758"/>
+    <nd ref="5815900656"/>
+    <tag k="hgv" v="no"/>
+    <tag k="highway" v="residential"/>
+    <tag k="name" v="Calle Nicolás Bravo"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="surface" v="asphalt"/>
+  </way>
+  <way id="840544459">
+    <nd ref="1584356009"/>
+    <nd ref="5866778365"/>
+    <nd ref="8347063782"/>
+    <nd ref="5866809583"/>
+    <nd ref="1584356044"/>
+    <tag k="hgv" v="no"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lanes" v="1"/>
+    <tag k="name" v="Calle Juan Aldama"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="surface" v="concrete"/>
+  </way>
+  <way id="840597812">
+    <nd ref="1269451788"/>
+    <nd ref="8859239318"/>
+    <nd ref="3666892662"/>
+    <nd ref="10042996878"/>
+    <nd ref="2334648409"/>
+    <nd ref="10054083749"/>
+    <nd ref="2666302773"/>
+    <tag k="hgv" v="no"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lanes" v="2"/>
+    <tag k="name" v="Calle Santos Degollado"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="sidewalk:both" v="yes"/>
+    <tag k="surface" v="asphalt"/>
+  </way>
+  <way id="841075049">
+    <nd ref="5411442699"/>
+    <nd ref="8083758163"/>
+    <nd ref="8083758164"/>
+    <nd ref="8083758165"/>
+    <nd ref="7851464157"/>
+    <nd ref="8083758166"/>
+    <nd ref="8083758167"/>
+    <nd ref="11972582718"/>
+    <nd ref="5815900671"/>
+    <nd ref="9373895195"/>
+    <nd ref="10131699385"/>
+    <nd ref="8083758169"/>
+    <nd ref="8083758168"/>
+    <nd ref="8083758147"/>
+    <nd ref="5815900670"/>
+    <tag k="hgv" v="no"/>
+    <tag k="highway" v="secondary"/>
+    <tag k="lanes" v="4"/>
+    <tag k="name" v="Avenida Sebastián Lerdo de Tejada"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="short_name" v="Lerdo"/>
+    <tag k="surface" v="paving_stones"/>
+  </way>
+  <way id="841440944">
+    <nd ref="5815900670"/>
+    <nd ref="1269451788"/>
+    <tag k="highway" v="tertiary"/>
+    <tag k="lanes" v="2"/>
+    <tag k="name" v="Calle Nicolás Bravo"/>
+    <tag k="surface" v="paving_stones"/>
+  </way>
+  <way id="841478635">
+    <nd ref="7851187076"/>
+    <nd ref="3703313211"/>
+    <nd ref="8083535070"/>
+    <nd ref="1269452795"/>
+    <tag k="bus:lanes" v="||designated"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lanes" v="3"/>
+    <tag k="name" v="Calle 18 de Marzo"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="surface" v="asphalt"/>
+    <tag k="turn:lanes" v="slight_left|slight_left|"/>
+  </way>
+  <way id="841478636">
+    <nd ref="1269452795"/>
+    <nd ref="8083535069"/>
+    <nd ref="7851197793"/>
+    <nd ref="3703313214"/>
+    <nd ref="3703313215"/>
+    <nd ref="1269450035"/>
+    <nd ref="3703313216"/>
+    <nd ref="1269451788"/>
+    <tag k="bus:lanes" v="||designated"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lanes" v="3"/>
+    <tag k="name" v="Calle 18 de Marzo"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="surface" v="asphalt"/>
+  </way>
+  <way id="841514100">
+    <nd ref="2666302773"/>
+    <nd ref="8818350525"/>
+    <nd ref="7843807755"/>
+    <tag k="bus:lanes" v="|designated"/>
+    <tag k="hgv" v="no"/>
+    <tag k="highway" v="residential"/>
+    <tag k="lanes" v="2"/>
+    <tag k="name" v="Calle Santos Degollado"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="surface" v="asphalt"/>
+  </way>
+  <way id="841514101">
+    <nd ref="1269454141"/>
+    <nd ref="10054083746"/>
+    <nd ref="1986270154"/>
+    <nd ref="11972582700"/>
+    <nd ref="5411442699"/>
+    <tag k="hgv" v="no"/>
+    <tag k="highway" v="secondary"/>
+    <tag k="lanes" v="4"/>
+    <tag k="name" v="Avenida Sebastián Lerdo de Tejada"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="short_name" v="Lerdo"/>
+    <tag k="surface" v="asphalt"/>
+  </way>
+  <way id="841514103">
+    <nd ref="3209237242"/>
+    <nd ref="2146033151"/>
+    <nd ref="1584356044"/>
+    <nd ref="12664904515"/>
+    <nd ref="2104849711"/>
+    <tag k="alt_name" v="Avenida De La Independencia"/>
+    <tag k="highway" v="secondary"/>
+    <tag k="lanes" v="3"/>
+    <tag k="name" v="Avenida Independencia"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="surface" v="asphalt"/>
+  </way>
+  <way id="841514105">
+    <nd ref="5815900656"/>
+    <nd ref="11972582697"/>
+    <nd ref="8837065543"/>
+    <nd ref="13913136931"/>
+    <nd ref="3209283915"/>
+    <nd ref="13913136923"/>
+    <nd ref="7851464158"/>
+    <nd ref="3209237242"/>
+    <tag k="alt_name" v="Avenida De La Independencia"/>
+    <tag k="highway" v="secondary"/>
+    <tag k="lanes" v="3"/>
+    <tag k="name" v="Avenida Independencia"/>
+    <tag k="oneway" v="yes"/>
+    <tag k="surface" v="concrete"/>
+  </way>
+  <way id="957421126">
+    <nd ref="8859182531"/>
+    <nd ref="8859182530"/>
+    <tag k="highway" v="residential"/>
+  </way>
+
+</osm>
