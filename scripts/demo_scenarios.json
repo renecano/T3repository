@@ -77,15 +77,15 @@
     {
       "module": 4,
       "algorithm": "knapsack_01",
-      "data": "synthetic",
-      "data_note": "data/fixtures/suministros.csv",
-      "input": "data/fixtures",
-      "params": {"capacity": "50"},
+      "data": "real",
+      "data_note": "data/suministros: 15 artículos del catálogo IFRC/ICRC (valor = personas cubiertas por unidad); capacidad = carga de la pick-up Land Cruiser HZJ79 del mismo catálogo",
+      "input": "data/suministros",
+      "params": {"capacity": "1000"},
       "result": [
         {"label": "valor máximo", "path": "solution.max_value"},
         {"label": "peso usado", "path": "solution.used_weight_kg", "unit": "kg"}
       ],
-      "expect": {"solution.max_value": 225, "solution.used_weight_kg": 49}
+      "expect": {"solution.max_value": 14690, "solution.used_weight_kg": 945}
     },
     {
       "module": 4,

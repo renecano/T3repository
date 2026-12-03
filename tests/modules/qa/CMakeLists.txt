@@ -62,6 +62,13 @@ if(Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/dslib_dag_test.py"
             --urban-os "$<TARGET_FILE:urban_os>")
     set_tests_properties(qa.data.dslib_dag_unit PROPERTIES TIMEOUT 300)
+
+    # scripts/data/suministros.py: reglas con tablas escritas a mano, data/suministros al día
+    # con suministros.json y knapsack_01 sobre el catálogo real contra una DP independiente.
+    add_test(NAME qa.data.suministros_unit
+        COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/suministros_test.py"
+            --urban-os "$<TARGET_FILE:urban_os>")
+    set_tests_properties(qa.data.suministros_unit PROPERTIES TIMEOUT 120)
 else()
     message(STATUS "Python 3 no encontrado: se omiten las pruebas qa.data.*")
 endif()

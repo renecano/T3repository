@@ -269,7 +269,7 @@ anterior a las cuatro relaciones de precedencia):
   calendarios ni restricciones de fecha, así que es una cota inferior de la
   duración del baseline de DSLIB (77 contra 90 días en C2025-27).
 
-### `supplies` → `suministros.csv` · fuente: **pendiente (Data & QA)**
+### `supplies` → `suministros.csv` · fuente: **catálogo de emergencia IFRC/ICRC** (`scripts/data/suministros.py`)
 
 | Columna | Tipo | Unidad | Validación |
 |---|---|---|---|
@@ -280,6 +280,16 @@ anterior a las cuatro relaciones de precedencia):
 
 Parámetro asociado: `capacity` (entero, kg). Fixture sintético:
 `data/fixtures/suministros.csv`.
+
+Datos reales en `data/suministros/` (15 artículos del Emergency Items Catalogue
+de IFRC/ICRC, consultado el 2026-12-03): `ID` y `Nombre` son el código y la
+descripción del catálogo; **`Peso_Kg` = peso de envío de la ficha redondeado
+hacia arriba** al kg siguiente (el original queda en `suministros_fuente.csv`), y
+**`Valor` = personas que cubre una unidad**, solo cuando la ficha lo dice
+explícitamente, solo artículos que se entregan a personas, familias o a quien
+las atiende y de 1 000 kg o menos. Las capacidades de la demo y de las pruebas (1 000, 8 000 y
+16 000 kg) son las cargas de vehículos del mismo catálogo. Selección, excluidos,
+citas y límites: `data/suministros/SOURCE.md` y `data/README.md`.
 
 ### `tsp_matrix` → `matriz_tsp.csv` · fuente: **OSM + INEGI DENUE** (`scripts/data/tsp_matrix.py`)
 
@@ -412,7 +422,7 @@ ese orden porque es el que aplica `optimal_bst` al comparar claves.
 | `dag.csv` | `dag_shortest_path` | DSLIB (Batselier y Vanhoucke 2015): obra vial C2025-27 (demo) y BAM deelproject 1 (estrés) | **listo, sin versionar** (el repo de DSLIB no tiene licencia): `scripts/data/dslib_dag.py` → `data/large/dslib/` |
 | `estaciones.csv` (demo) | `voronoi_locate` | derivado de `data/sample/nodos.csv` (nodos 7, 9, 14) | **listo**: `scripts/data/make_demo_stations.py` → `data/demo/` |
 | `estaciones.csv` (real) | `voronoi_locate` | INEGI DENUE 11/2026 (hospitales, ambulancias y bomberos de Toluca y Metepec) | **listo**: `scripts/data/denue_ingest.py` → `data/denue/toluca_metepec/` (70 estaciones) |
-| `suministros.csv` | `knapsack_01` | catálogo citable de insumos de emergencia | pendiente |
+| `suministros.csv` | `knapsack_01` | IFRC/ICRC Emergency Items Catalogue (fichas consultadas 2026-12-03); valor = personas cubiertas por unidad | **listo**: `scripts/data/suministros.py` → `data/suministros/` (15 artículos) |
 | `matriz_tsp.csv` | `tsp_branch_and_bound` | Dijkstra sobre la red de OSM entre 14 puntos del DENUE (bomberos de Toluca + 13 hospitales públicos) | **listo**: `scripts/data/tsp_matrix.py` → `data/tsp/hospitales_publicos_toluca/` |
 | `colonias.csv` | `optimal_bst` | DENUE: colonias (`NOMB_ASENT`) de Toluca y Metepec; frecuencia = establecimientos (proxy de demanda) | **listo**: `scripts/data/colonias.py` → `data/colonias/` (demo 352, completo 937) |
 
