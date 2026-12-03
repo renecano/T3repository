@@ -3,12 +3,14 @@
 
     python -I tests/modules/qa/tsp_matrix_test.py [--urban-os <ruta>]
 
+  Las distancias las calcula el motor (`urban_os run dijkstra`), así que todo lo que arma
+  una matriz requiere --urban-os (ctest siempre lo pasa):
   * Red sintética escrita a mano: sentidos, componente fuertemente conexa, ajuste al nodo y
     valores exactos de la matriz (asimétrica).
-  * Datos versionados (data/tsp/hospitales_publicos_toluca): se regeneran idénticos.
-  * Con --urban-os: cada par de la matriz igual a `urban_os run dijkstra` (182 corridas) y el
-    recorrido de `tsp_branch_and_bound` igual al óptimo exacto de Held–Karp (14 puntos) y de
-    la fuerza bruta (recorte de 10 puntos).
+  * Datos versionados (data/tsp/hospitales_publicos_toluca): se regeneran idénticos, con
+    una corrida del motor por par (182) y sin un Dijkstra propio en el script.
+  * El recorrido de `tsp_branch_and_bound` igual al óptimo exacto de Held–Karp (14 puntos)
+    y de la fuerza bruta (recorte de 10 puntos).
 """
 
 import csv
@@ -71,6 +73,7 @@ def run_tsp(matrix_dir):
         return json.loads(sorted(Path(out).glob("*.json"))[-1].read_text(encoding="utf-8"))["solution"]
 
 
+@unittest.skipUnless(URBAN_OS, "requiere --urban-os: las distancias las calcula el motor")
 class SyntheticNetworkTests(unittest.TestCase):
     """Red de 6 nodos en línea (lat 19.0, lon -99.000 ... -99.005, ~105 m entre vecinos).
 
@@ -102,7 +105,7 @@ class SyntheticNetworkTests(unittest.TestCase):
         old = tsp_matrix.MIN_POINTS
         tsp_matrix.MIN_POINTS = 2  # la red sintética es pequeña; el rango 10–15 se prueba aparte
         try:
-            return tsp_matrix.build("prueba", validate=False, config_path=self.config)
+            return tsp_matrix.build("prueba", validate=False, urban_os=URBAN_OS, config_path=self.config)
         finally:
             tsp_matrix.MIN_POINTS = old
 
@@ -120,22 +123,22 @@ class SyntheticNetworkTests(unittest.TestCase):
         labels, matrix = read_matrix(self.tmp / "out" / "matriz_tsp.csv")
         self.assertEqual(matrix[2][0], 600.0)
         with self.assertRaises(tsp_matrix.TspDataError):
-            tsp_matrix.build("prueba", validate=False, config_path=self.config)  # 4 puntos < 10
+            tsp_matrix.build("prueba", validate=False, urban_os=URBAN_OS, config_path=self.config)  # 4 < 10
 
 
 class RealDataTests(unittest.TestCase):
-    def test_versioned_matrix_is_reproducible(self):
+    def test_script_has_no_dijkstra_of_its_own(self):
+        source = (REPO / "scripts" / "data" / "tsp_matrix.py").read_text(encoding="utf-8")
+        self.assertNotIn("heapq", source)
+        self.assertFalse(hasattr(tsp_matrix, "dijkstra"))
+
+    @unittest.skipUnless(URBAN_OS, "requiere --urban-os: las distancias las calcula el motor")
+    def test_versioned_matrix_is_reproducible_with_the_engine(self):
         with tempfile.TemporaryDirectory() as tmp:
-            tsp_matrix.build(out_dir=tmp, validate=False)
+            _, _, _, stats = tsp_matrix.build(out_dir=tmp, validate=False, urban_os=URBAN_OS)
+            self.assertEqual(stats["corridas de `urban_os run dijkstra`"], 14 * 13)
             for name in ("matriz_tsp.csv", "puntos.csv"):
                 self.assertEqual((Path(tmp) / name).read_bytes(), (REAL / name).read_bytes(), name)
-
-    @unittest.skipUnless(URBAN_OS, "requiere --urban-os")
-    def test_engine_dijkstra_matches_every_pair(self):
-        _, matrix, snapped, _ = tsp_matrix.build(out_dir=tempfile.mkdtemp(), validate=False)
-        pairs, worst = tsp_matrix.check_engine(REPO / "data/osm/toluca_metepec_demo", snapped, matrix, URBAN_OS)
-        self.assertEqual(pairs, 14 * 13)
-        self.assertLess(worst, 0.01)
 
     @unittest.skipUnless(URBAN_OS, "requiere --urban-os")
     def test_branch_and_bound_is_optimal_on_real_asymmetric_matrix(self):
