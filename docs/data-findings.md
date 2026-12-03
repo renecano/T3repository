@@ -96,13 +96,11 @@ distintas**. Efectos por algoritmo:
 - **Validación del motor:** no genera advertencia, porque los arcos dirigidos
   1→7 y 7→1 son distintos.
 
-### Interpretación de `Es_Un_Sentido` — SUPUESTO
+### Interpretación de `Es_Un_Sentido` — confirmada
 
-**SUPUESTO pendiente de confirmar con el profesor:** `True` = solo
-`Origen_ID → Destino_ID`; `False` = doble sentido con la misma distancia. Es la
-lectura natural del nombre de la columna, pero el enunciado no lo especifica.
-Los números de arriba (37 arcos dirigidos, fuertemente conexo) dependen de este
-supuesto.
+**Confirmado con el profesor:** `True` = solo de `Origen_ID` a `Destino_ID`;
+`False` = doble sentido con la misma distancia. Los números de arriba (37 arcos
+dirigidos, fuertemente conexo) usan esta interpretación.
 
 ## `traffic_logs.txt`
 

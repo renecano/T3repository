@@ -54,7 +54,7 @@ Advertencias: coordenadas repetidas.
 | `Origen_ID` | entero de 64 bits | — | debe existir en `nodos.csv` |
 | `Destino_ID` | entero de 64 bits | — | debe existir en `nodos.csv`; distinto de `Origen_ID` (sin lazos) |
 | `Distancia_Metros` | real | metros | > 0 |
-| `Es_Un_Sentido` | booleano | — | `True` = solo origen → destino; `False` = ambos sentidos con la misma distancia (**SUPUESTO**, ver abajo) |
+| `Es_Un_Sentido` | booleano | — | `True` = solo origen → destino; `False` = ambos sentidos con la misma distancia (confirmado con el profesor, ver abajo) |
 
 Advertencias: un mismo arco dirigido definido más de una vez (aristas
 paralelas) y nodos sin ninguna calle (aislados). Dos calles de un sentido en
@@ -62,11 +62,10 @@ direcciones opuestas (como 1→7 y 7→1 del profesor) **no** generan advertenci
 
 Usan este archivo: `dijkstra` (dirigido), `kruskal` (ignora el sentido).
 
-> **SUPUESTO pendiente de confirmar con el profesor.** El enunciado no define
-> `Es_Un_Sentido`. El equipo adopta `True` = solo `Origen_ID → Destino_ID` y
-> `False` = doble sentido con la misma distancia, porque es la lectura natural
-> del nombre. Si el profesor indica otra cosa, cambian `dijkstra`, la conversión
-> de OSM y la advertencia de arcos repetidos del cargador.
+> **Confirmado con el profesor.** `Es_Un_Sentido`: `True` = solo de
+> `Origen_ID` a `Destino_ID`; `False` = doble sentido, con la misma distancia en
+> los dos. Es la interpretación que ya usaban `dijkstra`, la conversión de OSM y
+> la advertencia de arcos repetidos del cargador.
 
 ### `capacities` → `capacidades.csv` · fuente: **OpenStreetMap (Data & QA)**
 

@@ -35,10 +35,11 @@ El equipo eligió los módulos **2 (Ruteo de emergencias), 3 (Infraestructura y 
 
 | Indicador | Valor |
 |---|---|
-| Algoritmos implementados | 6 de 8 (Módulos 2, 3 y 4 completos: Dijkstra, camino crítico en DAG, Kruskal, Edmonds-Karp, mochila 0/1, TSP con ramificación y poda) + estructura de grafo compartida |
-| Pruebas automatizadas | 275 / 275 pasan (Release y Debug) |
+| Algoritmos implementados | 8 de 8 (Módulos 2, 3, 4 y 5 completos) + estructura de grafo compartida |
+| Datos de la demo | 8 de 8 algoritmos con datos reales: OpenStreetMap, INEGI DENUE, catálogo IFRC/ICRC y DSLIB (sección 8.6) |
+| Pruebas automatizadas | 313 / 313 pasan (`ctest`, Release) |
 | Jobs de CI en cada PR | 5: `build-test (linux-gcc)`, `build-test (linux-clang)`, `build-test (windows-msvc)`, `sanitizers (asan-ubsan)`, `format (clang-format)` |
-| PRs fusionados | 16 en el repo anterior (ninguno abierto al migrar) y 4 en el actual (fuente: GitHub, `gh pr list`; sección 8.4) |
+| PRs | 16 en el repo anterior (ninguno abierto al migrar) y 22 en el actual, del #1 al #22, con este cierre (fuente: GitHub, `gh pr list`; sección 8.4) |
 | Warnings de compilación | 0 (`-Wall -Wextra -Wpedantic`, `/W4`) |
 
 ---
@@ -51,12 +52,12 @@ La ciudad necesita un motor central que procese grandes volúmenes de datos urba
 
 ### 2.2 Módulos elegidos
 
-| Módulo | Algoritmos | Problema urbano |
-|---|---|---|
-| M2 Ruteo de emergencias | Dijkstra con min-heap; camino crítico en DAG | Ruta más corta para ambulancias; calendario de obras públicas |
-| M3 Infraestructura y evacuación | Kruskal + Union-Find; Edmonds-Karp | Fibra óptica al menor costo; capacidad máxima de evacuación |
-| M4 Logística operativa | Mochila 0/1 (DP); TSP con ramificación y poda | Carga de camiones de rescate; ruta de recolección de valores |
-| M5 Sectorización | Voronoi por vecino más cercano; ABB óptimo (Gilbert y Moore) | Estación responsable de una emergencia; búsqueda de colonias |
+| Módulo | Algoritmos | Problema urbano | Dataset real |
+|---|---|---|---|
+| M2 Ruteo de emergencias | Dijkstra con min-heap; camino crítico en DAG | Ruta más corta para ambulancias; calendario de obras públicas | Red vial de OSM (Toluca y Metepec); proyectos de obra de DSLIB |
+| M3 Infraestructura y evacuación | Kruskal + Union-Find; Edmonds-Karp | Fibra óptica al menor costo; capacidad máxima de evacuación | Red vial de OSM; capacidades por carril HCM/MATSim sobre OSM |
+| M4 Logística operativa | Mochila 0/1 (DP); TSP con ramificación y poda | Carga de camiones de rescate; ruta de recolección de valores | Catálogo IFRC/ICRC; matriz por calle (OSM) entre bomberos y hospitales públicos del DENUE |
+| M5 Sectorización | Voronoi por vecino más cercano; ABB óptimo (Gilbert y Moore) | Estación responsable de una emergencia; búsqueda de colonias | Estaciones y colonias del INEGI DENUE |
 
 ### 2.3 Justificación
 
@@ -67,7 +68,7 @@ Los cuatro módulos operan sobre decisiones críticas de la ciudad y, juntos, cu
 - **Exponencial controlada con poda:** TSP con ramificación y poda.
 - **Geometría y DP estructural:** Voronoi por vecino más cercano y ABB óptimo O(n³).
 
-Se descartó el Módulo 1 (cadenas) porque `[PENDIENTE: motivo acordado por el equipo]`.
+Descartamos el Módulo 1 (cadenas) por tres razones: (1) sus algoritmos —Trie O(L) por consulta, KMP O(n + m), Manacher O(n)— son lineales o casi lineales y no aportan una clase de complejidad que los otros módulos no cubran; (2) su impacto es analítico (registros históricos y autocompletado), mientras que los otros cuatro toman decisiones operativas durante una emergencia; (3) requería una fuente de datos propia, mientras que M2, M3, M4 y M5 comparten la red vial de OpenStreetMap y el DENUE con una sola ingesta.
 
 ---
 
@@ -133,9 +134,13 @@ Los diagramas EPS por algoritmo están en `docs/eps.md`.
 | `data/demo/estaciones.csv` | Derivado por script de `nodos.csv` (nodos 7, 9, 14) | Demo de M5 | Integrado (PR #6) |
 | Generador sintético 10³–10⁶ | Script determinista | Medir escalamiento | Integrado (PR #5) |
 | `data/fixtures/` | Sintéticos, marcados como tales | Solo pruebas unitarias | Integrado |
-| Red vial real | OpenStreetMap / Overpass | Estrés de M2/M3 | `[PENDIENTE]` |
-| Estaciones reales | INEGI DENUE | Estrés de M5 | `[PENDIENTE]` |
-| Capacidad por carril | Highway Capacity Manual | Capacidades de Edmonds-Karp | `[PENDIENTE]` |
+| Red vial real (`data/osm/`, estrés en `data/large/`) | OpenStreetMap / Overpass | Demo y estrés de M2/M3 | Integrado (PR #12 del repo actual) |
+| Estaciones reales (`data/denue/`) | INEGI DENUE | Demo y estrés de M5 | Integrado (PR #13) |
+| Capacidad por carril | HCM vía FHWA, MATSim | Capacidades de Edmonds-Karp | Integrado (PR #8) |
+| Matriz del TSP (`data/tsp/`) | OSM + DENUE, distancias de `urban_os run dijkstra` | Demo de M4 | Integrado (PR #14 y #20) |
+| Colonias (`data/colonias/`) | INEGI DENUE | Demo de M5 | Integrado (PR #15) |
+| DAG de obras (`data/large/dslib/`) | DSLIB (Batselier y Vanhoucke 2015) | Demo de M2 | Integrado, sin versionar (PR #16) |
+| Suministros (`data/suministros/`) | Catálogo IFRC/ICRC | Demo de M4 | Integrado (PR #17) |
 
 Los datasets masivos quedan fuera de Git (`.gitignore`); se descargan con los scripts de `scripts/` y su procedencia se documenta en `data/raw/README.md`.
 
@@ -244,7 +249,7 @@ Con `data/fixtures/suministros.csv` (sintético) y capacidad 50: valor 225 con 4
 
 Con `data/fixtures/matriz_tsp.csv` (sintético, 10 puntos): costo 16 119, 878 estados evaluados y 690 subárboles podados. Coincide con la enumeración de todas las permutaciones en 24 matrices de 10 puntos (enteras dirigidas, valores de 0 a 3 con muchos empates, reales y simétricas). Con 15 puntos, el máximo del reto, una matriz dirigida aleatoria evaluó 518 016 estados y una euclidiana 4 588 136; la corrida completa tardó menos de 0.4 s en la máquina de la sección 9.2 (fuente: revisión del PR #3; tiempo de pared con `--repeat 1`, no es una medición de benchmark). `[PENDIENTE: tiempos en la sección 9.2 y comparación contra fuerza bruta (sección 9.1)]`
 
-### 6.7 M5 — Voronoi (vecino más cercano) · Yael · ⏳ pendiente
+### 6.7 M5 — Voronoi (vecino más cercano) · Yael · ✅ implementado (PR #9 del repo actual)
 
 | | |
 |---|---|
@@ -254,7 +259,7 @@ Con `data/fixtures/matriz_tsp.csv` (sintético, 10 puntos): costo 16 119, 878 es
 | Tiempo esperado | O(S) por consulta con búsqueda lineal |
 | Espacio esperado | O(S) |
 
-### 6.8 M5 — ABB óptimo (Gilbert y Moore) · Yael · ⏳ pendiente
+### 6.8 M5 — ABB óptimo (Gilbert y Moore) · Yael · ✅ implementado (PR #10 del repo actual)
 
 | | |
 |---|---|
@@ -342,7 +347,7 @@ Parámetros de cada algoritmo, tal como los reporta `urban_os list`, con un coma
 
 ### 8.1 Pruebas
 
-GoogleTest + `ctest`. **275 pruebas, todas pasan** en Release y Debug (3 de ellas quedan en *Skipped*: las 2 corridas de humo de los algoritmos que siguen como stub, `voronoi_locate` y `optimal_bst`, y la de Voronoi sobre las estaciones de demo; pasan a *Passed* solas cuando se implementan):
+GoogleTest + `ctest`. **313 pruebas, todas pasan** en Release (`ctest --preset release`). Ya no hay stubs: ninguna queda en *Skipped*.
 
 - **Núcleo:** casos borde del lector CSV (comillas, CRLF/LF/CR, BOM, campos vacíos, errores con número de línea), escape del JSON, cargadores con datos válidos e inválidos, timer y registro.
 - **CLI:** parseo de argumentos y corridas reales del ejecutable.
@@ -402,6 +407,24 @@ En el repo actual, `renecano/T3repository`, la numeración empieza otra vez en #
 | #2 | `chore/demo` | René | Demo de integración y prueba `demo.integration_check` (sección 8.6) |
 | #3 | `feature/tsp_branch_and_bound` | Yael | TSP con ramificación y poda; aprobado sin cambios, con nota menor (guion en el README) |
 | #4 | `feature/knapsack_01` | Yael | Mochila 0/1 con reconstrucción; aprobado sin cambios. El conflicto del README con el #3 se resolvió en la rama conservando ambas casillas |
+| #5 | `docs/estado-modulo-4` | René | README y reporte al día tras mochila y TSP (6 de 8) |
+| #6 | `data/qa-cross-checks` | Alberto | Pruebas cruzadas de Dijkstra, mochila y TSP contra fuerza bruta |
+| #7 | `data/stress-tests` | Alberto | Pruebas de estrés y benchmarks con datos sintéticos (sección 9.2) |
+| #8 | `data/hcm-capacities` | Alberto | Capacidades por carril con fuentes (HCM vía FHWA, MATSim y Zilske et al.) |
+| #9 | `feature/voronoi_locate` | Yael | Voronoi: estación más cercana |
+| #10 | `feature/optimal_bst` | Yael | ABB óptimo comparado con el balanceado |
+| #11 | `fix/runner-peak-memory` | René | El runner libera la salida anterior antes de cada repetición |
+| #12 | `data/osm-ingest` | René | Red vial real de OpenStreetMap (Toluca y Metepec) |
+| #13 | `data/denue-ingest` | René | Estaciones de emergencia reales del DENUE |
+| #14 | `data/tsp-matrix` | René | Matriz del TSP real (bomberos de Toluca + 13 hospitales públicos) |
+| #15 | `data/colonias` | René | Colonias reales del DENUE para el ABB óptimo |
+| #16 | `data/dag-dslib` | René | DAG real de obras desde DSLIB (sin versionar datos) |
+| #17 | `data/suministros` | Alberto | `suministros.csv` real del catálogo IFRC/ICRC |
+| #18 | `data/stress-real` | Alberto | Pruebas de estrés con datos reales (sección 9.3) |
+| #19 | `data/qa-modulo5` | Alberto | Módulo 5 contra fuerza bruta, gran círculo y ABB balanceado |
+| #20 | `fix/tsp-matrix-engine` | René | La matriz del TSP usa solo el Dijkstra del motor |
+| #21 | `fix/demo-datos-reales` | René | Los 8 algoritmos de la demo con datos reales |
+| #22 | `docs/cierre` | René | Cierre: `Es_Un_Sentido` confirmado, justificación de módulos y estado final |
 
 ### 8.5 Migración del repositorio
 
@@ -657,7 +680,7 @@ compilador; en macOS el tope de memoria no se aplica, por eso se reporta el pico
 
 ### 10.1 Supuestos de datos
 
-- **`Es_Un_Sentido`:** `True` = solo Origen → Destino; `False` = doble sentido. Pendiente de confirmar con el profesor.
+- **`Es_Un_Sentido`:** `True` = solo de Origen a Destino; `False` = doble sentido. Confirmado con el profesor.
 - **DAG:** se modela como dependencias de obras públicas en formato de aristas (actividad en la arista, peso = duración en días laborables). Datos reales: proyectos de DSLIB (Batselier y Vanhoucke 2015, doi:10.1016/j.ijproman.2014.09.004), de Bélgica y Latinoamérica, no de Toluca; no se versionan porque el repositorio de DSLIB no declara licencia.
 - **Capacidades de flujo:** carriles de OSM × capacidad por carril del HCM según el tipo de vía, con valores por defecto si falta el número de carriles.
 - **Voronoi:** latitud/longitud se proyectan a metros antes de calcular distancias euclidianas.

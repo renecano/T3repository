@@ -10,7 +10,7 @@
 //   ctx.data.nodes()    -> NodeRecord   (ID, latitud, longitud, nombre)
 //   ctx.data.streets()  -> StreetRecord (origen, destino, distancia_m, one_way)
 //   ctx.params.integer("origin"), ctx.params.integer("destination")
-// Interpretación de calles (SUPUESTO pendiente de confirmar con el profesor):
+// Interpretación de calles (confirmada con el profesor):
 //   one_way = true -> solo origen->destino; one_way = false -> arcos en ambos
 //   sentidos con la misma distancia (ver docs/data-contracts.md).
 //

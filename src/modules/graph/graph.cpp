@@ -143,7 +143,7 @@ core::Expected<Graph> Graph::build(const std::vector<core::NodeRecord>& nodes,
         }
     }
 
-    // SUPUESTO (pendiente de confirmar con el profesor, ver docs/data-contracts.md):
+    // Confirmado con el profesor (ver docs/data-contracts.md):
     // one_way = true -> solo origen -> destino; false -> doble sentido.
     for (const core::StreetRecord& street : streets) {
         core::Status st = g.add_edge(street.origin, street.destination, street.distance_m,
