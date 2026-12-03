@@ -4,7 +4,7 @@
 TC2038 Análisis y Diseño de Algoritmos Avanzados · Tecnológico de Monterrey, Campus Toluca · Equipo T3
 Repositorio: [`renecano/T3repository`](https://github.com/renecano/T3repository) (público). Hasta el 1 de diciembre de 2026: [`retotc20382026/T3repository`](https://github.com/retotc20382026/T3repository) (privado); ver la sección 8.5.
 
-> **Estado del documento:** borrador vivo, corte al 1 de diciembre de 2026. Las secciones marcadas con `[PENDIENTE]` se completan cuando entre el PR correspondiente. Los tiempos salen de `output/benchmarks.csv` y los conteos de pruebas de `ctest`; cualquier otro dato cita su fuente (`docs/data-findings.md`, PRs).
+> **Versión final, 3 de diciembre de 2026.** Los 8 algoritmos están implementados e integrados y la demo corre con datos reales. Los tiempos salen de `benchmarks.csv` (tablas generadas por `scripts/bench.py`), los resultados de la demo de `scripts/demo.py` y los conteos de pruebas de `ctest`; cualquier otro dato cita su fuente (`docs/data-findings.md`, `SOURCE.md` de cada dataset, PRs).
 
 ---
 
@@ -39,7 +39,7 @@ El equipo eligió los módulos **2 (Ruteo de emergencias), 3 (Infraestructura y 
 | Datos de la demo | 8 de 8 algoritmos con datos reales: OpenStreetMap, INEGI DENUE, catálogo IFRC/ICRC y DSLIB (sección 8.6) |
 | Pruebas automatizadas | 313 / 313 pasan (`ctest`, Release) |
 | Jobs de CI en cada PR | 5: `build-test (linux-gcc)`, `build-test (linux-clang)`, `build-test (windows-msvc)`, `sanitizers (asan-ubsan)`, `format (clang-format)` |
-| PRs | 16 en el repo anterior (ninguno abierto al migrar) y 22 en el actual, del #1 al #22, con este cierre (fuente: GitHub, `gh pr list`; sección 8.4) |
+| PRs | 16 en el repo anterior (ninguno abierto al migrar) y 23 en el actual, del #1 al #23, con esta versión final (fuente: GitHub, `gh pr list`; sección 8.4) |
 | Warnings de compilación | 0 (`-Wall -Wextra -Wpedantic`, `/W4`) |
 
 ---
@@ -183,7 +183,7 @@ Notación: V = vértices, E = aristas, n = elementos, W = capacidad de la mochil
 
 **Por qué el heap es O(E):** con inserción perezosa, cuando una distancia mejora se mete una entrada nueva en lugar de actualizar la existente (el heap no tiene *decrease-key*), y las entradas viejas se descartan al sacarlas. Hay a lo más una relajación exitosa por flecha, así que el heap llega a E + 1 entradas, no a V. El tiempo sigue siendo O((V + E) log V) porque, sin aristas paralelas, E ≤ V² y cada operación del heap cuesta O(log E) ≤ O(2 log V).
 
-Tiempos sobre datos sintéticos de 10³ a 10⁵ nodos: sección 9.2. `[PENDIENTE: tiempos medidos sobre OSM]`
+**Con datos reales** (fuente: la demo, sección 8.6, y las tablas generadas de la sección 9.3): en la demo, de los bomberos de Toluca (DENUE 2498804) al hospital público más cercano por calle (DENUE 2415880) son 927.53 m por 10 esquinas de la red de OSM. En la 9.3, la mediana por par es 1.711 ms en la red de demo (9 543 esquinas) y 13.447 ms en la de estrés (75 105). En el recorrido completo, el tiempo crece 8.90× de una red a otra contra 9.18× de (V + E) log V, y Dijkstra con heap es 28× (demo) y 188× (estrés) más rápido que el mínimo por búsqueda lineal, O(V²). Datos sintéticos de 10³ a 10⁵ nodos: sección 9.2.
 
 ### 6.2 M2 — Camino crítico en DAG · Vanessa Hermosillo · ✅ implementado (PR #8)
 
@@ -194,6 +194,8 @@ Tiempos sobre datos sintéticos de 10³ a 10⁵ nodos: sección 9.2. `[PENDIENTE
 | Salida | Con `target`: costo y camino. Sin `target`: costo y predecesor de cada vértice alcanzable |
 | Tiempo | O(V + E) |
 | Espacio | O(V + E) |
+
+**Con datos reales** (fuente: la demo, sección 8.6, y las tablas generadas de la sección 9.3): en la demo, el camino crítico del proyecto de obra C2025-27 de DSLIB (*Creación del pavimentado*) dura 77 días laborables, con 79 eventos en el camino. En la 9.3 tarda 0.037 ms (256 vértices) y 0.276 ms en C2019-22 (2 840 vértices): crece 7.53× contra 11.72× de V + E. DSLIB no se versiona (sección 10.1): sin descargarlo, la demo usa el DAG sintético.
 
 **Hallazgo en revisión:** sin nodo destino, la primera versión guardaba el camino completo de cada vértice, lo que hace crecer la memoria como O(V²). Con 20 000 vértices agotó la RAM de una laptop de 8 GB (fuente: revisión del PR #8). Se corrigió en el mismo PR: sin destino se reporta costo y predecesor por vértice, lo que regresa la salida a O(V) y el espacio total a O(V + E). Ver sección 10.3.
 
@@ -207,7 +209,9 @@ Tiempos sobre datos sintéticos de 10³ a 10⁵ nodos: sección 9.2. `[PENDIENTE
 | Tiempo | O(E log E) por el ordenamiento (`std::stable_sort`); las operaciones de Union-Find son O(α(V)) amortizado |
 | Espacio | O(V + E) |
 
-Con los datos del profesor: presupuesto de 11 550 m con 14 calles y 8 descartadas, una componente (fuente: PR #13, confirmado con un Kruskal independiente sobre `calles.csv` en la revisión). `[PENDIENTE: tiempos de Kruskal en la sección 9.2]`
+Con los datos del profesor: presupuesto de 11 550 m con 14 calles y 8 descartadas, una componente (fuente: PR #13, confirmado con un Kruskal independiente sobre `calles.csv` en la revisión).
+
+**Con datos reales** (fuente: la demo, sección 8.6, y las tablas generadas de la sección 9.3): la red de demo de OSM es conexa, así que el resultado es un árbol, no un bosque: 533 765.15 m con 9 542 calles y una componente. En la 9.3 tarda 2.985 ms en la red de demo y 25.559 ms en la de estrés (8.56× contra 8.73× de E log E), con un pico de 71.9 MB, el mayor de la campaña.
 
 ### 6.4 M3 — Flujo máximo (Edmonds-Karp) · Vanessa Hermosillo · ✅ implementado (PR #15)
 
@@ -219,7 +223,9 @@ Con los datos del profesor: presupuesto de 11 550 m con 14 calles y 8 descartada
 | Tiempo | O(V · E²) en el peor caso: O(V · E) aumentos y cada BFS cuesta O(V + E) |
 | Espacio | O(V + E) para la red residual (un arco inverso por arco) |
 
-Con `data/sample` + `data/fixtures/capacidades.csv` (sintético), 1→9 = 2 100 veh/h; coincide con un Edmonds-Karp independiente en Python en cinco parejas (fuente: revisión del PR #15). `[PENDIENTE: tiempos en la sección 9.2 y capacidades reales (OSM + HCM)]`
+Con `data/sample` + `data/fixtures/capacidades.csv` (sintético), 1→9 = 2 100 veh/h; coincide con un Edmonds-Karp independiente en Python en cinco parejas (fuente: revisión del PR #15).
+
+**Con datos reales** (fuente: la demo, sección 8.6, y las tablas generadas de la sección 9.3): en la demo, del centro de Toluca (Plaza de los Mártires) a la salida hacia la autopista México–Toluca (Paseo Tollocan, MEX 15), con capacidades de OSM y de la tabla HCM/MATSim: 4 275 veh/h, igual al corte mínimo, de 2 arcos. El corte son las dos calles que salen de la fuente, así que el cuello de botella está en el origen. En la 9.3 la mediana es 2.567 ms en la red de demo y 21.560 ms en la de estrés, con 1 a 5 caminos aumentantes por par: el tiempo lo domina armar la red residual, O(V + E), y no la cota O(V · E²).
 
 ### 6.5 M4 — Mochila 0/1 · Yael · ✅ implementado (PR #4)
 
@@ -233,7 +239,9 @@ Con `data/sample` + `data/fixtures/capacidades.csv` (sintético), 1→9 = 2 100 
 
 Es **pseudo-polinomial**: W es el valor numérico de la capacidad, no el tamaño de la entrada, así que la tabla crece con los kilogramos. Por eso la memoria se controla en dos niveles: una capacidad ≤ 0 termina con código 2; una tabla que no se puede representar termina con código 7 antes de reservar (`knapsack_01.cpp:33`); y una tabla representable pero mayor que el tope de memoria también termina con código 7. En la revisión, `capacity=100000000` y `capacity=2000000000` con `--max-memory-mb 512` terminaron con "memoria insuficiente" sin afectar al sistema (fuente: revisión del PR #4).
 
-Con `data/fixtures/suministros.csv` (sintético) y capacidad 50: valor 225 con 49 kg y 6 suministros (S01, S02, S03, S05, S06, S08). Coincide con una enumeración de todos los subconjuntos en 120 instancias aleatorias de 1 a 14 suministros, con valores fraccionarios y empates (fuente: revisión del PR #4). `[PENDIENTE: tiempos en la sección 9.2]`
+Con `data/fixtures/suministros.csv` (sintético) y capacidad 50: valor 225 con 49 kg y 6 suministros (S01, S02, S03, S05, S06, S08). Coincide con una enumeración de todos los subconjuntos en 120 instancias aleatorias de 1 a 14 suministros, con valores fraccionarios y empates (fuente: revisión del PR #4).
+
+**Con datos reales** (fuente: la demo, sección 8.6, y las tablas generadas de la sección 9.3): en la demo, con los 15 artículos del catálogo IFRC/ICRC y la carga de la pick-up (1 000 kg), el valor máximo es 14 690 personas cubiertas con 945 kg. En la 9.3 tarda 0.0087 ms con 1 000 kg, 0.063 ms con 8 000 y 0.107 ms con 16 000: crece 7.18× y 1.72× contra 8.00× y 2.00× de n · W.
 
 ### 6.6 M4 — TSP con ramificación y poda · Yael · ✅ implementado (PR #3)
 
@@ -247,7 +255,9 @@ Con `data/fixtures/suministros.csv` (sintético) y capacidad 50: valor 225 con 4
 
 **Cota inferior** (`tsp_branch_and_bound.cpp:84-110`): costo parcial + el arco más barato del punto actual a un pendiente + la salida más barata de cada punto pendiente (cada uno debe salir exactamente una vez, incluido el que regresa al origen). Es válida porque las distancias son ≥ 0; el cargador rechaza las negativas con código 3 (`src/core/loaders.cpp:539`). Una segunda comprobación suma el arco mínimo en el mismo orden que una ruta real, de modo que el redondeo en punto flotante no puede descartar un recorrido estrictamente mejor.
 
-Con `data/fixtures/matriz_tsp.csv` (sintético, 10 puntos): costo 16 119, 878 estados evaluados y 690 subárboles podados. Coincide con la enumeración de todas las permutaciones en 24 matrices de 10 puntos (enteras dirigidas, valores de 0 a 3 con muchos empates, reales y simétricas). Con 15 puntos, el máximo del reto, una matriz dirigida aleatoria evaluó 518 016 estados y una euclidiana 4 588 136; la corrida completa tardó menos de 0.4 s en la máquina de la sección 9.2 (fuente: revisión del PR #3; tiempo de pared con `--repeat 1`, no es una medición de benchmark). `[PENDIENTE: tiempos en la sección 9.2 y comparación contra fuerza bruta (sección 9.1)]`
+Con `data/fixtures/matriz_tsp.csv` (sintético, 10 puntos): costo 16 119, 878 estados evaluados y 690 subárboles podados. Coincide con la enumeración de todas las permutaciones en 24 matrices de 10 puntos (enteras dirigidas, valores de 0 a 3 con muchos empates, reales y simétricas). Con 15 puntos, el máximo del reto, una matriz dirigida aleatoria evaluó 518 016 estados y una euclidiana 4 588 136; la corrida completa tardó menos de 0.4 s en la máquina de la sección 9.2 (fuente: revisión del PR #3; tiempo de pared con `--repeat 1`, no es una medición de benchmark).
+
+**Con datos reales** (fuente: la demo, sección 8.6, y las tablas generadas de la sección 9.3): en la demo, el recorrido de los bomberos de Toluca por los 13 hospitales públicos, con distancias por calle (matriz asimétrica), cuesta 32 587.19 m. En la 9.3, con recortes de 10 a 14 puntos de esa matriz, tarda de 1.254 ms a 183.003 ms; el tiempo crece de 2.74× a 4.25× por punto, mucho menos que (n − 1)!, porque la poda descarta casi todo el árbol: con 14 puntos explora 5 259 194 nodos contra 16 926 797 486 de la fuerza bruta (99.97 % menos).
 
 ### 6.7 M5 — Voronoi (vecino más cercano) · Yael · ✅ implementado (PR #9 del repo actual)
 
@@ -259,6 +269,8 @@ Con `data/fixtures/matriz_tsp.csv` (sintético, 10 puntos): costo 16 119, 878 es
 | Tiempo esperado | O(S) por consulta con búsqueda lineal |
 | Espacio esperado | O(S) |
 
+**Con datos reales** (fuente: la demo, sección 8.6, y las tablas generadas de la sección 9.3): en la demo, con las 70 estaciones del DENUE y la emergencia en la Plaza de los Mártires, la estación responsable es la 8631634, a 701.61 m. En la 9.3, la mediana de 100 consultas al azar es 0.92 µs por consulta: ya es la alternativa simple (recorrido lineal). Además se comparó contra la distancia de gran círculo en 20 000 puntos: la proyección puede elegir otra estación cerca de una frontera, nunca más de 0.1 % más lejos (PR #19).
+
 ### 6.8 M5 — ABB óptimo (Gilbert y Moore) · Yael · ✅ implementado (PR #10 del repo actual)
 
 | | |
@@ -268,6 +280,8 @@ Con `data/fixtures/matriz_tsp.csv` (sintético, 10 puntos): costo 16 119, 878 es
 | Salida | Árbol (niveles por nodo), costo esperado y comparación contra un ABB balanceado |
 | Tiempo esperado | O(n³) |
 | Espacio esperado | O(n²) para las tablas de costo y raíz |
+
+**Con datos reales** (fuente: la demo, sección 8.6, y las tablas generadas de la sección 9.3): en la demo, con las 352 colonias de Toluca y Metepec del DENUE, el ABB óptimo espera 5.03 comparaciones por búsqueda contra 7.85 del ABB balanceado (35.9 % menos). En la 9.3 tarda 7.438 ms con 352 colonias y 188.343 ms con 937: crece 25.32× contra 18.86× de n³; con solo dos tamaños reales no se puede atribuir la diferencia.
 
 ---
 
@@ -298,7 +312,7 @@ ctest --preset release
 python scripts/format.py --check  # formato, igual que el CI
 ```
 
-Probados en Windows 11 con MinGW-w64 GCC 16.1.0 (`release` y `debug`). `[PENDIENTE: probar los presets msvc y asan en una máquina con Visual Studio 2022 y en Linux; el CI compila esas plataformas con comandos equivalentes, no con el preset]`
+Probados en Windows 11 con MinGW-w64 GCC 16.1.0 (`release` y `debug`) y en macOS con Apple Clang (`release`, sección 9.3). Los presets `msvc` y `asan` no se corrieron en una máquina local: el CI compila y prueba esas plataformas (MSVC en Windows y ASan/UBSan en Linux) con comandos equivalentes, no con el preset.
 
 ### 7.3 Usar el CLI
 
@@ -425,6 +439,7 @@ En el repo actual, `renecano/T3repository`, la numeración empieza otra vez en #
 | #20 | `fix/tsp-matrix-engine` | René | La matriz del TSP usa solo el Dijkstra del motor |
 | #21 | `fix/demo-datos-reales` | René | Los 8 algoritmos de la demo con datos reales |
 | #22 | `docs/cierre` | René | Cierre: `Es_Un_Sentido` confirmado, justificación de módulos y estado final |
+| #23 | `docs/reporte-final` | René | Versión final de este reporte, capturas de la demo y referencias completas |
 
 ### 8.5 Migración del repositorio
 
@@ -479,11 +494,15 @@ Los datos de la demo se cambian solo en el JSON. Los 8 escenarios tardan menos d
 
 ### 8.7 Capturas de la demo
 
-`[PENDIENTE: captura de la tabla de algoritmos de python scripts/demo.py (Release, máquina de la sección 9.2)]`
+Imágenes de la salida real, sin editar (solo se parten las líneas largas), generadas con `python scripts/demo_capturas.py --ci-run <id>` y el mismo `render_capture` de `scripts/bench.py`. La demo corrió en la máquina de la sección 9.2 (Intel Core i5-10210U, 7.8 GB, Windows 11, GCC 16.1.0, Release), sobre el commit `506fc1a` de `main`.
 
-`[PENDIENTE: captura de la parte de robustez con los 9 casos inválidos, sus mensajes y códigos de salida]`
+![Tabla de algoritmos de la demo](img/demo_algoritmos.png)
 
-`[PENDIENTE: captura de la corrida de demo.integration_check en el CI (los 5 jobs en verde)]`
+![Robustez: los 9 casos inválidos con su mensaje y su código de salida](img/demo_robustez.png)
+
+La corrida del CI sobre el mismo commit (corrida 47188514567 de GitHub Actions): los 5 jobs en verde, y en los 4 que compilan, `demo.integration_check` y `demo.points_rule` pasan con 313 de 313 pruebas.
+
+![demo.integration_check en los 5 jobs del CI](img/demo_ci.png)
 
 ---
 
@@ -491,7 +510,7 @@ Los datos de la demo se cambian solo en el JSON. Los 8 escenarios tardan menos d
 
 ### 9.1 Metodología
 
-- Datasets sintéticos deterministas de 10³ a 10⁶ elementos (misma semilla = mismo archivo) y, para la entrega final, al menos un dataset real de OSM o DENUE.
+- Datasets sintéticos deterministas de 10³ a 10⁶ elementos (misma semilla = mismo archivo) para el escalamiento (9.2) y los datasets reales del proyecto para la evidencia (9.3).
 - Cada medición se repite N veces tras un calentamiento; se reporta la **mediana** (robusta a ruido del sistema), además de mínimo y máximo.
 - Se registra el hardware y el compilador de cada corrida.
 - Se compara la curva medida contra la complejidad teórica (por ejemplo, Dijkstra contra (V + E) log V).
@@ -522,9 +541,7 @@ Fuente: `output/benchmarks.csv`, 3 filas de `dijkstra` con `synthetic=true` (`ti
 
 **Alcance de la medición:** la consulta es de esquina a esquina y Dijkstra se detiene en cuanto extrae el destino del heap, así que **no recorre todo el grafo**: solo los vértices más cercanos al origen que el destino. Por eso el tiempo crece algo menos que (V + E) log₂ V, lo cual es consistente con O((V + E) log V) como cota superior, pero no mide el peor caso. Son datos **sintéticos**: muestran el escalamiento, no son evidencia sobre la ciudad.
 
-`[PENDIENTE: comparación contra Dijkstra sin heap (mínimo por búsqueda lineal, O(V²)), la alternativa simple con la que hay que contrastar; una consulta que recorra todo el grafo (destino inalcanzable o el más lejano) para medir el peor caso]`
-
-`[PENDIENTE: gráficas tiempo vs. tamaño, capturas de las corridas, demás algoritmos y al menos un dataset real (OSM o DENUE)]`
+La comparación contra Dijkstra sin heap (mínimo por búsqueda lineal, O(V²)), el recorrido completo del grafo (peor caso), las gráficas de tiempo contra tamaño, las capturas de las corridas, los demás algoritmos y los datasets reales están en la **sección 9.3**, y la campaña sintética completa con sus gráficas en [`docs/stress-tests.md`](stress-tests.md).
 
 ### 9.3 Datos reales
 
@@ -711,7 +728,7 @@ Límite: en macOS y en las compilaciones con sanitizers el tope está desactivad
 
 ### 10.4 Datos sintéticos vs. reales
 
-Los fixtures y el generador sintético sirven para pruebas unitarias y para medir escalamiento, pero **no** sustituyen la evidencia con datos reales. Los resultados de la entrega final se reportarán con al menos un dataset de fuente oficial.
+Los fixtures y el generador sintético sirven para pruebas unitarias y para medir escalamiento, pero **no** sustituyen la evidencia con datos reales. La evidencia de la entrega final usa datasets de fuente oficial: la demo (8.6) corre los 8 algoritmos con datos de OpenStreetMap, INEGI DENUE, el catálogo IFRC/ICRC y DSLIB, y la campaña de estrés (9.3) mide los 8 con esos datos. Los datos del profesor (`data/sample`) se quedan en las pruebas unitarias. Único caso que sigue siendo sintético fuera de las pruebas: el DAG de la demo cuando DSLIB no está descargado (sección 10.1).
 
 ---
 
@@ -721,12 +738,14 @@ Los fixtures y el generador sintético sirven para pruebas unitarias y para medi
 - [x] Kruskal (Vanessa, PR #13).
 - [x] Edmonds-Karp (Vanessa, PR #15).
 - [x] Mochila 0/1 y TSP (Yael, PRs #4 y #3 del repo actual).
-- [ ] Voronoi y ABB óptimo (Yael).
-- [ ] Tabla HCM, conversión de OSM y del DENUE, pruebas de estrés (Alberto).
+- [x] Voronoi y ABB óptimo (Yael, PRs #9 y #10 del repo actual).
+- [x] Tabla HCM (Alberto, PR #8), conversión de OSM y del DENUE (PRs #12 y #13), pruebas de estrés con datos sintéticos y reales (Alberto, PRs #7 y #18).
 - [x] Tope de memoria automático (René, PR #9).
 - [x] Protección de `main` aplicada (repo público, sección 10.2); sustituye al workflow que detectaría push directo.
-- [ ] Integración final de los 8 algoritmos y corrida completa de estrés.
-- [ ] Completar las secciones `[PENDIENTE]` de este reporte.
+- [x] Integración final de los 8 algoritmos (PRs #21 y #22) y corrida completa de estrés (PR #18).
+- [x] Versión final de este reporte (PR #23).
+
+Fuera del repositorio queda la defensa individual de Big O de cada integrante. Si el proyecto siguiera, lo siguiente sería obtener permiso para versionar los proyectos de DSLIB, medir la memoria real del proceso en lugar de la estimada por cada módulo y reemplazar la frecuencia de las colonias (proxy de demanda) por datos de incidentes.
 
 ---
 
@@ -735,6 +754,10 @@ Los fixtures y el generador sintético sirven para pruebas unitarias y para medi
 - Cormen, T. H., Leiserson, C. E., Rivest, R. L. y Stein, C. *Introduction to Algorithms*, 4.ª ed. MIT Press. Caminos mínimos, MST, flujo máximo, programación dinámica.
 - Edmonds, J. y Karp, R. M. (1972). Theoretical improvements in algorithmic efficiency for network flow problems. *Journal of the ACM*, 19(2).
 - Gilbert, E. N. y Moore, E. F. (1959). Variable-length binary encodings. *Bell System Technical Journal*, 38(4).
-- Transportation Research Board. *Highway Capacity Manual*. `[PENDIENTE: edición y capítulo usados]`
-- OpenStreetMap contributors. Datos bajo licencia ODbL. https://www.openstreetmap.org
-- INEGI. Directorio Estadístico Nacional de Unidades Económicas (DENUE). https://www.inegi.org.mx/app/mapa/denue/
+- Transportation Research Board (2000). *Highway Capacity Manual* (HCM 2000). Citado a través de Federal Highway Administration, *HPMS Field Manual*, Apéndice N: [N.1, autopistas](https://www.fhwa.dot.gov/ohim/hpmsmanl/appn1.cfm), ecuación (2); [N.2, carreteras de varios carriles](https://www.fhwa.dot.gov/ohim/hpmsmanl/appn2.cfm), ecuación (10); [N.5, intersecciones semaforizadas](https://www.fhwa.dot.gov/ohim/hpmsmanl/appn5.cfm), con la *HCM* ecuación 16-6 (las tres “Updated: 10/12/2022”, consultadas el 2 de diciembre de 2026). Detalle por tipo de vía: `docs/data-contracts.md`, sección *capacities*.
+- MATSim, `contribs/osm`, [`LinkProperties.java`](https://github.com/matsim-org/matsim-libs/blob/067ec396bf5a0c357206f79e9176c3a9e0b15f1d/contribs/osm/src/main/java/org/matsim/contrib/osm/networkReader/LinkProperties.java), commit `067ec39` (15 de julio de 2025).
+- Zilske, M., Neumann, A. y Nagel, K. (2011). OpenStreetMap for traffic simulation. En *Proceedings of the 1st European State of the Map (SotM-EU 2011)*, Viena, pp. 126–134. [doi:10.14279/depositonce-4679](https://doi.org/10.14279/depositonce-4679). Su capacidad por tipo de vía viene de FGSV (2009), *Handbuch für die Bemessung von Straßenverkehrsanlagen*.
+- Batselier, J. y Vanhoucke, M. (2015). Construction and evaluation framework for a real-life project database. *International Journal of Project Management*, 33(3), 697–710. [doi:10.1016/j.ijproman.2014.09.004](https://doi.org/10.1016/j.ijproman.2014.09.004). Base DSLIB/PSLIB.
+- IFRC/ICRC. *Emergency Items Catalogue* (Standard Products Catalogue). <https://itemscatalogue.redcross.int/>, una ficha por artículo, consultado el 3 de diciembre de 2026. Licencia: <https://itemscatalogue.redcross.int/legal.aspx>.
+- INEGI. *Directorio Estadístico Nacional de Unidades Económicas (DENUE)*, 11_2026 (actualización del 25 de noviembre de 2026). <https://www.inegi.org.mx/app/mapa/denue/>. Términos de Libre Uso de la Información del INEGI: <https://www.inegi.org.mx/inegi/terminos.html>.
+- OpenStreetMap contributors. Instantánea del 2 de diciembre de 2026 (Overpass API), bajo la Open Database License (ODbL) 1.0: <https://www.openstreetmap.org/copyright>. Los puntos de la demo usan la relación 4851677 (Plaza de los Mártires, vía Nominatim) y el way 96160125 (Paseo Tollocan, MEX 15).
