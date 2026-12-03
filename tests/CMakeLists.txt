@@ -148,6 +148,12 @@ if(Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/scripts/demo.py" --check
             --bin "$<TARGET_FILE:urban_os>" --out "${CMAKE_CURRENT_BINARY_DIR}/demo_output")
     set_tests_properties(demo.integration_check PROPERTIES TIMEOUT 300)
+
+    # Los puntos de la demo (nodos y coordenadas) salen de coordenadas citables con la regla de
+    # scripts/demo_points.py, no se eligen a mano.
+    add_test(NAME demo.points_rule
+        COMMAND "${Python3_EXECUTABLE}" -I "${PROJECT_SOURCE_DIR}/scripts/demo_points.py" --check)
+    set_tests_properties(demo.points_rule PROPERTIES TIMEOUT 120)
 else()
     message(STATUS "Python 3 no encontrado: se omite demo.integration_check")
 endif()

@@ -426,14 +426,33 @@ python scripts/demo.py --check    # verificación: código != 0 si algo no coinc
 
 - **Integración de punta a punta:** cada algoritmo se ejecuta como lo haría un usuario (ingesta CSV → validación → algoritmo → `Result` → JSON y `benchmarks.csv` en `output/demo/`), en orden por módulo.
   - Muestra el resultado clave, la mediana y el estado. OK significa código 0 y valor esperado; PENDIENTE significa stub con código 4.
-  - Marca qué datos son reales (`data/sample`), de demo (`data/demo`, derivados de los del profesor) o sintéticos (`data/fixtures`), y comprueba que la marca coincida con el `synthetic` del JSON.
+  - Marca qué datos son reales, de demo (derivados) o sintéticos (`data/fixtures`), y comprueba que la marca coincida con el `synthetic` del JSON. Los 8 algoritmos corren con datos reales:
+
+| Módulo | Algoritmo | Datos | Escenario | Resultado |
+|---|---|---|---|---|
+| 2 | `dijkstra` | OSM | Bomberos de Toluca (DENUE 2498804) → hospital público más cercano por calle (DENUE 2415880), ajuste a nodos como en `tsp_matrix.py` | 927.53 m |
+| 2 | `dag_shortest_path` | DSLIB C2025-27 (si está descargado; ver abajo) | Camino crítico del proyecto de obra | 77 días |
+| 3 | `kruskal` | OSM | Red de demo completa; es conexa, así que el resultado es un árbol | 533 765.15 m, 9 542 calles, 1 componente |
+| 3 | `max_flow_edmonds_karp` | OSM + tabla HCM/MATSim | Centro de Toluca → salida hacia la autopista México–Toluca | 4 275 veh/h; corte mínimo de 4 275 veh/h, 2 arcos |
+| 4 | `knapsack_01` | IFRC/ICRC | 15 artículos, pick-up de 1 000 kg | 14 690 personas, 945 kg |
+| 4 | `tsp_branch_and_bound` | OSM + DENUE | Bomberos de Toluca y 13 hospitales públicos | 32 587.19 m |
+| 5 | `voronoi_locate` | DENUE | 70 estaciones reales; emergencia en la Plaza de los Mártires | estación 8631634, a 701.6 m |
+| 5 | `optimal_bst` | DENUE | 352 colonias de Toluca y Metepec | 5.03 comparaciones esperadas (balanceado: 7.85) |
+
+  - **Puntos, de coordenadas citables** (`scripts/demo_points.py`; la prueba `demo.points_rule` comprueba que los parámetros del JSON sigan la regla):
+    - fuente del flujo = nodo más cercano al centroide de la Plaza de los Mártires (relación 4851677 de OSM; 19.292534, −99.6564747): 5815900671, a 62 m;
+    - sumidero = nodo más cercano a la salida de Paseo Tollocan (`ref` MEX 15) del área de la demo (way 96160125; 19.2874515, −99.5944524). El más cercano, 1114328474, está en el cuerpo que entra a Toluca y no es alcanzable en el grafo dirigido; se usa el alcanzable más cercano, 680438355, a 38.3 m;
+    - el corte mínimo son las dos calles que salen de la fuente (3 420 + 855 veh/h): el cuello de botella está en el origen;
+    - Voronoi usa la misma coordenada del centro.
+  - **DAG:** DSLIB no declara licencia y no se versiona. Con el proyecto descargado (`scripts/data/dslib_dag.py all`) la demo usa C2025-27; sin él, como en el CI, usa `data/fixtures/dag.csv` y lo marca sintético.
+  - Los datos del profesor (`data/sample`) se quedan en las pruebas unitarias y en los casos inválidos.
 - **Robustez:** 9 casos inválidos con su mensaje y su código de salida (nodo inexistente, parámetro faltante, DAG con ciclo, archivo inexistente, CSV sin las columnas requeridas, algoritmo desconocido, `source = sink` en flujo, TSP fuera de 10 a 15 nodos y tope de memoria bajo). Ninguno colapsa: cada uno termina con el código documentado en la sección 7.4.
 - **Regresión en el CI:** `ctest` corre `demo.py --check` (prueba `demo.integration_check`) contra el binario recién compilado en los jobs de GCC, Clang, MSVC y sanitizers.
   - **Algoritmos:** cada implementado sale con 0 y con su valor esperado, cada stub con 4, y todo algoritmo registrado tiene escenario.
   - **Casos inválidos:** cada uno sale con su código esperado.
   - **Dependencias:** un caso que depende de un algoritmo que sigue como stub espera 4 hasta que se implemente. El de TSP fuera de rango sale con 2 desde el PR #3.
 
-Los datos de la demo se cambian solo en el JSON. Por ejemplo, cuando entren OSM o DENUE no hay que tocar el script.
+Los datos de la demo se cambian solo en el JSON. Los 8 escenarios tardan menos de 0.1 s cada uno.
 
 ### 8.7 Capturas de la demo
 

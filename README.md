@@ -208,9 +208,40 @@ Qué demuestra:
    - **PENDIENTE:** stub, código 4.
    - **ERROR:** cualquier otra cosa.
 
-   También indica si los datos son **REALES** (profesor), **DEMO** (derivados de los
-   del profesor) o **SINTÉTICOS** (fixtures). Dijkstra usa 2 → 8 con los datos del
-   profesor: 3300 m por 2 → 4 → 6 → 8.
+   También indica si los datos son **REALES** (OSM, DENUE, IFRC/ICRC, DSLIB),
+   **DEMO** (derivados) o **SINTÉTICOS** (fixtures), y comprueba que la marca coincida
+   con el `synthetic` del JSON de salida. Los 8 usan datos reales:
+
+   | Módulo | Algoritmo | Datos | Escenario | Resultado esperado |
+   |---|---|---|---|---|
+   | 2 | `dijkstra` | REAL: OSM | De los bomberos de Toluca (DENUE 2498804) al hospital público más cercano por calle (DENUE 2415880), ajustados a nodos como en `tsp_matrix.py` | 927.53 m |
+   | 2 | `dag_shortest_path` | REAL: DSLIB C2025-27 (si está descargado) | Camino crítico del proyecto de obra | 77 días |
+   | 3 | `kruskal` | REAL: OSM | Red de demo completa (9 543 esquinas); es conexa, así que el resultado es un árbol | 533 765.15 m, 9 542 calles, 1 componente |
+   | 3 | `max_flow_edmonds_karp` | REAL: OSM + tabla HCM/MATSim | Del centro de Toluca a la salida hacia la autopista México–Toluca (ver abajo) | 4 275 veh/h; corte mínimo de 4 275 veh/h, 2 arcos |
+   | 4 | `knapsack_01` | REAL: catálogo IFRC/ICRC | 15 artículos, pick-up de 1 000 kg | 14 690 personas, 945 kg |
+   | 4 | `tsp_branch_and_bound` | REAL: OSM + DENUE | Bomberos de Toluca y 13 hospitales públicos, distancias por calle | 32 587.19 m |
+   | 5 | `voronoi_locate` | REAL: DENUE | Las 70 estaciones reales; emergencia en la Plaza de los Mártires | estación 8631634, a 701.6 m |
+   | 5 | `optimal_bst` | REAL: DENUE | 352 colonias de Toluca y Metepec | 5.03 comparaciones esperadas (balanceado: 7.85) |
+
+   **Puntos de la demo**, de coordenadas citables y no elegidos a mano (`scripts/demo_points.py`;
+   ctest comprueba que los parámetros del JSON sigan la regla con `demo.points_rule`):
+
+   - **Centro de Toluca:** centroide de la Plaza de los Mártires (relación 4851677 de OSM), 19.292534,
+     −99.6564747. La fuente del flujo es su nodo más cercano, 5815900671 (Lerdo de Tejada y Primo de
+     Verdad, a 62 m). Voronoi usa la misma coordenada.
+   - **Salida hacia la autopista México–Toluca:** el punto más al este, dentro del área de la demo, de
+     Paseo Tollocan con `ref` MEX 15 (way 96160125), 19.2874515, −99.5944524. Su nodo más cercano
+     (1114328474) está en el cuerpo que entra a Toluca y **no es alcanzable** desde la fuente en el grafo
+     dirigido; el sumidero es el alcanzable más cercano, 680438355, también en Paseo Tollocan, a 38.3 m.
+   - **Corte mínimo:** son las dos calles que salen de la fuente (Lerdo de Tejada, 3 420 veh/h, y Primo
+     de Verdad, 855 veh/h). El cuello de botella está en el origen, no en Paseo Tollocan.
+
+   **DAG:** DSLIB no declara licencia, así que no se versiona (`data/README.md`). Con
+   `python -I scripts/data/dslib_dag.py all` la demo usa el proyecto real C2025-27; sin descargarlo, como
+   en el CI y en un clon nuevo, usa `data/fixtures/dag.csv` y lo marca SINTÉTICO.
+
+   Los datos del profesor (`data/sample`) siguen en las pruebas unitarias y en los casos inválidos de
+   robustez; ya no en la parte de algoritmos de la demo.
 2. **La robustez:** casos inválidos con su mensaje y su código de salida.
 
    | Caso | Código |
@@ -228,8 +259,8 @@ Qué demuestra:
    Los archivos inválidos se generan en una carpeta temporal y se borran al terminar.
 3. **Las salidas:** los JSON y `benchmarks.csv` de la corrida quedan en `output/demo/`.
 
-El script no tiene datos propios. Cuando lleguen datasets reales (OSM, DENUE), o un
-stub pase a implementado, solo se cambia `scripts/demo_scenarios.json`. La prueba
+El script no tiene datos propios: los datos y los parámetros se cambian solo en
+`scripts/demo_scenarios.json`. Los 8 escenarios tardan menos de 0.1 s cada uno. La prueba
 `demo.integration_check` de `ctest` corre `--check` contra el binario recién
 compilado en los jobs de Linux (GCC y Clang), Windows (MSVC) y sanitizers. Con
 sanitizers, el caso de memoria queda como OMITIDO porque ahí el tope está
