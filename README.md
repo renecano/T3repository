@@ -388,7 +388,7 @@ nombres de rama siguen la convención de [`CONTRIBUTING.md`](CONTRIBUTING.md#ram
 - [x] Tabla de capacidad por carril con cita del HCM — Alberto Guillen · `data/hcm-capacities`
 - [x] Descarga y conversión de OSM al contrato de calles — Alberto Guillen · `data/osm-ingest`
 - [x] Descarga y conversión del DENUE al contrato de estaciones — Alberto Guillen · `data/denue-ingest`
-- [ ] Datasets con fuente para obras públicas, suministros, matriz TSP y colonias con frecuencia — Alberto Guillen · `data/datasets`
+- [x] Datasets con fuente para obras públicas, suministros, matriz TSP y colonias con frecuencia — Alberto Guillen · `data/datasets`
 - [x] Pruebas cruzadas de `dijkstra` contra Bellman-Ford (200 grafos aleatorios) — Alberto Guillen · `data/qa-tests`
 - [ ] Pruebas de estrés con capturas de tiempos — Alberto Guillen · `data/stress-tests`
 
