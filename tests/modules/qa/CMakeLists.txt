@@ -25,6 +25,12 @@ if(Python3_Interpreter_FOUND)
             --data-dir "${CMAKE_CURRENT_BINARY_DIR}/bench_smoke_datos_estrés_ñ")
     set_tests_properties(qa.bench.smoke PROPERTIES TIMEOUT 120)
 
+    # scripts/bench.py --real: tablas generadas, marcadores y pares origen-destino, con filas
+    # escritas a mano (sin datos grandes ni matplotlib).
+    add_test(NAME qa.bench.real_unit
+        COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/bench_real_test.py")
+    set_tests_properties(qa.bench.real_unit PROPERTIES TIMEOUT 60)
+
     # scripts/data/osm_ingest.py: reglas con XML escritos a mano y un extracto real de OSM
     # (fixtures/osm_centro_toluca, ODbL) de punta a punta con `urban_os validate`. También
     # falla si osm_capacity_table.json deja de coincidir con docs/data-contracts.md.

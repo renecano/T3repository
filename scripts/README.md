@@ -15,7 +15,7 @@ Python. Solo usan la biblioteca estándar de Python 3.
 | `data/dslib_dag.py` | Proyectos reales de DSLIB (Batselier y Vanhoucke 2015) → `dag.csv`: descarga por rangos HTTP solo los Excel de `dslib_projects.json` y convierte FS/SS/FF/SF y desfases al modelo de eventos. No se versiona (DSLIB sin licencia). Ver `data/README.md`. |
 | `data/suministros.py` | Suministros reales del catálogo de emergencia de IFRC/ICRC: lee `suministros.json` (por ficha: URL, peso, personas y cita literal) y escribe `suministros.csv` con peso redondeado hacia arriba y valor = personas cubiertas; `--check` compara con lo versionado y `--verify-online` vuelve a bajar cada ficha. Ver `data/README.md`. |
 | `data/xlsx_reader.py` | Lector mínimo de `.xlsx` con la biblioteca estándar (lo usa `dslib_dag.py`). |
-| `bench.py` | Pruebas de estrés (Data & QA): compila en Release, genera datos sintéticos, mide cada algoritmo y grafica. Resultados en `docs/stress-tests.md`. **Única excepción a la biblioteca estándar:** usa matplotlib solo para las gráficas. `--no-plots` (lo que corre la prueba `qa.bench.smoke`) no lo necesita. |
+| `bench.py` | Pruebas de estrés (Data & QA): compila en Release, genera datos sintéticos, mide cada algoritmo y grafica. Con `--real`, campaña aparte con los datasets reales (OSM, DENUE, DSLIB, IFRC/ICRC), 10 repeticiones + 2 de calentamiento, capturas y tablas generadas en `docs/stress-tests.md` y la sección 9.3 del reporte. Resultados en `docs/stress-tests.md`. **Única excepción a la biblioteca estándar:** usa matplotlib solo para las gráficas. `--no-plots` (lo que corre la prueba `qa.bench.smoke`) no lo necesita. |
 
 ## Benchmarks (Data & QA)
 

@@ -484,6 +484,154 @@ Fuente: `output/benchmarks.csv`, 3 filas de `dijkstra` con `synthetic=true` (`ti
 
 `[PENDIENTE: gráficas tiempo vs. tamaño, capturas de las corridas, demás algoritmos y al menos un dataset real (OSM o DENUE)]`
 
+### 9.3 Datos reales
+
+Campaña de estrés con los datasets oficiales del proyecto (lo que pide la rúbrica). Se repite con
+un comando, que compila en Release, mide, dibuja las gráficas y reescribe las tablas de abajo desde
+`output/<campaña>/benchmarks.csv`:
+
+```sh
+.venv/bin/python scripts/bench.py --real
+```
+
+- **Datos:** red vial de Toluca y Metepec de OpenStreetMap en dos tamaños (demo de 9 543 esquinas y
+  estrés de 75 105 esquinas, 91 756 calles y 168 924 arcos de capacidad); los proyectos de obra C2025-27
+  y C2019-22 (*BAM deelproject 1*, 1 419 actividades) de DSLIB; todas las estaciones de emergencia y
+  todas las colonias de Toluca y Metepec del DENUE; recortes de 10 a 14 puntos de la matriz real del
+  TSP; el catálogo de suministros de IFRC/ICRC con las capacidades de 3 vehículos del mismo catálogo.
+  Fuentes y licencias en el `SOURCE.md` de cada carpeta y en `data/README.md`.
+- **Medición:** preset `release`, 10 repeticiones con 2 de calentamiento, tope de memoria de 4 GB por
+  corrida (`--max-memory-mb 4096`). Pares origen–destino y puntos de emergencia al azar con semilla 42.
+- **Detalle completo** (qué se mide de cada algoritmo, todas las capturas y observaciones):
+  [`docs/stress-tests.md`](stress-tests.md#campaña-con-datos-reales).
+
+![Dijkstra con datos reales](img/real_dijkstra.png)
+
+![Kruskal, Edmonds-Karp y DAG con datos reales](img/real_grafos.png)
+
+![Voronoi y ABB óptimo con datos reales](img/real_sectorizacion.png)
+
+![TSP con la matriz real](img/real_tsp.png)
+
+![Mochila con el catálogo real](img/real_knapsack.png)
+
+Capturas de las corridas (salida de `urban_os run` sin editar; las de los 8 algoritmos están en
+`docs/stress-tests.md`):
+
+![Captura de dijkstra sobre la red demo](img/real_captura_dijkstra.png)
+
+![Captura de tsp_branch_and_bound](img/real_captura_tsp_branch_and_bound.png)
+
+![Captura de optimal_bst](img/real_captura_optimal_bst.png)
+
+<!-- bench-real:inicio -->
+<!-- Generado por scripts/bench.py --real desde benchmarks.csv: no editar. -->
+
+Campaña `real-2026-12-03` · Apple M1, 16.0 GB, macOS-27.2.1-arm64-arm-64bit-Mach-O · Clang 21.0.0 (clang-2100.4.1.1), preset `release` · commit `1c35bd9` · 2026-12-03T16:27:33+00:00 · `--repeat 10 --warmup 2` · tope de memoria 4096 MB (en macOS el motor no lo aplica; ver pico medido).
+
+**Resumen.** Una fila por dataset; si hay varias corridas (pares o puntos), la mediana es la mediana de sus medianas y el rango va de la menor a la mayor.
+
+| Algoritmo | Impl. | Datos | Fuente | n | m | Corridas | Mediana (ms) | Rango (ms) | Pico RSS (MB) |
+|---|---|---|---|---:|---:|---:|---:|---|---:|
+| `dijkstra` | motor | demo | OSM (ODbL) | 9 543 | 12 713 | 10 | 1.711 | 1.341 – 1.848 | 5.6 |
+| `dijkstra` | heap | demo: recorrido completo | OSM (ODbL) | 9 544 | 12 713 | 1 | 1.949 | — | 6.4 |
+| `dijkstra` | sin_heap | demo: recorrido completo | OSM (ODbL) | 9 544 | 12 713 | 1 | 54.492 | — | 6.1 |
+| `dijkstra` | solo_grafo | demo: recorrido completo | OSM (ODbL) | 9 544 | 12 713 | 1 | 1.224 | — | 6.2 |
+| `kruskal` | motor | demo: red completa | OSM (ODbL) | 9 543 | 12 713 | 1 | 2.985 | — | 10.9 |
+| `max_flow_edmonds_karp` | motor | demo | OSM + tabla HCM/MATSim | 9 543 | 20 072 | 10 | 2.567 | 2.205 – 2.987 | 8.3 |
+| `dijkstra` | motor | estrés | OSM (ODbL) | 75 105 | 91 756 | 10 | 13.447 | 10.592 – 17.276 | 29.0 |
+| `dijkstra` | heap | estrés: recorrido completo | OSM (ODbL) | 75 106 | 91 756 | 1 | 17.355 | — | 33.4 |
+| `dijkstra` | sin_heap | estrés: recorrido completo | OSM (ODbL) | 75 106 | 91 756 | 1 | 3 260.630 | — | 32.8 |
+| `dijkstra` | solo_grafo | estrés: recorrido completo | OSM (ODbL) | 75 106 | 91 756 | 1 | 10.434 | — | 32.7 |
+| `kruskal` | motor | estrés: red completa | OSM (ODbL) | 75 105 | 91 756 | 1 | 25.559 | — | 71.9 |
+| `max_flow_edmonds_karp` | motor | estrés | OSM + tabla HCM/MATSim | 75 105 | 168 924 | 10 | 21.560 | 19.733 – 26.778 | 43.7 |
+| `dag_shortest_path` | motor | demo C2025-27: camino crítico INICIO → FIN | DSLIB | 256 | 284 | 1 | 0.037 | — | 2.7 |
+| `dag_shortest_path` | motor | estrés C2019-22: camino crítico INICIO → FIN | DSLIB | 2 840 | 3 489 | 1 | 0.276 | — | 3.8 |
+| `voronoi_locate` | motor | 100 puntos al azar | INEGI DENUE | 70 | 0 | 100 | 0.00092 | 0.00075 – 0.0012 | 2.2 |
+| `optimal_bst` | motor | colonias demo | INEGI DENUE | 352 | 0 | 1 | 7.438 | — | 4.4 |
+| `optimal_bst` | motor | colonias completo | INEGI DENUE | 937 | 0 | 1 | 188.343 | — | 16.4 |
+| `tsp_branch_and_bound` | motor | recorte de 10 puntos | OSM + DENUE | 10 | 90 | 1 | 1.254 | — | 2.2 |
+| `tsp_branch_and_bound` | motor | recorte de 11 puntos | OSM + DENUE | 11 | 110 | 1 | 3.433 | — | 2.2 |
+| `tsp_branch_and_bound` | motor | recorte de 12 puntos | OSM + DENUE | 12 | 132 | 1 | 11.247 | — | 2.2 |
+| `tsp_branch_and_bound` | motor | recorte de 13 puntos | OSM + DENUE | 13 | 156 | 1 | 47.789 | — | 2.2 |
+| `tsp_branch_and_bound` | motor | recorte de 14 puntos | OSM + DENUE | 14 | 182 | 1 | 183.003 | — | 2.2 |
+| `knapsack_01` | motor | TTOY079H01: 1000 kg | IFRC/ICRC | 15 | 1 000 | 1 | 0.0087 | — | 2.3 |
+| `knapsack_01` | motor | TMISTRUC01: 8000 kg | IFRC/ICRC | 15 | 8 000 | 1 | 0.063 | — | 3.1 |
+| `knapsack_01` | motor | TMISTRUC02: 16000 kg | IFRC/ICRC | 15 | 16 000 | 1 | 0.107 | — | 4.1 |
+
+**Contra la complejidad teórica.** Cociente entre filas consecutivas: si el tiempo crece como la cota, las dos últimas columnas se parecen.
+
+| Algoritmo | Impl. | De → a | n | m | Tiempo × | Cota | Cota × |
+|---|---|---|---|---|---:|---|---:|
+| `dijkstra` | heap | demo: recorrido completo → estrés: recorrido completo | 9 544 → 75 106 | 12 713 → 91 756 | 8.90 | (V+E)·log V | 9.18 |
+| `dijkstra` | sin_heap | demo: recorrido completo → estrés: recorrido completo | 9 544 → 75 106 | 12 713 → 91 756 | 59.84 | V² | 61.93 |
+| `kruskal` | motor | demo: red completa → estrés: red completa | 9 543 → 75 105 | 12 713 → 91 756 | 8.56 | E·log E | 8.73 |
+| `dag_shortest_path` | motor | demo C2025-27: camino crítico INICIO → FIN → estrés C2019-22: camino crítico INICIO → FIN | 256 → 2 840 | 284 → 3 489 | 7.53 | V+E | 11.72 |
+| `optimal_bst` | motor | colonias demo → colonias completo | 352 → 937 | 0 → 0 | 25.32 | n³ | 18.86 |
+| `knapsack_01` | motor | TTOY079H01: 1000 kg → TMISTRUC01: 8000 kg | 15 → 15 | 1 000 → 8 000 | 7.18 | n·W | 8.00 |
+| `knapsack_01` | motor | TMISTRUC01: 8000 kg → TMISTRUC02: 16000 kg | 15 → 15 | 8 000 → 16 000 | 1.72 | n·W | 2.00 |
+| `tsp_branch_and_bound` | motor | recorte de 10 puntos → recorte de 11 puntos | 10 → 11 | 90 → 110 | 2.74 | (n−1)! | 10.00 |
+| `tsp_branch_and_bound` | motor | recorte de 11 puntos → recorte de 12 puntos | 11 → 12 | 110 → 132 | 3.28 | (n−1)! | 11.00 |
+| `tsp_branch_and_bound` | motor | recorte de 12 puntos → recorte de 13 puntos | 12 → 13 | 132 → 156 | 4.25 | (n−1)! | 12.00 |
+| `tsp_branch_and_bound` | motor | recorte de 13 puntos → recorte de 14 puntos | 13 → 14 | 156 → 182 | 3.83 | (n−1)! | 13.00 |
+
+**Edmonds-Karp.** La cota O(V·E²) supone muchos caminos aumentantes; en la red vial hay pocos (k = caminos medidos). Cada camino cuesta una búsqueda en anchura O(V+E), y armar la red residual otra O(V+E). Las columnas permiten ver cuál de los dos domina: si los ns por (V+E) se parecen con k distinta, domina armar la red; si crecen con k, dominan los caminos.
+
+| Datos | Par | k | Tiempo (ms) | ns por (V+E) | ns por k·(V+E) |
+|---|---|---:|---:|---:|---:|
+| demo | par 1 | 1 | 2.585 | 87.3 | 87.3 |
+| demo | par 2 | 2 | 2.549 | 86.1 | 43.0 |
+| demo | par 3 | 1 | 2.357 | 79.6 | 79.6 |
+| demo | par 4 | 4 | 2.987 | 100.9 | 25.2 |
+| demo | par 5 | 3 | 2.886 | 97.4 | 32.5 |
+| demo | par 6 | 1 | 2.205 | 74.5 | 74.5 |
+| demo | par 7 | 1 | 2.693 | 90.9 | 90.9 |
+| demo | par 8 | 3 | 2.813 | 95.0 | 31.7 |
+| demo | par 9 | 1 | 2.418 | 81.6 | 81.6 |
+| demo | par 10 | 1 | 2.249 | 75.9 | 75.9 |
+| estrés | par 1 | 1 | 23.416 | 96.0 | 96.0 |
+| estrés | par 2 | 1 | 22.601 | 92.6 | 92.6 |
+| estrés | par 3 | 1 | 21.716 | 89.0 | 89.0 |
+| estrés | par 4 | 1 | 20.740 | 85.0 | 85.0 |
+| estrés | par 5 | 1 | 19.907 | 81.6 | 81.6 |
+| estrés | par 6 | 5 | 26.778 | 109.7 | 21.9 |
+| estrés | par 7 | 1 | 23.034 | 94.4 | 94.4 |
+| estrés | par 8 | 1 | 21.404 | 87.7 | 87.7 |
+| estrés | par 9 | 3 | 19.733 | 80.9 | 27.0 |
+| estrés | par 10 | 1 | 20.632 | 84.5 | 84.5 |
+
+**Contra la alternativa simple.**
+
+| Algoritmo | Datos | Alternativa | Medido | Alternativa | Ventaja |
+|---|---|---|---:|---:|---:|
+| `dijkstra` (recorrido completo) | demo | mínimo por búsqueda lineal, O(V²) | 1.949 ms | 54.492 ms | 28× más rápido |
+| `dijkstra` (recorrido completo) | estrés | mínimo por búsqueda lineal, O(V²) | 17.355 ms | 3 260.630 ms | 188× más rápido |
+| `optimal_bst` | colonias demo | ABB balanceado | 5.027 comparaciones | 7.845 comparaciones | 35.9 % menos |
+| `optimal_bst` | colonias completo | ABB balanceado | 6.092 comparaciones | 8.775 comparaciones | 30.6 % menos |
+| `tsp_branch_and_bound` | recorte de 10 puntos | fuerza bruta: 362 880 rutas | 42 872 nodos (30 428 ramas podadas) | 986 410 nodos | 95.65 % menos nodos |
+| `tsp_branch_and_bound` | recorte de 11 puntos | fuerza bruta: 3 628 800 rutas | 111 434 nodos (84 248 ramas podadas) | 9 864 101 nodos | 98.87 % menos nodos |
+| `tsp_branch_and_bound` | recorte de 12 puntos | fuerza bruta: 39 916 800 rutas | 334 193 nodos (261 596 ramas podadas) | 108 505 112 nodos | 99.69 % menos nodos |
+| `tsp_branch_and_bound` | recorte de 13 puntos | fuerza bruta: 479 001 600 rutas | 1 329 235 nodos (1 063 667 ramas podadas) | 1 302 061 345 nodos | 99.90 % menos nodos |
+| `tsp_branch_and_bound` | recorte de 14 puntos | fuerza bruta: 6 227 020 800 rutas | 5 259 194 nodos (4 281 875 ramas podadas) | 16 926 797 486 nodos | 99.97 % menos nodos |
+| `knapsack_01` | TTOY079H01: 1000 kg | fuerza bruta: 2ⁿ subconjuntos × n sumas | 15 015 celdas n·(W+1) | 491 520 sumas | DP hace 32.7× menos operaciones |
+| `knapsack_01` | TMISTRUC01: 8000 kg | fuerza bruta: 2ⁿ subconjuntos × n sumas | 120 015 celdas n·(W+1) | 491 520 sumas | DP hace 4.1× menos operaciones |
+| `knapsack_01` | TMISTRUC02: 16000 kg | fuerza bruta: 2ⁿ subconjuntos × n sumas | 240 015 celdas n·(W+1) | 491 520 sumas | DP hace 2.0× menos operaciones |
+
+**Voronoi.** 100 puntos al azar (semilla 42) en el rectángulo de estrés, 70 estaciones del DENUE. Mediana por consulta: 0.92 µs. Ya es la alternativa simple (recorrido lineal, O(k)).
+
+<!-- bench-real:fin -->
+
+**Lectura.** Con datos reales los algoritmos crecen como su cota o por debajo (tabla "Contra la
+complejidad teórica"). Dos casos se apartan de la cota y conviene explicarlos en la defensa:
+
+- **Edmonds-Karp:** la red vial tiene pocos caminos aumentantes por par, así que el tiempo lo domina
+  armar la red residual (O(V+E)), no O(V·E²).
+- **TSP:** el tiempo crece mucho menos que (n−1)! porque la poda descarta casi todo el árbol.
+
+Con heap contra sin heap, ABB óptimo contra balanceado, TSP contra fuerza bruta y la mochila contra
+enumerar subconjuntos están en la tabla "Contra la alternativa simple". Límites: una sola máquina y un
+compilador; en macOS el tope de memoria no se aplica, por eso se reporta el pico medido.
+
 ---
 
 ## 10. Supuestos, límites y riesgos
