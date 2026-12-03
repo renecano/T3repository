@@ -3,6 +3,14 @@
   "description": "Escenarios de la demo de integración de Urban OS (scripts/demo.py). Cambiar datos o parámetros aquí; el script no tiene datos propios. Rutas relativas a la raíz del repo; {tmp} es la carpeta temporal de los casos inválidos.",
   "repeat": 5,
   "warmup": 1,
+  "demo_points": {
+    "_comentario": "Coordenadas citables de las que salen los nodos de la demo (scripts/demo_points.py; ctest demo.points_rule comprueba que los params de abajo sigan la regla).",
+    "red": "data/osm/toluca_metepec_demo",
+    "tsp": "data/tsp/hospitales_publicos_toluca",
+    "centro_toluca": {"lat": 19.292534, "lon": -99.6564747, "fuente": "Plaza de los Mártires, centroide de la relación 4851677 de OpenStreetMap (Nominatim, consultado el 2026-12-03)"},
+    "salida_mex15": {"lat": 19.2874515, "lon": -99.5944524, "fuente": "Paseo Tollocan (ref MEX 15, carretera federal México–Toluca): su punto más al este dentro del área de la demo, en el way 96160125 de OpenStreetMap (data/raw/osm/toluca_metepec_demo/map.osm)"},
+    "bomberos_denue": "2498804"
+  },
   "data_labels": {
     "real": "datos reales (profesor, OSM, DENUE o derivados de ellos): synthetic=false",
     "demo": "derivados de datos reales (data/demo): synthetic=false",
@@ -13,14 +21,14 @@
       "module": 2,
       "algorithm": "dijkstra",
       "data": "real",
-      "data_note": "data/sample (profesor)",
-      "input": "data/sample",
-      "params": {"origin": "2", "destination": "8"},
+      "data_note": "OSM (data/osm/toluca_metepec_demo): de los bomberos de Toluca (DENUE 2498804) al hospital público más cercano por calle (DENUE 2415880, Hospital General Regional 220), ajustados a nodos como en tsp_matrix.py",
+      "input": "data/osm/toluca_metepec_demo",
+      "params": {"origin": "1595737031", "destination": "7830168066"},
       "result": [
         {"label": "distancia", "path": "solution.distance_m", "unit": "m"},
-        {"label": "ruta", "path": "solution.path", "join": " -> "}
+        {"label": "esquinas", "path": "solution.path", "count": true}
       ],
-      "expect": {"solution.distance_m": 3300, "solution.path": [2, 4, 6, 8]}
+      "expect": {"solution.distance_m": 927.53, "solution.reachable": true}
     },
     {
       "module": 2,
@@ -51,28 +59,30 @@
       "module": 3,
       "algorithm": "kruskal",
       "data": "real",
-      "data_note": "data/sample (profesor)",
-      "input": "data/sample",
+      "data_note": "OSM (data/osm/toluca_metepec_demo): la red de demo es conexa (una sola componente), así que el resultado es un árbol; si no lo fuera, el motor devuelve el bosque (connected = false)",
+      "input": "data/osm/toluca_metepec_demo",
       "params": {},
       "result": [
         {"label": "presupuesto", "path": "solution.total_m", "unit": "m"},
-        {"label": "calles", "path": "solution.edges", "count": true}
+        {"label": "calles", "path": "solution.edges", "count": true},
+        {"label": "componentes", "path": "solution.components", "count": true}
       ],
-      "expect": {"solution.total_m": 11550, "solution.connected": true}
+      "expect": {"solution.total_m": 533765.1500000003, "solution.connected": true}
     },
     {
       "module": 3,
       "algorithm": "max_flow_edmonds_karp",
-      "data": "synthetic",
-      "data_note": "nodos del profesor + data/fixtures/capacidades.csv",
-      "input": "data/sample",
-      "files": {"capacities": "data/fixtures/capacidades.csv"},
-      "params": {"source": "1", "sink": "9"},
+      "data": "real",
+      "data_note": "OSM + tabla HCM/MATSim (data/osm/toluca_metepec_demo): del centro de Toluca (Plaza de los Mártires) a la salida hacia la autopista México–Toluca (Paseo Tollocan, MEX 15); el nodo más cercano a la salida no es alcanzable en el grafo dirigido y se usa el alcanzable más cercano (scripts/demo_points.py)",
+      "input": "data/osm/toluca_metepec_demo",
+      "params": {"source": "5815900671", "sink": "680438355"},
       "result": [
         {"label": "flujo máximo", "path": "solution.max_flow", "unit": "veh/h"},
+        {"label": "corte mínimo", "path": "solution.cut_capacity", "unit": "veh/h"},
+        {"label": "arcos del corte", "path": "metrics.cut_arcs"},
         {"label": "caminos", "path": "metrics.augmenting_paths"}
       ],
-      "expect": {"solution.max_flow": 2100, "solution.cut_capacity": 2100}
+      "expect": {"solution.max_flow": 4275, "solution.cut_capacity": 4275, "metrics.cut_arcs": 2}
     },
     {
       "module": 4,
@@ -104,15 +114,16 @@
     {
       "module": 5,
       "algorithm": "voronoi_locate",
-      "data": "demo",
-      "data_note": "data/demo/estaciones.csv (nodos 7, 9, 14 del profesor)",
-      "input": "data/demo",
-      "params": {"lat": "19.29", "lon": "-99.655"},
+      "data": "real",
+      "data_note": "INEGI DENUE (data/denue/toluca_metepec): las 70 estaciones reales; punto de emergencia en el centro de Toluca (Plaza de los Mártires)",
+      "input": "data/denue/toluca_metepec",
+      "params": {"lat": "19.292534", "lon": "-99.6564747"},
       "result": [
         {"label": "estación", "path": "solution.station_id"},
+        {"label": "tipo", "path": "solution.station_type"},
         {"label": "distancia", "path": "solution.distance_m", "unit": "m"}
       ],
-      "expect": {"solution.station_id": "7", "solution.distance_m": 764.531658213}
+      "expect": {"solution.station_id": "8631634", "solution.distance_m": 701.6145895666584}
     },
     {
       "module": 5,
