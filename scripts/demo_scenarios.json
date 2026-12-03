@@ -105,15 +105,15 @@
     {
       "module": 5,
       "algorithm": "optimal_bst",
-      "data": "synthetic",
-      "data_note": "data/fixtures/colonias.csv",
-      "input": "data/fixtures",
+      "data": "real",
+      "data_note": "data/colonias/demo: 352 colonias de Toluca y Metepec (DENUE); frecuencia = establecimientos, proxy de demanda",
+      "input": "data/colonias/demo",
       "params": {},
       "result": [
         {"label": "comparaciones esperadas (óptimo)", "path": "metrics.optimal_cost"},
         {"label": "comparaciones esperadas (balanceado)", "path": "metrics.balanced_cost"}
       ],
-      "expect": {"metrics.optimal_cost": 2.125, "metrics.balanced_cost": 2.825}
+      "expect": {"metrics.optimal_cost": 5.027139197821078, "metrics.balanced_cost": 7.845043935021555}
     }
   ],
   "invalid_cases": [

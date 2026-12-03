@@ -214,3 +214,17 @@ Conteos de `data/tsp/hospitales_publicos_toluca/SOURCE.md`.
 | La red de demo no es fuertemente conexa | 9 360 de 9 543 nodos en la componente fuertemente conexa más grande; desde los otros 183 no se puede ir y volver a todo el resto respetando los sentidos (no se revisó la causa de cada uno) | los puntos se ajustan solo a nodos de esa componente, así toda pareja tiene ruta |
 | La matriz es asimétrica en todos los pares | 91 de 91 pares con ida distinta de la vuelta | `urban_os validate` lo advierte (válido por contrato); la cota del TSP no supone simetría y se verificó contra enumeración completa (13! rutas) |
 | El establecimiento puede quedar lejos de la calle | ajuste máximo 191.3 m (CLINICA DE CONSULTA EXTERNA LAZARO CARDENAS), mediana 27.1 m | la distancia de ajuste se reporta en `puntos.csv` y no se suma a la matriz |
+
+---
+
+## Colonias del DENUE (`data/colonias`)
+
+Conteos de `data/colonias/toluca_metepec/SOURCE.md` (DENUE 11_2026, Toluca y Metepec).
+
+| Hallazgo | Evidencia | Consecuencia |
+|---|---|---|
+| Mismo asentamiento escrito con y sin acentos | 26 grupos dentro del mismo municipio, p. ej. `SAN JERONIMO CHICAHUALCO` (1 203 establecimientos) y `SAN JERÓNIMO CHICAHUALCO` (3) en Metepec; `CUAUHTÉMOC` (332) y `CUAUHTEMOC` (7) en Toluca | se fusionan en la grafía con más establecimientos (decisión del equipo); la lista completa de los 26 grupos está en `SOURCE.md` |
+| Nombres de relleno | `NINGUNO`: 28 establecimientos en Toluca y 4 en Metepec; `2` (tipo `SECCION`): 4 en Toluca | se excluyen y se cuentan |
+| Nombres repetidos entre municipios | 26 nombres normalizados aparecen en Toluca y en Metepec (p. ej. `CENTRO`, `SAN SEBASTIAN`) | clave `Colonia (Municipio)` |
+| Un asentamiento con varios tipos | 244 nombres normalizados aparecen con más de un `TIPO_ASENT` (p. ej. `SANTIAGO MILTEPEC`: COLONIA, EJIDO, FRACCIONAMIENTO, MANZANA, PUEBLO) | se agrupan por nombre; los tipos quedan en `colonias_fuente.csv` |
+| Frecuencias muy desiguales | de 1 a 2 261 establecimientos (mediana 5) | el ABB óptimo se aleja del balanceado: en la demo, 5.03 comparaciones esperadas contra 7.85 |
