@@ -57,7 +57,7 @@ flowchart LR
     end
     subgraph P["Procesos"]
         P1["Mapear IDs a índices densos"]
-        P2["Lista de adyacencia propia (Core 1)<br/>True: 1 arco · False: 2 arcos<br/>(supuesto por confirmar)"]
+        P2["Lista de adyacencia propia (Core 1)<br/>True: 1 arco · False: 2 arcos<br/>(confirmado con el profesor)"]
         P3["Min-heap propio<br/>extraer mínimo · relajar aristas"]
         P4["Reconstruir ruta<br/>con predecesores"]
     end

@@ -5,10 +5,11 @@ infraestructura y evacuación, logística y sectorización sobre datos de una re
 vial urbana. Proyecto del equipo T3 para el reto **"Urban OS – Motor Algorítmico
 para una Smart City"** del curso **TC2038** (Tecnológico de Monterrey).
 
-> **Estado:** la infraestructura del repositorio está completa (ingesta, CLI,
-> registro, mediciones, exportación, pruebas, CI). Los módulos 2, 3 y 4 están
-> completos. El [checklist del equipo](#pendientes-para-el-equipo) muestra el
-> avance del módulo 5.
+> **Estado:** los 8 algoritmos de los módulos 2, 3, 4 y 5 están implementados,
+> integrados en el CLI y corren en la demo con datos reales: 8 de 8 (OpenStreetMap,
+> INEGI DENUE, catálogo IFRC/ICRC y DSLIB; DSLIB no se versiona, ver [Demo](#demo)).
+> 313 pruebas de `ctest`, todas pasan.
+> El [checklist del equipo](#pendientes-para-el-equipo) muestra lo que falta.
 
 > **Migración del repositorio (1 de diciembre de 2026).** El proyecto se movió de
 > [`retotc20382026/T3repository`](https://github.com/retotc20382026/T3repository) (privado, en una organización con plan
@@ -49,12 +50,12 @@ El equipo eligió la **Opción A: aplicación de consola en C++**.
 
 ## Módulos elegidos
 
-| Módulo | Algoritmos (nombre en el CLI) | Responsable | Estado |
-|---|---|---|---|
-| 2 – Ruteo de emergencias | `dijkstra`, `dag_shortest_path` | Vanessa Hermosillo (Core 1) | completo (`dijkstra`, `dag_shortest_path`) |
-| 3 – Infraestructura y evacuación | `kruskal`, `max_flow_edmonds_karp` | Vanessa Hermosillo (Core 1) | completo (`kruskal`, `max_flow_edmonds_karp`) |
-| 4 – Logística operativa | `knapsack_01`, `tsp_branch_and_bound` | Yael (Core 2) | completo (`knapsack_01`, `tsp_branch_and_bound`) |
-| 5 – Sectorización | `voronoi_locate`, `optimal_bst` | Yael (Core 2) | [Ver avance](#core-2--yael) |
+| Módulo | Algoritmos (nombre en el CLI) | Responsable | Estado | Datos reales en la demo |
+|---|---|---|---|---|
+| 2 – Ruteo de emergencias | `dijkstra`, `dag_shortest_path` | Vanessa Hermosillo (Core 1) | completo | red vial de OSM; proyecto de obra de DSLIB |
+| 3 – Infraestructura y evacuación | `kruskal`, `max_flow_edmonds_karp` | Vanessa Hermosillo (Core 1) | completo | red vial de OSM; OSM + capacidades HCM/MATSim |
+| 4 – Logística operativa | `knapsack_01`, `tsp_branch_and_bound` | Yael (Core 2) | completo | catálogo IFRC/ICRC; matriz por calle OSM + DENUE |
+| 5 – Sectorización | `voronoi_locate`, `optimal_bst` | Yael (Core 2) | completo | estaciones del DENUE; colonias del DENUE |
 
 El **Módulo 1 (procesamiento de cadenas) no se implementa**; por eso
 `traffic_logs.txt` no se usa ni se versiona.
@@ -68,8 +69,15 @@ complejidad del curso: polinomial en grafos (Dijkstra con min-heap
 O((V+E) log V), DAG O(V+E), Kruskal O(E log E), Edmonds-Karp O(V·E²)),
 pseudo-polinomial (mochila 0/1 O(n·W)), exponencial controlada con poda (TSP con
 ramificación y poda) y geometría y DP estructural (Voronoi por vecino más cercano
-y ABB óptimo de Gilbert y Moore O(n³)). Descartamos el Módulo 1 (cadenas) porque
-[TODO: motivo del equipo].
+y ABB óptimo de Gilbert y Moore O(n³)).
+
+Descartamos el Módulo 1 (cadenas) por tres razones: (1) sus algoritmos —Trie
+O(L) por consulta, KMP O(n + m), Manacher O(n)— son lineales o casi lineales y
+no aportan una clase de complejidad que los otros módulos no cubran; (2) su
+impacto es analítico (registros históricos y autocompletado), mientras que los
+otros cuatro toman decisiones operativas durante una emergencia; (3) requería
+una fuente de datos propia, mientras que M2, M3, M4 y M5 comparten la red vial
+de OpenStreetMap y el DENUE con una sola ingesta.
 
 ## Compilar y correr
 
@@ -300,27 +308,33 @@ Documentación:
 
 | Directorio | Contenido | Fuente | Versionado |
 |---|---|---|---|
-| `data/sample/` | `nodos.csv` (15 nodos), `calles.csv` (22 calles) | profesor del curso | sí (sin modificar) |
+| `data/sample/` | `nodos.csv` (15 nodos), `calles.csv` (22 calles) | profesor del curso | sí (sin modificar); pruebas unitarias |
 | `data/sample/traffic_logs.txt` | log de tráfico del Módulo 1 | profesor del curso | **no** (módulo descartado) |
+| `data/osm/toluca_metepec_demo/` | red vial: 9 543 nodos, 12 713 calles, 20 072 arcos de capacidad | © OpenStreetMap (ODbL), `scripts/data/osm_ingest.py`; capacidades HCM/MATSim | sí |
+| `data/denue/toluca_metepec/` | 70 estaciones de emergencia | INEGI DENUE, `scripts/data/denue_ingest.py` | sí |
+| `data/tsp/hospitales_publicos_toluca/` | matriz 14 × 14 por calle (bomberos de Toluca + 13 hospitales públicos) | OSM + DENUE, `scripts/data/tsp_matrix.py` (distancias de `urban_os run dijkstra`) | sí |
+| `data/colonias/` | 352 colonias (demo) y 937 (Toluca y Metepec) con frecuencia | INEGI DENUE, `scripts/data/colonias.py` | sí |
+| `data/suministros/` | 15 artículos con peso y personas cubiertas | catálogo IFRC/ICRC, `scripts/data/suministros.py` | sí |
+| `data/large/dslib/` | proyectos de obra C2025-27 y C2019-22 como DAG | DSLIB (Batselier y Vanhoucke 2015), `scripts/data/dslib_dag.py` | **no** (DSLIB no declara licencia) |
+| `data/large/toluca_metepec_estres/` | red vial de estrés (75 105 nodos) | OSM, `scripts/data/osm_ingest.py` | no (tamaño) |
 | `data/fixtures/` | suministros, matriz TSP, estaciones, colonias, capacidades, DAG | **sintéticos**, hechos por el equipo | sí; **no son evidencia** |
 | `data/demo/` | estaciones de demo derivadas de `nodos.csv` (nodos 7, 9, 14) | `scripts/data/make_demo_stations.py` (Data & QA) | sí |
-| `data/raw/` | descargas crudas | OpenStreetMap (ODbL), INEGI DENUE | no |
-| `data/large/` | datasets convertidos grandes | derivados de `data/raw/` con scripts | no |
+| `data/raw/` | descargas crudas | OpenStreetMap (ODbL), INEGI DENUE, DSLIB | no |
 
-Pendiente de Data & QA (Alberto Guillen): red vial completa (OSM),
-capacidades (OSM: carriles × capacidad por carril del HCM), DAG de dependencias
-de obras públicas, estaciones (demo derivada de `nodos.csv` y DENUE),
-suministros, matriz TSP y colonias con frecuencias. Ver
-[`docs/data-contracts.md`](docs/data-contracts.md#datos-que-debe-conseguir-data--qa).
+Suministros no tiene descarga cruda: `scripts/data/suministros.json` guarda, por ficha
+del catálogo IFRC/ICRC, la URL, el peso, las personas y la cita literal, y
+`scripts/data/suministros.py` genera `data/suministros/`. Fuentes, licencias y
+métodos de cada dataset: [`data/README.md`](data/README.md) y el `SOURCE.md` de
+cada carpeta.
 
 ## Resultados medidos
 
-_Pendiente con datos reales._ Las primeras mediciones de escalamiento (Dijkstra
-sobre datos **sintéticos** de 10³ a 10⁵ nodos, en Release, con hardware y
-compilador) están en la [sección 9.2 del reporte técnico](docs/reporte-tecnico.md#92-resultados).
-No son evidencia sobre la ciudad. Cuando existan corridas con datasets reales
-(OSM, DENUE), esta sección las resumirá desde `output/benchmarks.csv`, excluyendo
-las sintéticas.
+Los resultados con datos reales (red vial de OSM en dos tamaños, DSLIB, DENUE,
+matriz del TSP y catálogo IFRC/ICRC) están en la
+[sección 9.3 del reporte técnico](docs/reporte-tecnico.md#93-datos-reales) y en
+[`docs/stress-tests.md`](docs/stress-tests.md#campaña-con-datos-reales), con su
+hardware, compilador y comando. Las mediciones con datos **sintéticos** (sección 9.2)
+solo muestran el escalamiento: no son evidencia sobre la ciudad.
 
 ## Límites
 
@@ -330,9 +344,9 @@ Lo que **hoy** no hace o no está verificado:
   decididos (capacidades desde OSM con valores del HCM; DAG de dependencias de
   obras públicas), pero los datos reales aún no existen: hoy solo hay fixtures
   sintéticos.
-- **SUPUESTO pendiente de confirmar con el profesor:** `Es_Un_Sentido` `True` =
-  solo origen → destino, `False` = doble sentido. También es suposición el datum
-  WGS84 de las coordenadas.
+- `Es_Un_Sentido` (confirmado con el profesor): `True` = solo de Origen a Destino,
+  `False` = doble sentido. Sigue siendo suposición el datum WGS84 de las
+  coordenadas.
 - `voronoi_locate` usa una proyección equirectangular local en metros.
   Las distancias son aproximadas a escala de ciudad.
 - `timing` mide la llamada completa al algoritmo (construcción de estructuras +
@@ -378,12 +392,12 @@ nombres de rama siguen la convención de [`CONTRIBUTING.md`](CONTRIBUTING.md#ram
 
 - [ ] Diagramas EPS revisados — René Cano · rama por definir
 - [x] Al menos 2 módulos funcionando (Módulos 2 y 3) — Vanessa Hermosillo y Yael · ramas de sus algoritmos
-- [ ] Lectura dinámica de datasets sin hardcodear — todo el equipo · todas las ramas
-- [ ] Commits semánticos de todos los roles — todo el equipo · todas las ramas
+- [x] Lectura dinámica de datasets sin hardcodear — todo el equipo · todas las ramas
+- [x] Commits semánticos de todos los roles — todo el equipo · todas las ramas
 
 **Entrega final (semana 5)**
 
-- [ ] Los 4 módulos integrados en el CLI — René Cano · ramas de cada algoritmo
+- [x] Los 4 módulos integrados en el CLI — René Cano · ramas de cada algoritmo
 - [x] Pruebas de estrés con datasets masivos — Alberto Guillen · `data/stress-tests`
 - [ ] Reporte técnico en Markdown/Marp — René Cano y Alberto Guillen · rama por definir
 - [ ] Defensa individual de Big O — cada integrante · sin rama
@@ -392,9 +406,9 @@ nombres de rama siguen la convención de [`CONTRIBUTING.md`](CONTRIBUTING.md#ram
 
 - [x] Estructura base, CMake, CLI, contratos de datos y CI — René Cano · `chore/project-setup`
 - [x] Protección de main con checks requeridos (repo público `renecano/T3repository`) — René Cano · `chore/migrate-repo`
-- [ ] Validar con el equipo la justificación de módulos — René Cano · sin rama
-- [ ] Confirmar con el profesor el significado de `Es_Un_Sentido` — René Cano · sin rama
-- [ ] Integración final de los 8 algoritmos — René Cano · rama por definir
+- [x] Validar con el equipo la justificación de módulos — René Cano · sin rama
+- [x] Confirmar con el profesor el significado de `Es_Un_Sentido` — René Cano · sin rama
+- [x] Integración final de los 8 algoritmos — René Cano · `fix/demo-datos-reales`
 - [ ] Reporte técnico (con Data & QA) — René Cano y Alberto Guillen · rama por definir
 
 ### Core 1 — Vanessa Hermosillo

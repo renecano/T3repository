@@ -53,7 +53,8 @@ script en `scripts/` para que sea reproducible, y el resultado va a `data/large/
   DSLIB borra el release anterior cuando publica uno nuevo: si la URL deja de
   existir, hay que actualizar la etiqueta en el JSON y revisar las cifras.
 
-## Otros datos pendientes
+## Suministros (catálogo IFRC/ICRC)
 
-`suministros.csv` no tiene todavía una fuente pública integrada. Mientras tanto existen versiones
-**sintéticas** solo para pruebas en `data/fixtures/`.
+`suministros.csv` no tiene descarga cruda: `scripts/data/suministros.json` guarda, por ficha del
+catálogo, la URL, el peso, las personas y la cita literal, y `scripts/data/suministros.py` genera
+`data/suministros/`. Ver `data/README.md`.
