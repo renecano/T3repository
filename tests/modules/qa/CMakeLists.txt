@@ -104,8 +104,8 @@ foreach(colonias_set demo toluca_metepec)
     set_tests_properties(qa.data.colonias_${colonias_set}_valid PROPERTIES TIMEOUT 60)
 endforeach()
 
-# voronoi_locate sobre las estaciones de demo. Código 4 (stub) = Skipped; se activa
-# solo cuando Core 2 implemente el algoritmo.
+# voronoi_locate sobre las estaciones de demo. SKIP_RETURN_CODE 4 quedó de cuando era
+# stub; ya está implementado y la prueba corre siempre.
 add_test(NAME qa.run.voronoi_locate_demo
     COMMAND urban_os run voronoi_locate --input data/demo --param lat=19.29 --param lon=-99.655
         --repeat 2 --no-export
@@ -117,6 +117,7 @@ set_tests_properties(qa.run.voronoi_locate_demo PROPERTIES SKIP_RETURN_CODE 4 TI
 urban_add_test(urban_qa_tests
     cross_check_test.cpp
     naive_dijkstra_test.cpp
+    sectorization_cross_check_test.cpp
 )
 
 # Benchmark de Dijkstra con heap (motor) contra sin heap (naive_dijkstra.hpp, solo
