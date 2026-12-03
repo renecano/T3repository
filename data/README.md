@@ -335,3 +335,51 @@ nombres parecidos con otras diferencias (p. ej. `NIÑOS HEROES` y `NIÑOS HÉROE
 (PENSIONES)`) quedan separados. Los asentamientos sin establecimientos en el
 DENUE no aparecen.
 
+### DSLIB (camino crítico de obras) — `scripts/data/dslib_dag.py`
+
+`dag.csv` real para `dag_shortest_path` (`mode=critical`): proyectos de obra de
+la base empírica **DSLIB/PSLIB**. Cita: Batselier, J. y Vanhoucke, M. (2015),
+*Construction and evaluation framework for a real-life project database*,
+International Journal of Project Management 33(3), 697–710,
+[doi:10.1016/j.ijproman.2014.09.004](https://doi.org/10.1016/j.ijproman.2014.09.004).
+
+**No se versiona.** El repositorio de DSLIB no declara licencia: los Excel van a
+`data/raw/dslib/` y los derivados a `data/large/dslib/`, ambos ignorados por
+git. Se versionan el script, `dslib_projects.json`, las pruebas y esta cita.
+
+```sh
+python -I scripts/data/dslib_dag.py all     # descarga (~0.8 MB por rangos HTTP) y convierte
+```
+
+| Proyecto | Uso | Tareas | Filas de resumen | Aristas | Camino crítico |
+|---|---|---:|---:|---:|---:|
+| C2025-27 *Creación del pavimentado* | demo | 127 | 52 | 284 | 77 días laborables |
+| C2019-22 *BAM deelproject 1* | estrés | 1 419 | 214 | 3 489 | 443 días laborables |
+
+Cada carpeta trae `dag.csv`, `actividades.csv` (tarea → IDs de inicio y fin,
+nombre, WBS y duración) y `SOURCE.md`. Las reglas de conversión (FS, SS, FF, SF,
+desfases, filas de resumen, `INICIO` y `FIN`) están en
+[`docs/data-contracts.md`](../docs/data-contracts.md) (sección `dag`).
+
+**Demo.** `scripts/demo.py` usa C2025-27 si existe
+`data/large/dslib/C2025-27/dag.csv` y el fixture sintético si no, y dice cuál usó
+(en CI no se descarga DSLIB, así que la demo usa el fixture).
+
+**Verificación** (2 de diciembre de 2026):
+
+- El motor (`dag_shortest_path`, `mode=critical`) da 77 y 443 días, igual que el
+  camino más largo que calcula el script por su cuenta.
+- Revisión de integración contra el baseline de DSLIB, que traen los mismos
+  Excel: en C2025-27 el baseline cumple todas las relaciones y ninguna tarea
+  empieza antes de su inicio más temprano del CPM. El baseline dura 90 días y el
+  CPM 77; los 13 días de diferencia no vienen de las precedencias (DSLIB marca
+  este proyecto como *Resource Feasible*: su baseline respeta recursos).
+- `qa.data.dslib_dag_unit` (ctest): Excel sintéticos con las cuatro relaciones,
+  desfases en `w`, `d` y `h`, relaciones repetidas y cada error; el motor contra
+  un camino crítico calculado a mano (14.5 días), y, si DSLIB está descargado,
+  los dos proyectos reales contra las cifras de esta tabla.
+
+**Límites.** Proyectos de Bélgica y Latinoamérica, no de Toluca. El CPM no
+incluye recursos, calendarios ni restricciones de fecha. La descarga depende de
+que el release `DSLIB_v3.4` siga publicado.
+

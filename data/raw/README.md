@@ -37,15 +37,23 @@ script en `scripts/` para que sea reproducible, y el resultado va a `data/large/
   [`data/README.md`](../README.md#inegi-denue--scriptsdatadenue_ingestpy)). El
   CSV viene en Latin-1 y el script lo convierte a UTF-8.
 
-## Obras públicas (dependencias → `dag.csv`)
+## DSLIB (proyectos de obra → `dag.csv`)
 
-- Tabla original (tarea, duración en días, predecesoras): se guarda aquí tal
-  como se obtenga, con su fuente.
-- Un script de `scripts/` la convierte a aristas según la regla de
-  `docs/data-contracts.md` (inicio/fin de cada tarea, `INICIO` y `FIN`).
+- **Fuente:** base empírica DSLIB/PSLIB de proyectos reales,
+  [repositorio en GitHub](https://github.com/MarioVanhoucke/DSLIB-Dynamic-Scheduling-Empirical-Project-Library),
+  release `DSLIB_v3.4`. Cita obligatoria según su README: Batselier, J. y
+  Vanhoucke, M. (2015), International Journal of Project Management 33(3),
+  697–710, doi:10.1016/j.ijproman.2014.09.004.
+- **Licencia:** el repositorio **no declara licencia**. Por eso no se versiona
+  nada de DSLIB, ni los derivados.
+- **Descarga:** `python -I scripts/data/dslib_dag.py download` lee el zip del
+  release por rangos HTTP y guarda solo los Excel de los proyectos de
+  `scripts/data/dslib_projects.json` en `data/raw/dslib/DSLIB_v3.4/`, con
+  `download.json` (URL, fecha, bytes y SHA-256). Son unos 0.8 MB de 137 MB.
+  DSLIB borra el release anterior cuando publica uno nuevo: si la URL deja de
+  existir, hay que actualizar la etiqueta en el JSON y revisar las cifras.
 
 ## Otros datos pendientes
 
-`suministros.csv`, `matriz_tsp.csv` y `colonias.csv` (con frecuencias) no tienen
-una fuente pública definida todavía. Mientras tanto existen versiones
+`suministros.csv` no tiene todavía una fuente pública integrada. Mientras tanto existen versiones
 **sintéticas** solo para pruebas en `data/fixtures/`.

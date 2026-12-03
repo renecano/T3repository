@@ -182,7 +182,7 @@ menos de 50 m).
 El fixture `data/fixtures/capacidades.csv` es **sintético** y **no** sigue este
 método: solo existe para pruebas.
 
-### `dag` → `dag.csv` · fuente: **dependencias de obras públicas (Data & QA)**
+### `dag` → `dag.csv` · fuente: **DSLIB, proyectos reales de obra** (`scripts/data/dslib_dag.py`; no se versiona)
 
 Grafo dirigido acíclico ponderado para `dag_shortest_path`. `calles.csv` tiene
 ciclos, así que no sirve (ver `docs/data-findings.md`).
@@ -226,6 +226,48 @@ documenta este requisito, y las pruebas del algoritmo deben incluir un caso con 
 
 El fixture `data/fixtures/dag.csv` es **sintético** y genérico (7 vértices); no
 proviene de una tabla de obras.
+
+**Dataset real: DSLIB.** Proyectos reales de la base empírica DSLIB/PSLIB:
+Batselier, J. y Vanhoucke, M. (2015), *Construction and evaluation framework for
+a real-life project database*, International Journal of Project Management
+33(3), 697–710, [doi:10.1016/j.ijproman.2014.09.004](https://doi.org/10.1016/j.ijproman.2014.09.004).
+El [repositorio](https://github.com/MarioVanhoucke/DSLIB-Dynamic-Scheduling-Empirical-Project-Library)
+**no declara licencia**, así que **no se versionan** ni los Excel ni el
+`dag.csv` derivado: `scripts/data/dslib_dag.py download` baja solo los Excel
+necesarios a `data/raw/dslib/` y `build` escribe `data/large/dslib/<código>/`
+(ambos ignorados por git). Se versionan el script, sus pruebas y esta cita.
+
+| Proyecto | Uso | Tareas | Relaciones | Camino crítico |
+|---|---|---:|---|---:|
+| C2025-27 *Creación del pavimentado* (obra vial, en español) | demo | 127 | FS 109, SS 2 | 77 días |
+| C2019-22 *BAM deelproject 1* (obra civil) | estrés | 1 419 | FS 1 369, SS 123, FF 37, SF 4; 143 con desfase | 443 días |
+
+**Reglas de conversión de DSLIB** (decisión del equipo; generalizan la tabla
+anterior a las cuatro relaciones de precedencia):
+
+| DSLIB (hoja *Baseline Schedule*) | Aristas en `dag.csv` |
+|---|---|
+| tarea `T` (ID de DSLIB) con duración `d` | `2T → 2T+1` con `Peso = d` |
+| `P` FS `T` (fin a inicio; `"5"` sin tipo es FS) | `fin(P) → inicio(T)` |
+| `P` SS `T` (inicio a inicio) | `inicio(P) → inicio(T)` |
+| `P` FF `T` (fin a fin) | `fin(P) → fin(T)` |
+| `P` SF `T` (inicio a fin) | `inicio(P) → fin(T)` |
+| desfase `+L` (p. ej. `12FS+1w 2d`) | `Peso = L` en la arista de la relación (sin desfase, 0) |
+| dos relaciones entre los mismos eventos | una arista con el mayor peso (es la restricción que manda en el camino más largo) |
+| inicio sin aristas de entrada / fin sin aristas de salida | `INICIO (0) → inicio(T)` / `fin(T) → FIN (1)`, peso 0 |
+| fila de resumen (su WBS tiene hijas, p. ej. `1.2` si existe `1.2.1`) | no es tarea: se omite aunque traiga duración |
+
+- **Unidades:** días laborables. DSLIB escribe `d`, `w` y `h`; el script usa
+  `1w = 5d` y `1d = 8h`, verificados en los propios archivos (ver
+  `docs/data-findings.md`).
+- **Pesos cero y negativos:** el contrato ya admite ceros (hitos y relaciones
+  sin desfase). Los desfases negativos darían pesos negativos, que `mode=critical`
+  rechaza: el script se detiene con un error si encuentra uno. Los dos proyectos
+  elegidos no tienen ninguno.
+- **Límite:** son proyectos de Bélgica (C2019-22) y de Latinoamérica (C2025-27),
+  no de Toluca. El camino crítico es de precedencias (CPM): no incluye recursos,
+  calendarios ni restricciones de fecha, así que es una cota inferior de la
+  duración del baseline de DSLIB (77 contra 90 días en C2025-27).
 
 ### `supplies` → `suministros.csv` · fuente: **pendiente (Data & QA)**
 
@@ -367,7 +409,7 @@ ese orden porque es el que aplica `optimal_bst` al comparar claves.
 |---|---|---|---|
 | `nodos.csv`, `calles.csv` | M2, M3 | OpenStreetMap (Overpass) → `scripts/data/osm_ingest.py` | **listo**: demo versionada en `data/osm/toluca_metepec_demo/`; estrés en `data/large/toluca_metepec_estres/` (se regenera) |
 | `capacidades.csv` | `max_flow_edmonds_karp` | OSM: carriles × capacidad por carril por tipo de vía (HCM vía FHWA; valores por defecto de modelación de MATSim y Zilske et al. 2011) | **listo**: mismo script y mismas carpetas |
-| `dag.csv` | `dag_shortest_path` | tabla de obras públicas (tarea, duración, predecesoras) → aristas | modelo decidido; datos pendientes |
+| `dag.csv` | `dag_shortest_path` | DSLIB (Batselier y Vanhoucke 2015): obra vial C2025-27 (demo) y BAM deelproject 1 (estrés) | **listo, sin versionar** (el repo de DSLIB no tiene licencia): `scripts/data/dslib_dag.py` → `data/large/dslib/` |
 | `estaciones.csv` (demo) | `voronoi_locate` | derivado de `data/sample/nodos.csv` (nodos 7, 9, 14) | **listo**: `scripts/data/make_demo_stations.py` → `data/demo/` |
 | `estaciones.csv` (real) | `voronoi_locate` | INEGI DENUE 11/2026 (hospitales, ambulancias y bomberos de Toluca y Metepec) | **listo**: `scripts/data/denue_ingest.py` → `data/denue/toluca_metepec/` (70 estaciones) |
 | `suministros.csv` | `knapsack_01` | catálogo citable de insumos de emergencia | pendiente |

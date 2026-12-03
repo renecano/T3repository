@@ -491,7 +491,7 @@ Fuente: `output/benchmarks.csv`, 3 filas de `dijkstra` con `synthetic=true` (`ti
 ### 10.1 Supuestos de datos
 
 - **`Es_Un_Sentido`:** `True` = solo Origen → Destino; `False` = doble sentido. Pendiente de confirmar con el profesor.
-- **DAG:** se modela como dependencias de obras públicas en formato de aristas (actividad en la arista, peso = duración en días).
+- **DAG:** se modela como dependencias de obras públicas en formato de aristas (actividad en la arista, peso = duración en días laborables). Datos reales: proyectos de DSLIB (Batselier y Vanhoucke 2015, doi:10.1016/j.ijproman.2014.09.004), de Bélgica y Latinoamérica, no de Toluca; no se versionan porque el repositorio de DSLIB no declara licencia.
 - **Capacidades de flujo:** carriles de OSM × capacidad por carril del HCM según el tipo de vía, con valores por defecto si falta el número de carriles.
 - **Voronoi:** latitud/longitud se proyectan a metros antes de calcular distancias euclidianas.
 - **Colonias:** la frecuencia de cada colonia es el número de establecimientos del DENUE en ella. Es un proxy de demanda, no incidentes ni búsquedas reales: no encontramos una fuente pública con esos datos por colonia para Toluca.
