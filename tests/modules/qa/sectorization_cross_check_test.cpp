@@ -226,7 +226,9 @@ void expect_optimal_bst(std::vector<ColonyRecord> colonies) {
     double tree_cost = 0.0;
     walk(*out->solution.find("tree"), 1, colonies, in_order, tree_cost);
     EXPECT_EQ(in_order, sorted_names);
-    if (total > 0) EXPECT_NEAR(tree_cost / total, optimal, tolerance);
+    if (total > 0) {
+        EXPECT_NEAR(tree_cost / total, optimal, tolerance);
+    }
 }
 
 // 300 instancias de 1 a 9 colonias (hasta 4 862 árboles), frecuencias enteras o en
