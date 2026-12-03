@@ -239,7 +239,7 @@ proviene de una tabla de obras.
 Parámetro asociado: `capacity` (entero, kg). Fixture sintético:
 `data/fixtures/suministros.csv`.
 
-### `tsp_matrix` → `matriz_tsp.csv` · fuente: **pendiente (Data & QA)**
+### `tsp_matrix` → `matriz_tsp.csv` · fuente: **OSM + INEGI DENUE** (`scripts/data/tsp_matrix.py`)
 
 Matriz cuadrada de distancias. Primera columna = etiqueta de la fila; el
 encabezado repite las etiquetas en el mismo orden:
@@ -262,6 +262,19 @@ El reto pide **10 a 15 puntos**. Ese rango lo valida el algoritmo, no el
 cargador, para que la estructura sirva con otros tamaños en pruebas. El
 recorrido inicia en la primera etiqueta. Fixture sintético:
 `data/fixtures/matriz_tsp.csv` (10 × 10).
+
+**Dataset real** (`data/tsp/hospitales_publicos_toluca/`, ODbL): recorrido de
+abasto que sale de la Coordinación Municipal de Protección Civil y Bomberos de
+Toluca (DENUE 2498804) y visita los 13 hospitales públicos (SCIAN 622112 y
+622312) del área de la demo de OSM. Etiquetas = `ID` del DENUE; `puntos.csv`
+trae nombre, clase, nodo de OSM y distancia de ajuste de cada una.
+
+| Paso | Regla |
+|---|---|
+| Puntos | el origen (primera etiqueta) y las estaciones de `data/denue` de las clases elegidas dentro del rectángulo de la red; orden por `ID` (`scripts/data/tsp_points.json`) |
+| Ajuste a la red | nodo más cercano (haversine) de la **componente fuertemente conexa** más grande de la red dirigida, para que toda pareja tenga ruta; la distancia de ajuste no se suma |
+| Distancia | Dijkstra del nodo de `i` al de `j` sobre `calles.csv` respetando `Es_Un_Sentido`, en metros con 2 decimales |
+| Simetría | no se fuerza: `d(i, j)` y `d(j, i)` difieren por las calles de un sentido (91 de 91 pares en el dataset real) |
 
 ### `stations` → `estaciones.csv` · fuente: **nodos.csv (demo) / INEGI DENUE (real)**
 
@@ -326,7 +339,7 @@ Advertencia si todas las frecuencias son 0. Fixture sintético:
 | `estaciones.csv` (demo) | `voronoi_locate` | derivado de `data/sample/nodos.csv` (nodos 7, 9, 14) | **listo**: `scripts/data/make_demo_stations.py` → `data/demo/` |
 | `estaciones.csv` (real) | `voronoi_locate` | INEGI DENUE 11/2026 (hospitales, ambulancias y bomberos de Toluca y Metepec) | **listo**: `scripts/data/denue_ingest.py` → `data/denue/toluca_metepec/` (70 estaciones) |
 | `suministros.csv` | `knapsack_01` | catálogo citable de insumos de emergencia | pendiente |
-| `matriz_tsp.csv` | `tsp_branch_and_bound` | distancias reales (p. ej. Dijkstra sobre OSM entre 10–15 puntos) | pendiente |
+| `matriz_tsp.csv` | `tsp_branch_and_bound` | Dijkstra sobre la red de OSM entre 14 puntos del DENUE (bomberos de Toluca + 13 hospitales públicos) | **listo**: `scripts/data/tsp_matrix.py` → `data/tsp/hospitales_publicos_toluca/` |
 | `colonias.csv` | `optimal_bst` | catálogo de colonias + frecuencias citables | pendiente |
 
 Responsable de todos estos datos: Alberto Guillen (Data & QA Engineer).

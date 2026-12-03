@@ -39,6 +39,14 @@ if(Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/denue_ingest_test.py"
             --urban-os "$<TARGET_FILE:urban_os>")
     set_tests_properties(qa.data.denue_ingest_unit PROPERTIES TIMEOUT 120)
+
+    # scripts/data/tsp_matrix.py: red sintética escrita a mano, regeneración idéntica de
+    # data/tsp, cada par igual a `urban_os run dijkstra` y el TSP igual al óptimo exacto
+    # (Held–Karp con 14 puntos; fuerza bruta con un recorte de 10).
+    add_test(NAME qa.data.tsp_matrix_unit
+        COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/tsp_matrix_test.py"
+            --urban-os "$<TARGET_FILE:urban_os>")
+    set_tests_properties(qa.data.tsp_matrix_unit PROPERTIES TIMEOUT 600)
 else()
     message(STATUS "Python 3 no encontrado: se omiten las pruebas qa.data.*")
 endif()
@@ -59,6 +67,12 @@ add_test(NAME qa.run.voronoi_locate_denue
         --param lon=-99.6569 --repeat 2 --no-export
     WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
 set_tests_properties(qa.run.voronoi_locate_denue PROPERTIES TIMEOUT 60)
+
+# Matriz del TSP real (data/tsp/): contrato.
+add_test(NAME qa.data.tsp_matrix_valid
+    COMMAND urban_os validate --input data/tsp/hospitales_publicos_toluca
+    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+set_tests_properties(qa.data.tsp_matrix_valid PROPERTIES TIMEOUT 60)
 
 # voronoi_locate sobre las estaciones de demo. Código 4 (stub) = Skipped; se activa
 # solo cuando Core 2 implemente el algoritmo.

@@ -13,6 +13,7 @@ de dónde sale cada dataset, cómo se reproduce y qué limpieza se le aplicó.
 | `demo/` | estaciones de demo derivadas de `sample/nodos.csv` | sí (derivado) | sí |
 | `osm/` | red vial real de OpenStreetMap, tamaño de demo (ODbL) | sí (`SOURCE.md`) | sí |
 | `denue/` | estaciones de emergencia reales del DENUE de INEGI | sí (`SOURCE.md`) | sí |
+| `tsp/` | matriz del TSP con distancias reales por calle entre puntos del DENUE (ODbL) | sí (`SOURCE.md`) | sí |
 | `raw/` | descargas crudas (OSM, DENUE) | — | no |
 | `large/` | datasets convertidos grandes y sintéticos de estrés | según su `SOURCE.md` / `SYNTHETIC.md` | no |
 
@@ -242,3 +243,45 @@ máximo 191 m.
   PRIVADO SIN NOMBRE”).
 - Ver los hallazgos de la edición en `docs/data-findings.md` (codificación y
   edición del SCIAN).
+
+### Matriz del TSP — `scripts/data/tsp_matrix.py`
+
+Recorrido de abasto real para `tsp_branch_and_bound`: sale de la Coordinación
+Municipal de Protección Civil y Bomberos de Toluca (DENUE 2498804) y visita los
+**13 hospitales públicos** (SCIAN 622112 y 622312) que caen dentro del área de la
+red de demo de OSM. La regla de selección está en `scripts/data/tsp_points.json`;
+no se eligió ningún punto a mano.
+
+```sh
+python -I scripts/data/tsp_matrix.py --check-engine   # lee data/osm y data/denue; no descarga nada
+```
+
+Salida en `data/tsp/hospitales_publicos_toluca/` (versionada, **ODbL 1.0** por
+derivar de OSM; los puntos son del DENUE de INEGI): `matriz_tsp.csv` (14 × 14,
+metros), `puntos.csv` (etiqueta → nombre, clase, coordenadas, nodo de OSM y
+distancia de ajuste) y `SOURCE.md`.
+
+**Método.** Cada punto se ajusta al nodo más cercano de la componente
+fuertemente conexa más grande de la red dirigida (9 360 de 9 543 nodos), para
+que toda pareja tenga ruta; el ajuste máximo es 191.3 m y no se suma a la
+distancia. Después, Dijkstra desde cada punto respetando los sentidos.
+
+**Verificación** (2 de diciembre de 2026):
+
+- `--check-engine`: los 182 pares son iguales a `urban_os run dijkstra` sobre la
+  misma red (diferencia máxima 0.0000 m).
+- La matriz es asimétrica en los 91 pares (calles de un sentido). La cota del
+  TSP solo usa arcos de salida, sin suponer simetría, y se comprobó contra
+  enumeración completa: las 6 227 020 800 rutas con el origen fijo (programa
+  C++ aparte, 74 s) dan 32 587.19 m y la misma ruta que `tsp_branch_and_bound`
+  (5 259 194 nodos explorados, 4 281 875 ramas podadas); con un recorte de 10
+  puntos, las 362 880 rutas también coinciden (29 882.63 m).
+- `qa.data.tsp_matrix_unit` (ctest) repite en cada corrida: red sintética con
+  valores calculados a mano, regeneración idéntica de los archivos versionados,
+  los 182 pares contra el motor, el óptimo de 14 puntos contra Held–Karp y el
+  de 10 contra fuerza bruta.
+
+**Límites.** Es distancia por calle, no tiempo: no considera velocidad,
+semáforos ni tráfico. Solo entran los hospitales públicos del rectángulo de la
+demo (no todo el municipio), y el ajuste al nodo deja fuera los últimos metros
+(hasta 191.3 m) entre el establecimiento y la calle.

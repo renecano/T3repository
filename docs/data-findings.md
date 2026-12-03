@@ -202,3 +202,15 @@ Edición 11_2026 del Estado de México (`metadatos_denue.txt`: *Modified*
 | Tres negocios con “bomber” en el nombre son de otra clase | lencería, cerveza y acceso a computadoras | la regla exige clase **y** nombre, así que no entran |
 | Sin hospitales psiquiátricos | 0 filas de 622211 y 622212 en los dos municipios | el tipo `hospital` solo trae generales y de otras especialidades |
 | Coordenadas válidas y sobre la red | 70 de 70; a 32 m (mediana) y 191 m (máximo) del nodo más cercano de la red de OSM de estrés | se pueden usar con `voronoi_locate` y, más adelante, unir a la red vial |
+
+---
+
+## Matriz del TSP real (`data/tsp-matrix`)
+
+Conteos de `data/tsp/hospitales_publicos_toluca/SOURCE.md`.
+
+| Hallazgo | Evidencia | Consecuencia |
+|---|---|---|
+| La red de demo no es fuertemente conexa | 9 360 de 9 543 nodos en la componente fuertemente conexa más grande; desde los otros 183 no se puede ir y volver a todo el resto respetando los sentidos (no se revisó la causa de cada uno) | los puntos se ajustan solo a nodos de esa componente, así toda pareja tiene ruta |
+| La matriz es asimétrica en todos los pares | 91 de 91 pares con ida distinta de la vuelta | `urban_os validate` lo advierte (válido por contrato); la cota del TSP no supone simetría y se verificó contra enumeración completa (13! rutas) |
+| El establecimiento puede quedar lejos de la calle | ajuste máximo 191.3 m (CLINICA DE CONSULTA EXTERNA LAZARO CARDENAS), mediana 27.1 m | la distancia de ajuste se reporta en `puntos.csv` y no se suma a la matriz |

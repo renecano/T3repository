@@ -10,6 +10,7 @@ Python. Solo usan la biblioteca estándar de Python 3.
 | `demo.py` | Demo de integración: corre `urban_os` con los escenarios de `demo_scenarios.json` (algoritmos + casos inválidos). `--check` es la prueba `demo.integration_check` de `ctest`. Ver la sección *Demo* del README. |
 | `data/osm_ingest.py` | Red vial de OpenStreetMap: descarga de Overpass un rectángulo (`osm_areas.json` o `--bbox`), construye el grafo de intersecciones y escribe `nodos.csv`, `calles.csv`, `capacidades.csv` (tabla `osm_capacity_table.json`) y `SOURCE.md`; termina con `urban_os validate`. Ver `data/README.md`. |
 | `data/denue_ingest.py` | Estaciones de emergencia del DENUE de INEGI: lee los zip de la descarga masiva (Latin-1) por streaming, elige hospitales, ambulancias y bomberos de Toluca y Metepec (`denue_stations.json`) y escribe `estaciones.csv` en UTF-8 con su `SOURCE.md`; termina con `urban_os validate`. Ver `data/README.md`. |
+| `data/tsp_matrix.py` | Matriz del TSP real: puntos del DENUE (`tsp_points.json`) ajustados a la componente fuertemente conexa de la red de OSM y Dijkstra dirigido entre todos; `--check-engine` compara cada par con `urban_os run dijkstra`. Ver `data/README.md`. |
 | `bench.py` | Pruebas de estrés (Data & QA): compila en Release, genera datos sintéticos, mide cada algoritmo y grafica. Resultados en `docs/stress-tests.md`. **Única excepción a la biblioteca estándar:** usa matplotlib solo para las gráficas. `--no-plots` (lo que corre la prueba `qa.bench.smoke`) no lo necesita. |
 
 ## Benchmarks (Data & QA)
