@@ -27,13 +27,14 @@ Recorrido de abasto que sale de la Coordinación Municipal de Protección Civil 
 2. Cada punto se ajusta al nodo más cercano (haversine) de la componente fuertemente conexa más
    grande de la red dirigida, para que toda pareja tenga ruta. `puntos.csv` trae el nodo y la
    distancia de ajuste, que **no** se suma a la matriz.
-3. `d(i, j)` = Dijkstra del nodo de `i` al de `j` respetando los sentidos (metros, 2 decimales).
+3. `d(i, j)` = `urban_os run dijkstra` (el Dijkstra en C++ del motor) del nodo de `i` al de `j`
+   sobre la misma red, respetando los sentidos (metros, 2 decimales): una corrida por par.
    La matriz no es simétrica: las calles de un sentido cambian la ida y la vuelta.
 
 ## Generación
 
-- Comando: `python -I scripts/data/tsp_matrix.py --check-engine --urban-os build/release/bin/urban_os.exe`
-- Script: commit base `5d11b59`, SHA-256 de `tsp_matrix.py` `ae35853c4f142dc5`, de `tsp_points.json` `1d8b7650135c4b92`
+- Comando: `python -I scripts/data/tsp_matrix.py --urban-os build/release/bin/urban_os.exe`
+- Script: commit base `d1a13ef`, SHA-256 de `tsp_matrix.py` `b13e55592102c93a`, de `tsp_points.json` `1d8b7650135c4b92`
 
 ## Conteos
 
@@ -46,5 +47,4 @@ Recorrido de abasto que sale de la Coordinación Municipal de Protección Civil 
 | pares con ida distinta de la vuelta | 91 de 91 |
 | distancia mínima fuera de la diagonal (m) | 191.14 |
 | distancia máxima (m) | 9938.82 |
-
-Verificación con el motor (`--check-engine`): 182 pares iguales a `urban_os run dijkstra`, diferencia máxima 0.0000 m.
+| corridas de `urban_os run dijkstra` | 182 |

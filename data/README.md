@@ -255,7 +255,7 @@ red de demo de OSM. La regla de selección está en `scripts/data/tsp_points.jso
 no se eligió ningún punto a mano.
 
 ```sh
-python -I scripts/data/tsp_matrix.py --check-engine   # lee data/osm y data/denue; no descarga nada
+python -I scripts/data/tsp_matrix.py   # lee data/osm y data/denue; necesita el motor compilado (urban_os)
 ```
 
 Salida en `data/tsp/hospitales_publicos_toluca/` (versionada, **ODbL 1.0** por
@@ -266,12 +266,15 @@ distancia de ajuste) y `SOURCE.md`.
 **Método.** Cada punto se ajusta al nodo más cercano de la componente
 fuertemente conexa más grande de la red dirigida (9 360 de 9 543 nodos), para
 que toda pareja tenga ruta; el ajuste máximo es 191.3 m y no se suma a la
-distancia. Después, Dijkstra desde cada punto respetando los sentidos.
+distancia. Después, cada distancia la calcula el motor: `urban_os run dijkstra` (el
+Dijkstra en C++ del Módulo 2) entre cada pareja de nodos, respetando los sentidos
+(182 corridas). El script no tiene un Dijkstra propio.
 
 **Verificación** (2 de diciembre de 2026):
 
-- `--check-engine`: los 182 pares son iguales a `urban_os run dijkstra` sobre la
-  misma red (diferencia máxima 0.0000 m).
+- Las distancias salen del motor, así que no hace falta compararlas con él. La
+  matriz regenerada así el 3 de diciembre es idéntica, byte a byte, a la que se
+  calculó antes con un Dijkstra en Python y se comparó par a par con el motor.
 - La matriz es asimétrica en los 91 pares (calles de un sentido). La cota del
   TSP solo usa arcos de salida, sin suponer simetría, y se comprobó contra
   enumeración completa: las 6 227 020 800 rutas con el origen fijo (programa
