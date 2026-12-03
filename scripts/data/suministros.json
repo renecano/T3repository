@@ -1,0 +1,374 @@
+{
+  "_comentario": "Fichas del Emergency Items Catalogue de IFRC/ICRC que dicen explícitamente cuántas personas cubre una unidad. Cada 'cita' es texto literal de la ficha en 'url'. Solo artículos de 1 000 kg o menos (peso_max_kg). Lo lee scripts/data/suministros.py; editar aquí y regenerar.",
+  "fuente": "IFRC/ICRC Emergency Items Catalogue (Standard Products Catalogue)",
+  "sitio": "https://itemscatalogue.redcross.int/",
+  "licencia_url": "https://itemscatalogue.redcross.int/legal.aspx",
+  "licencia_cita": "all Standard Products Catalogue content (including item specifications and item codes) may be copied and distributed freely. However, in case of any modification to the Standard Products Catalogue content, such replication and attribution to the Red Cross and Red Crescent is prohibited.",
+  "fecha_consulta": "2026-12-03",
+  "vehiculos": [
+    {
+      "codigo": "TTOY079H01",
+      "descripcion": "Toyota Land Cruiser HZJ79 pick-up",
+      "capacidad_kg": 1000,
+      "cita": "Payload: recommended max. 1000kg",
+      "ficha_actualizada": "2021-03-17",
+      "url": "https://itemscatalogue.redcross.int/support--5/vehicles-and-consumables--28/cars--16/toyota-land-cruiser-hzj79-pick-up--TTOY079H01.aspx"
+    },
+    {
+      "codigo": "TMISTRUC01",
+      "descripcion": "TRUCK, 4X4 heavy duty, diesel, max.payload 8tons",
+      "capacidad_kg": 8000,
+      "cita": "TRUCK, 4X4 heavy duty, diesel, max.payload 8tons",
+      "ficha_actualizada": "2021-03-17",
+      "url": "https://itemscatalogue.redcross.int/support--5/vehicles-and-consumables--28/trucks--116/truck-4x4-up-to-8-tons-load--TMISTRUC01.aspx"
+    },
+    {
+      "codigo": "TMISTRUC02",
+      "descripcion": "TRUCK, 6X4 heavy duty, diesel, max.payload 16tons",
+      "capacidad_kg": 16000,
+      "cita": "TRUCK, 6X4 heavy duty, diesel, max.payload 16tons",
+      "ficha_actualizada": "2018-12-31",
+      "url": "https://itemscatalogue.redcross.int/support--5/vehicles-and-consumables--28/trucks--116/truck-6x4-up-to-16-tons-load--TMISTRUC02.aspx"
+    }
+  ],
+  "articulos": [
+    {
+      "codigo": "KRELCOOSETA",
+      "descripcion": "KITCHEN SET familly of 5 persons, type \"A\"",
+      "peso_envio_kg": 5.0,
+      "personas": 5,
+      "cita": "Cooking and serving utensils for 5 people",
+      "ficha_actualizada": "2022-02-28",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KRELCOOSETA"
+    },
+    {
+      "codigo": "KRELCOOSETB",
+      "descripcion": "KITCHEN SET familly of 5 persons, type \"B\"",
+      "peso_envio_kg": 5.0,
+      "personas": 5,
+      "cita": "Cooking and serving utensils for 5 people",
+      "ficha_actualizada": "2022-02-28",
+      "url": "https://itemscatalogue.redcross.int/relief--4/household--8/household-equipment-kits-and-sets--53/kitchen-set-type-b--KRELCOOSETB.aspx"
+    },
+    {
+      "codigo": "KRELHYPA05P",
+      "descripcion": "HYGIENIC PARCEL for 5 persons/1 month",
+      "peso_envio_kg": 8.1,
+      "personas": 5,
+      "cita": "HYGIENIC PARCEL for 5 persons/1 month",
+      "ficha_actualizada": "2022-06-01",
+      "url": "https://itemscatalogue.redcross.int/wash--6/hygiene--9/hygiene-products--54/hygiene-parcel--HHYGPERS10.aspx"
+    },
+    {
+      "codigo": "HSHETENTF18",
+      "descripcion": "TENT, FAMILY, geodesic 18m2, double fly",
+      "peso_envio_kg": 48.0,
+      "personas": 5,
+      "cita": "for a family of five persons",
+      "ficha_actualizada": "2025-03-12",
+      "url": "https://itemscatalogue.redcross.int/relief--4/shelter-and-construction-materials--23/family-tents-tarpaulins-accessories--38/family-tent-geodesic--HSHETENT11.aspx"
+    },
+    {
+      "codigo": "HSHETENTF19F",
+      "descripcion": "TENT, FRAMED, FAMILY, 19m², double fold, connectable by two",
+      "peso_envio_kg": 78.0,
+      "personas": 5,
+      "cita": "Frame tent for a family of 5 persons",
+      "ficha_actualizada": "2019-03-18",
+      "url": "https://itemscatalogue.redcross.int/relief--4/shelter-and-construction-materials--23/family-tents-tarpaulins-accessories--38/family-tent-ridge-framed-connectable--HSHETENT07.aspx"
+    },
+    {
+      "codigo": "HHEASTOHWHC2",
+      "descripcion": "STOVE/HEATER, wood/coal burner, 'REDI CAL C2', + cook.pot",
+      "peso_envio_kg": 35.0,
+      "personas": 20,
+      "cita": "cook for up to 20 persons at the same time",
+      "ficha_actualizada": "2019-03-18",
+      "url": "https://itemscatalogue.redcross.int/relief--4/household--8/stoves-and-heaters--108/stove-firewood-heating-and-cooking--HHEASTOH01.aspx"
+    },
+    {
+      "codigo": "KRELCOOSKITF",
+      "descripcion": "KIT, KITCHEN, feeding center, 500 children",
+      "peso_envio_kg": 610.0,
+      "personas": 500,
+      "cita": "feeding center, 500 children",
+      "ficha_actualizada": "2019-03-18",
+      "url": "https://itemscatalogue.redcross.int/emergency-preparedness--3/health-kits-and-sets--7/kitchen-and-feeding-center-kits--64/kitchen-and-feeding-center-kits--KRELCOOSKITC.aspx"
+    },
+    {
+      "codigo": "KMEDKIAE01B",
+      "descripcion": "IEHK, BASIC UNIT, 1.000 persons/3month, without malaria",
+      "peso_envio_kg": 45.0,
+      "personas": 1000,
+      "cita": "IEHK, BASIC UNIT, 1.000 persons/3month",
+      "ficha_actualizada": "2019-03-20",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KMEDKIAE01B"
+    },
+    {
+      "codigo": "KMEDKIAE01BM",
+      "descripcion": "IEHK, MALARIA MODULE for 1 BASIC UNIT, 1.000 persons/3month",
+      "peso_envio_kg": 24.0,
+      "personas": 1000,
+      "cita": "IEHK, MALARIA MODULE for 1 BASIC UNIT, 1.000 persons/3month",
+      "ficha_actualizada": "2019-03-20",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KMEDKIAE01BM"
+    },
+    {
+      "codigo": "KMEDKIAE01SM",
+      "descripcion": "IEHK, MALARIA MODULE for 1 SUPPLEM.UNIT 10.000 person/3month",
+      "peso_envio_kg": 1.58,
+      "personas": 10000,
+      "cita": "IEHK, MALARIA MODULE for 1 SUPPLEM.UNIT 10.000 person/3month",
+      "ficha_actualizada": "2019-03-20",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KMEDKIAE01SM"
+    },
+    {
+      "codigo": "KMEDSDIS05",
+      "descripcion": "SET, DISINFECTANTS, for 50 patients, hospitalized",
+      "peso_envio_kg": 63.0,
+      "personas": 50,
+      "cita": "SET, DISINFECTANTS, for 50 patients, hospitalized",
+      "ficha_actualizada": "2019-03-20",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KMEDSDIS05"
+    },
+    {
+      "codigo": "KMEDSANE05B",
+      "descripcion": "SET, ANAESTHESIA, BASIC MATERIAL, for 50 hosp. single use",
+      "peso_envio_kg": 3.5,
+      "personas": 50,
+      "cita": "For 50 war-wounded patients",
+      "ficha_actualizada": "2019-03-20",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KMEDSANE05B"
+    },
+    {
+      "codigo": "KMEDSEXC01",
+      "descripcion": "SET, EXTRICATION COLLARS, 6 sizes, with tracheal openenin",
+      "peso_envio_kg": 2.6,
+      "personas": 50,
+      "cita": "For 50 war-wounded patients",
+      "ficha_actualizada": "2019-03-20",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KMEDSEXC01"
+    },
+    {
+      "codigo": "KWATRAMP06S",
+      "descripcion": "KIT, WATER TAP STAND, 6 self-closing taps",
+      "peso_envio_kg": 40.0,
+      "personas": 1000,
+      "cita": "One stand can serve 1000 people",
+      "ficha_actualizada": "2018-12-31",
+      "url": "https://itemscatalogue.redcross.int/wash--6/water--30/valves-and-taps-tap-stands--118/tap-stand--KWATRAMP06.aspx"
+    },
+    {
+      "codigo": "KWATRAMP06T",
+      "descripcion": "KIT, WATER TAP STAND, 6 taps 1/4 turn",
+      "peso_envio_kg": 52.0,
+      "personas": 1000,
+      "cita": "One stand can serve 1000 people",
+      "ficha_actualizada": "2018-12-31",
+      "url": "https://itemscatalogue.redcross.int/wash--6/water--30/valves-and-taps-tap-stands--118/tap-stand--KWATRAMP06.aspx"
+    }
+  ],
+  "excluidos": [
+    {
+      "codigo": "KADMLIFE02",
+      "motivo": "equipo administrativo para el personal de la Cruz Roja, no se entrega a personas o familias (la ficha dice 2 personas)",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KADMLIFE02"
+    },
+    {
+      "codigo": "KADMLIFE08B",
+      "motivo": "equipo administrativo para el personal de la Cruz Roja, no se entrega a personas o familias (la ficha dice 8 personas)",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KADMLIFE08B"
+    },
+    {
+      "codigo": "KADMLIFE08K",
+      "motivo": "equipo administrativo para el personal de la Cruz Roja, no se entrega a personas o familias (la ficha dice 8 personas)",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KADMLIFE08K"
+    },
+    {
+      "codigo": "UADMPFKIAMRC",
+      "motivo": "equipo administrativo para el personal de la Cruz Roja, no se entrega a personas o familias (la ficha dice 4 personas)",
+      "url": "https://itemscatalogue.redcross.int/emergency-preparedness--5/administration--2/kits-administration-identification--65/eru-delegate-package-for-4-person-team-american-rc--UADMPFKIAMRC.aspx"
+    },
+    {
+      "codigo": "KRELCOOSKITC",
+      "motivo": "pesa 1033 kg: más que la carga de la pick-up de la demo (1 000 kg) (la ficha dice 1000 personas)",
+      "url": "https://itemscatalogue.redcross.int/emergency-preparedness--3/health-kits-and-sets--7/kitchen-and-feeding-center-kits--64/kitchen-and-feeding-center-kits--KRELCOOSKITC.aspx"
+    },
+    {
+      "codigo": "KMEDKIAE01",
+      "motivo": "pesa 1133 kg: más que la carga de la pick-up de la demo (1 000 kg) (la ficha dice 10000 personas)",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KMEDKIAE01"
+    },
+    {
+      "codigo": "KWATNEACK02T",
+      "motivo": "pesa 1420 kg: más que la carga de la pick-up de la demo (1 000 kg) (la ficha dice 2000 personas)",
+      "url": "https://itemscatalogue.redcross.int/emergency-preparedness--6/water-and-sanitation-eru--31/water-and-sanitation-disaster-response--126/kit-2-watsan-disaster-response-tablets-2000-beneficiaries--KWATNEACK02T.aspx"
+    },
+    {
+      "codigo": "KWATNEACK05",
+      "motivo": "pesa 3500 kg: más que la carga de la pick-up de la demo (1 000 kg) (la ficha dice 5000 personas)",
+      "url": "https://itemscatalogue.redcross.int/emergency-preparedness--6/water-and-sanitation-eru--31/water-and-sanitation-disaster-response--126/kit-5-watsan-disaster-response-5000-beneficiaries--KWATNEACK05.aspx"
+    },
+    {
+      "codigo": "KWATNEACK10",
+      "motivo": "pesa 7000 kg: más que la carga de la pick-up de la demo (1 000 kg) (la ficha dice 10000 personas)",
+      "url": "https://itemscatalogue.redcross.int/emergency-preparedness--6/water-and-sanitation-eru--31/water-and-sanitation-disaster-response--126/kit-10-watsan-disaster-response-10000-beneficiaries--KWATNEACK10.aspx"
+    },
+    {
+      "codigo": "UWATMM15COMP",
+      "motivo": "pesa 22000 kg: más que la carga de la pick-up de la demo (1 000 kg) (la ficha dice 15000 personas)",
+      "url": "https://itemscatalogue.redcross.int/emergency-preparedness--6/water-and-sanitation-eru--31/water-and-sanitation-disaster-response--126/eru-water-and-sanitation-module-15-m15--UWATMM15COMP.aspx"
+    },
+    {
+      "codigo": "UWATMM40COMP",
+      "motivo": "pesa 25000 kg: más que la carga de la pick-up de la demo (1 000 kg) (la ficha dice 40000 personas)",
+      "url": "https://itemscatalogue.redcross.int/emergency-preparedness--6/water-and-sanitation-eru--31/water-and-sanitation-disaster-response--126/eru-water-and-sanitation-module-40-m40--UWATMM40COMP.aspx"
+    },
+    {
+      "codigo": "UMEDBHCU1",
+      "motivo": "pesa 9900 kg: más que la carga de la pick-up de la demo (1 000 kg) (la ficha dice 30000 personas)",
+      "url": "https://itemscatalogue.redcross.int/emergency-preparedness--3/health-eru--6/bhc-modules-item-lists--9/eru-basic-health-care-unit-complete--UMEDBHCU1.aspx"
+    },
+    {
+      "codigo": "UMEDBHCUSRC",
+      "motivo": "pesa 9900 kg: más que la carga de la pick-up de la demo (1 000 kg) (la ficha dice 30000 personas)",
+      "url": "https://itemscatalogue.redcross.int/emergency-preparedness--3/health-eru--6/bhc-information-per-ns--8/eru-basic-health-care-unit-complete-spannish-red-cross--UMEDBHCUSRC.aspx"
+    },
+    {
+      "codigo": "UMEDHOSP1",
+      "motivo": "pesa 60000 kg: más que la carga de la pick-up de la demo (1 000 kg) (la ficha dice 250000 personas)",
+      "url": "https://itemscatalogue.redcross.int/emergency-preparedness--3/health-eru--6/eru-referral-hospital-item-lists--34/eru-referral-hospital-complete--UMEDHOSP1.aspx"
+    },
+    {
+      "codigo": "KRELDISF50K",
+      "motivo": "kit de registro o distribución: equipo para organizar el reparto, no se entrega a personas o familias (la ficha dice 50000 personas)",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KRELDISF50K"
+    },
+    {
+      "codigo": "KRELDISR50K",
+      "motivo": "kit de registro o distribución: equipo para organizar el reparto, no se entrega a personas o familias (la ficha dice 50000 personas)",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KRELDISF50K"
+    },
+    {
+      "codigo": "KRELREGI50K",
+      "motivo": "kit de registro o distribución: equipo para organizar el reparto, no se entrega a personas o familias (la ficha dice 50000 personas)",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KRELDISF50K"
+    },
+    {
+      "codigo": "KMEDKFAI01B",
+      "motivo": "da dos cifras: 5 heridos graves o 10 leves",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KMEDKFAI01B"
+    },
+    {
+      "codigo": "KMEDSDRE01",
+      "motivo": "da dos cifras: 10 pacientes graves o 100 a 150 curaciones simples",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KMEDSDRE01"
+    },
+    {
+      "codigo": "KMEDSDRE01B",
+      "motivo": "da dos cifras: 10 pacientes con quemaduras graves o 20 a 30 curaciones",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KMEDSDRE01B"
+    },
+    {
+      "codigo": "KMEDSINF02",
+      "motivo": "da dos cifras: 50 heridos o 17 hospitalizados",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KMEDSINF02"
+    },
+    {
+      "codigo": "KMEDSANE05S",
+      "motivo": "cubre el 25 % de 50 pacientes; no da personas por unidad",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KMEDSANE05S"
+    },
+    {
+      "codigo": "UMEDRDEH1NRC",
+      "motivo": "da un rango (50 a 100 pacientes) por un máximo de 10 días",
+      "url": "https://itemscatalogue.redcross.int/emergency-preparedness--3/health-eru--6/rapid-deployment-emergency-hospital--96/rapid-deployment-emergency-hospital--UMEDRDEH1NRC.aspx"
+    },
+    {
+      "codigo": "WSANSQPL001",
+      "motivo": "da dos cifras: 50 personas al inicio de la emergencia y 20 después",
+      "url": "https://itemscatalogue.redcross.int/wash--6/sanitation--22/excreta-disposal--35/squatting-plate-polypropylene--WSANSQPL01.aspx"
+    },
+    {
+      "codigo": "KMEDKCHO01",
+      "motivo": "cuenta tratamientos (625), no personas",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KMEDKCHO01"
+    },
+    {
+      "codigo": "KSANKBOD01",
+      "motivo": "cuenta cuerpos (100), no personas atendidas",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KSANKBOD01"
+    },
+    {
+      "codigo": "KSANKBOD02",
+      "motivo": "cuenta cuerpos (100), no personas atendidas",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KSANKBOD02"
+    },
+    {
+      "codigo": "KSANKBOD03",
+      "motivo": "cuenta cuerpos (100), no personas atendidas",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KSANKBOD03"
+    },
+    {
+      "codigo": "KRELHOUSKA",
+      "motivo": "solo su componente (juego de cocina) dice 5 personas; el kit no lo dice",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KRELHOUSKA"
+    },
+    {
+      "codigo": "KRELHOUSKB",
+      "motivo": "solo su componente (juego de cocina) dice 5 personas; el kit no lo dice",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KRELHOUSKA"
+    },
+    {
+      "codigo": "KRELSHEK01",
+      "motivo": "dice \"one kit per family\" sin el tamaño de la familia",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KRELSHEK01"
+    },
+    {
+      "codigo": "KRELSHEK02",
+      "motivo": "dice \"one kit per family\" sin el tamaño de la familia",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KRELSHEK02"
+    },
+    {
+      "codigo": "HCONJCANP20",
+      "motivo": "dice \"family use\" sin el tamaño de la familia",
+      "url": "https://itemscatalogue.redcross.int/relief--4/household--8/household-equipment-kits-and-sets--53/jerrycan-plastic-rigid--HCONJCAN01.aspx"
+    },
+    {
+      "codigo": "EELELAPOLASO2",
+      "motivo": "dice \"for family usage\" sin el tamaño de la familia",
+      "url": "https://itemscatalogue.redcross.int/emergency-preparedness--4/power-supply-and-electrical-equipment--18/lamps--72/solar-lamp-for-distribution--EELELAMP07.aspx"
+    },
+    {
+      "codigo": "HHEASTOVKSV1",
+      "motivo": "dice \"small family\" / \"large family\" sin el tamaño",
+      "url": "https://itemscatalogue.redcross.int/relief--4/household--8/stoves-and-heaters--108/stove-liquid-fuel--HHEASTOV02.aspx"
+    },
+    {
+      "codigo": "HSHETENTF16C",
+      "motivo": "no dice personas (remite al modelo HSHETENTF18)",
+      "url": "https://itemscatalogue.redcross.int/relief--4/shelter-and-construction-materials--23/family-tents-tarpaulins-accessories--38/family-tent-ridge--HSHETENT01.aspx"
+    },
+    {
+      "codigo": "KADMLIFE08F",
+      "motivo": "la ficha da 0 kg de peso de envío",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KADMLIFE08F"
+    },
+    {
+      "codigo": "KADMLIFE16TC",
+      "motivo": "la ficha da 0 kg de peso de envío",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KADMLIFE16TC"
+    },
+    {
+      "codigo": "KRELFOPA05P",
+      "motivo": "la ficha da 0 kg de peso de envío",
+      "url": "https://itemscatalogue.redcross.int/detail.aspx?itemcode=KRELFOPA01P"
+    },
+    {
+      "codigo": "UMEDBHCUFRC",
+      "motivo": "su ficha no da la población (solo la de UMEDBHCU1 y UMEDBHCUSRC)",
+      "url": "https://itemscatalogue.redcross.int/emergency-preparedness--3/health-eru--6/bhc-information-per-ns--8/eru-basic-health-care-unit-complete-french-red-cross--UMEDBHCUFRC.aspx"
+    }
+  ],
+  "peso_max_kg": 1000
+}

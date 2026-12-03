@@ -15,6 +15,7 @@ de dónde sale cada dataset, cómo se reproduce y qué limpieza se le aplicó.
 | `denue/` | estaciones de emergencia reales del DENUE de INEGI | sí (`SOURCE.md`) | sí |
 | `tsp/` | matriz del TSP con distancias reales por calle entre puntos del DENUE (ODbL) | sí (`SOURCE.md`) | sí |
 | `colonias/` | colonias de Toluca y Metepec del DENUE; frecuencia = establecimientos (proxy) | sí (`SOURCE.md`) | sí |
+| `suministros/` | artículos del catálogo de emergencia de IFRC/ICRC; valor = personas cubiertas por unidad | sí (`SOURCE.md`) | sí |
 | `raw/` | descargas crudas (OSM, DENUE) | — | no |
 | `large/` | datasets convertidos grandes y sintéticos de estrés | según su `SOURCE.md` / `SYNTHETIC.md` | no |
 
@@ -383,3 +384,62 @@ desfases, filas de resumen, `INICIO` y `FIN`) están en
 incluye recursos, calendarios ni restricciones de fecha. La descarga depende de
 que el release `DSLIB_v3.4` siga publicado.
 
+### Suministros — `scripts/data/suministros.py`
+
+`suministros.csv` real para `knapsack_01`, del **Emergency Items Catalogue de
+IFRC/ICRC** (<https://itemscatalogue.redcross.int/>), una ficha por artículo,
+consultadas el 3 de diciembre de 2026. Licencia del sitio
+([legal.aspx](https://itemscatalogue.redcross.int/legal.aspx)): el contenido del
+catálogo, “including item specifications and item codes”, “may be copied and
+distributed freely”, sin modificarlo. Códigos y descripciones se copian tal cual;
+el peso redondeado es una columna derivada y el original queda junto a él.
+
+```sh
+python -I scripts/data/suministros.py                  # regenera data/suministros/ y valida
+python -I scripts/data/suministros.py --verify-online  # vuelve a bajar cada ficha y busca peso y cita (lento)
+```
+
+La tabla de fichas está en `scripts/data/suministros.json`: código, URL, fecha de
+la ficha, peso de envío, personas y la **cita literal** de la ficha que da las
+personas. Salida en `data/suministros/` (versionada): `suministros.csv`,
+`suministros_fuente.csv` (peso original, cita y URL de cada artículo) y
+`SOURCE.md` (tablas de artículos, excluidos y vehículos).
+
+| Columna | Regla |
+|---|---|
+| `ID`, `Nombre` | código y descripción del catálogo, sin cambios |
+| `Peso_Kg` | peso de envío de la ficha (“Ship. weight”) **redondeado hacia arriba** al kg siguiente: el contrato pide enteros y así la carga nunca rebasa la capacidad real |
+| `Valor` | **personas que cubre una unidad**, solo si la ficha lo dice explícitamente; “familia” cuenta como personas solo si la ficha da el tamaño |
+
+**Selección.** Se revisaron las 374 fichas de las categorías de socorro, agua y
+saneamiento y preparación (585 artículos, 341 con peso mayor que 0). Entran **15**:
+los que dan una cifra explícita de personas, se entregan a personas, familias o a
+quien las atiende (clínicas, puntos de agua) y pesan entre 0 y 1 000 kg. Se
+excluyen 40 que mencionan personas (lista y motivo en `SOURCE.md`): kits de
+registro y distribución (“for 50000 persons”), equipo administrativo del
+personal, unidades de más de 1 000 kg (no caben en la pick-up de la demo), fichas
+con dos cifras o un rango (“5 severely injured people … or 10 slightly
+wounded”), otra unidad (tratamientos, cuerpos), “familia” sin tamaño, o 0 kg.
+
+**Capacidad del vehículo.** `capacity` es un parámetro, no parte del CSV. Los
+valores de la demo y de las pruebas también salen del catálogo: pick-up Toyota
+Land Cruiser HZJ79, 1 000 kg (“Payload: recommended max. 1000kg”); camión 4x4,
+8 000 kg; camión 6x4, 16 000 kg. La demo usa 1 000 kg: 14 artículos, 945 kg,
+14 690 personas (queda fuera la tienda con armazón, 78 kg). Los 15 artículos
+pesan 1 023 kg, así que con los camiones caben todos: esas capacidades solo
+sirven para medir tiempos.
+
+**Verificación** (3 de diciembre de 2026): `--verify-online` volvió a bajar las
+fichas de los artículos y vehículos y encontró en cada una su peso y su cita.
+`qa.data.suministros_unit` (ctest) prueba las reglas con tablas escritas a mano
+(incluido el tope de 1 000 kg), que `data/suministros/` coincida byte a byte con lo que genera el script, y
+`knapsack_01` sobre el catálogo real con las tres capacidades contra una
+programación dinámica independiente.
+
+**Límites.** Las personas cubiertas no tienen la misma duración (3 días, 1 mes,
+3 meses) y algunas cifras son máximos (“up to”): `Valor` suma personas, no
+personas-día. Los juegos médicos y los grifos colectivos cubren de 50 a 10 000
+personas por unidad y los artículos para familias, 5: la mochila prefiere los
+primeros. El sitio dice “NO LONGER UPDATED / New edition in preparation”; cada
+ficha trae su fecha. Son datos de un catálogo internacional, no inventarios de
+Toluca.
