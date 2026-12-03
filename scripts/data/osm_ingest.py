@@ -169,7 +169,7 @@ def download(bbox, raw_dir, endpoint=DEFAULT_ENDPOINT, timeout_s=300, table=None
         "sha256": digest.hexdigest(),
     }
     (raw_dir / "download.json").write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n",
-                                          encoding="utf-8")
+                                          encoding="utf-8", newline="\n")
     print(f"  {target} ({size / 2**20:.1f} MiB, osm_base {osm_base})")
     return target
 
