@@ -386,7 +386,7 @@ nombres de rama siguen la convención de [`CONTRIBUTING.md`](CONTRIBUTING.md#ram
 - [x] Script que genere `data/demo/estaciones.csv` desde `nodos.csv` — Alberto Guillen · `data/demo-stations`
 - [x] Generador sintético de 10³ a 10⁶ validado contra el contrato (para las pruebas de estrés) — Alberto Guillen · `data/datasets`
 - [x] Tabla de capacidad por carril con cita del HCM — Alberto Guillen · `data/hcm-capacities`
-- [ ] Descarga y conversión de OSM al contrato de calles — Alberto Guillen · `data/osm-ingest`
+- [x] Descarga y conversión de OSM al contrato de calles — Alberto Guillen · `data/osm-ingest`
 - [ ] Descarga y conversión del DENUE al contrato de estaciones — Alberto Guillen · `data/denue-ingest`
 - [ ] Datasets con fuente para obras públicas, suministros, matriz TSP y colonias con frecuencia — Alberto Guillen · `data/datasets`
 - [x] Pruebas cruzadas de `dijkstra` contra Bellman-Ford (200 grafos aleatorios) — Alberto Guillen · `data/qa-tests`
@@ -398,8 +398,11 @@ Código bajo licencia [MIT](LICENSE) © 2026 Equipo T3 – TC2038.
 
 - Datos de ejemplo (`data/sample/`): proporcionados por el profesor del curso
   TC2038 para el reto; se redistribuyen sin modificar solo con fines académicos.
-- OpenStreetMap: © OpenStreetMap contributors, licencia ODbL 1.0 (al usar datos
-  de `data/raw/`/`data/large/`).
+- OpenStreetMap: © OpenStreetMap contributors, licencia ODbL 1.0. Los CSV de
+  `data/osm/` (versionados) y los de `data/raw/`/`data/large/` son bases de datos
+  derivadas de OpenStreetMap y se distribuyen bajo la **ODbL 1.0**, no bajo la
+  licencia MIT del código. El extracto de prueba
+  `tests/modules/qa/fixtures/osm_centro_toluca/` también es ODbL.
 - INEGI DENUE: fuente INEGI, Directorio Estadístico Nacional de Unidades
   Económicas, bajo los Términos de libre uso de la información del INEGI.
 - [GoogleTest](https://github.com/google/googletest) (BSD-3-Clause): solo para

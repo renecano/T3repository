@@ -154,3 +154,34 @@ Resultado: datos válidos.
 Las pruebas `LoadersSample.*` de `tests/core/loaders_test.cpp` fijan estos
 hallazgos (15 nodos, 22 calles, 7 de un sentido, sin advertencias), así que
 cualquier cambio en los originales rompe el CI.
+
+---
+
+## Red vial de OpenStreetMap (`data/osm-ingest`)
+
+Generada con `scripts/data/osm_ingest.py`. Los conteos salen de los `SOURCE.md`
+de cada dataset (instantáneas `osm_base` 2026-12-02T23:52:02Z para el demo y
+2026-12-02T23:53:04Z para el de estrés); el método está en `data/README.md`.
+
+| Hallazgo | Demo (`data/osm/toluca_metepec_demo`) | Estrés (`data/large/toluca_metepec_estres`) |
+|---|---:|---:|
+| Tramos `trunk` con semáforo (fila de arteria, 855 veh/h por carril) | 20 | 27 |
+| Tramos `trunk` sin semáforo (2 200 veh/h por carril o fórmula de `maxspeed`) | 342 | 678 |
+| Vías descartadas por `access=private` | 1 034 | 4 919 |
+| Arcos con carriles por defecto (sin `lanes` útil) | 14 308 de 20 072 | 147 523 de 168 924 |
+| Componentes débilmente conexas antes de filtrar | 22 | 109 |
+| Tramos fuera de la componente principal (descartados) | 85 | 262 |
+| Tramos partidos por lazo o por ser paralelos | 4 | 138 |
+| Tramos duplicados de dos nodos (descartados) | 0 | 19 |
+
+Consecuencias:
+
+- **Semáforos:** solo 27 de 705 tramos `trunk` del área de estrés tienen un
+  semáforo mapeado. La regla de la tabla de capacidades depende de que OSM los
+  tenga; un semáforo que falte deja el tramo con 2 200 veh/h por carril
+  (límite documentado en `docs/data-contracts.md`).
+- **Carriles:** el 87 % de los arcos del área de estrés usa los carriles por
+  defecto del tipo de vía. La capacidad de esos arcos depende de la tabla, no de
+  una medición de la calle.
+- **Calles privadas:** las 4 919 vías `access=private` no están en el grafo. Una
+  ruta de emergencia que entre a un fraccionamiento cerrado no aparece.
