@@ -12,6 +12,8 @@ Python. Solo usan la biblioteca estándar de Python 3.
 | `data/denue_ingest.py` | Estaciones de emergencia del DENUE de INEGI: lee los zip de la descarga masiva (Latin-1) por streaming, elige hospitales, ambulancias y bomberos de Toluca y Metepec (`denue_stations.json`) y escribe `estaciones.csv` en UTF-8 con su `SOURCE.md`; termina con `urban_os validate`. Ver `data/README.md`. |
 | `data/tsp_matrix.py` | Matriz del TSP real: puntos del DENUE (`tsp_points.json`) ajustados a la componente fuertemente conexa de la red de OSM y Dijkstra dirigido entre todos; `--check-engine` compara cada par con `urban_os run dijkstra`. Ver `data/README.md`. |
 | `data/colonias.py` | Colonias de Toluca y Metepec del DENUE (`NOMB_ASENT`) con frecuencia = establecimientos (proxy de demanda): normaliza, excluye relleno, fusiona acentos dentro del municipio y ordena por bytes UTF-8 (`colonias.json`). Ver `data/README.md`. |
+| `data/dslib_dag.py` | Proyectos reales de DSLIB (Batselier y Vanhoucke 2015) → `dag.csv`: descarga por rangos HTTP solo los Excel de `dslib_projects.json` y convierte FS/SS/FF/SF y desfases al modelo de eventos. No se versiona (DSLIB sin licencia). Ver `data/README.md`. |
+| `data/xlsx_reader.py` | Lector mínimo de `.xlsx` con la biblioteca estándar (lo usa `dslib_dag.py`). |
 | `bench.py` | Pruebas de estrés (Data & QA): compila en Release, genera datos sintéticos, mide cada algoritmo y grafica. Resultados en `docs/stress-tests.md`. **Única excepción a la biblioteca estándar:** usa matplotlib solo para las gráficas. `--no-plots` (lo que corre la prueba `qa.bench.smoke`) no lo necesita. |
 
 ## Benchmarks (Data & QA)

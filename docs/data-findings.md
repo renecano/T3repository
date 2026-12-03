@@ -228,3 +228,18 @@ Conteos de `data/colonias/toluca_metepec/SOURCE.md` (DENUE 11_2026, Toluca y Met
 | Nombres repetidos entre municipios | 26 nombres normalizados aparecen en Toluca y en Metepec (p. ej. `CENTRO`, `SAN SEBASTIAN`) | clave `Colonia (Municipio)` |
 | Un asentamiento con varios tipos | 244 nombres normalizados aparecen con más de un `TIPO_ASENT` (p. ej. `SANTIAGO MILTEPEC`: COLONIA, EJIDO, FRACCIONAMIENTO, MANZANA, PUEBLO) | se agrupan por nombre; los tipos quedan en `colonias_fuente.csv` |
 | Frecuencias muy desiguales | de 1 a 2 261 establecimientos (mediana 5) | el ABB óptimo se aleja del balanceado: en la demo, 5.03 comparaciones esperadas contra 7.85 |
+
+---
+
+## Proyectos de DSLIB (`data/dag-dslib`)
+
+Revisión de integración del 2 de diciembre de 2026 sobre los Excel de DSLIB v3.4
+(no versionados; ver `data/README.md`).
+
+| Hallazgo | Evidencia | Consecuencia |
+|---|---|---|
+| Las filas de resumen pueden traer duración | en C2019-22 la fila `Project` dice 1 203 días; en C2025-27 las de resumen van vacías | se detectan por la WBS (una fila con hijas es resumen), no por la duración vacía; 52 y 214 filas excluidas, y quedan 127 y 1 419 tareas, las mismas que reporta la hoja de análisis de DSLIB |
+| 1 día = 8 horas | en C2019-22, las 1 554 filas con duración en días tienen en la hoja *Risk Analysis* exactamente 8 h por día | `h` se convierte a `1/8` de día (13 duraciones del tipo `5d 4h`) |
+| 1 semana = 5 días laborables | en las fechas del baseline de C2019-22, una relación FS con desfase `2w`, `3w`, `2w 1d` o `4w 1d` deja 11, 16, 12 y 22 días laborables entre el fin de la predecesora y el inicio de la sucesora (desfase + 1), cuando esa relación es la que manda | `w` = 5 días |
+| El camino crítico es menor que la duración del baseline | C2025-27: 77 contra 90 días; C2019-22: 443 contra 1 203 | el baseline de DSLIB incluye recursos y restricciones de fecha que no están en las precedencias. En C2025-27 el baseline cumple todas las relaciones y ninguna tarea empieza antes que en el CPM. En C2019-22, 24 relaciones aparecen incumplidas por 1 día al contar días hábiles de lunes a viernes sin feriados (calendario no modelado). Se documenta como límite |
+| Sin desfases negativos en los proyectos elegidos | 0 en C2025-27 y en C2019-22 (C2025-02 *Urban Road* sí tiene 5) | no hace falta cambiar el contrato; el script se detiene si encuentra uno |

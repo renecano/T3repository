@@ -26,9 +26,21 @@
       "module": 2,
       "algorithm": "dag_shortest_path",
       "data": "synthetic",
-      "data_note": "data/fixtures/dag.csv",
+      "data_note": "data/fixtures/dag.csv (sintético; DSLIB no descargado)",
       "input": "data/fixtures",
       "params": {"source": "1", "target": "7", "mode": "critical"},
+      "prefer": {
+        "requires": "data/large/dslib/C2025-27/dag.csv",
+        "data": "real",
+        "data_note": "DSLIB C2025-27, Creación del pavimentado (Batselier y Vanhoucke 2015); se genera con scripts/data/dslib_dag.py y no se versiona",
+        "input": "data/large/dslib/C2025-27",
+        "params": {"source": "0", "target": "1", "mode": "critical"},
+        "result": [
+          {"label": "camino crítico", "path": "solution.destinations.0.cost", "unit": "días"},
+          {"label": "eventos en el camino", "path": "solution.destinations.0.path", "count": true}
+        ],
+        "expect": {"solution.destinations.0.cost": 77}
+      },
       "result": [
         {"label": "camino crítico", "path": "solution.destinations.0.cost"},
         {"label": "ruta", "path": "solution.destinations.0.path", "join": " -> "}

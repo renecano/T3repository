@@ -13,6 +13,10 @@ código 4 / ERROR) y si los datos son reales, de demo o sintéticos.
 Parte 2 (robustez): casos inválidos con su mensaje y su código de salida. Los
 archivos inválidos se generan en una carpeta temporal y se borran al terminar.
 
+Un escenario puede declarar `prefer`: otra versión del escenario (con datos
+reales que no se versionan, p. ej. DSLIB) que se usa solo si existe el archivo de
+su `requires`; si no, se usa el escenario base. La salida dice cuál se usó.
+
 Solo biblioteca estándar; funciona igual en Windows y Linux. El script no tiene
 datos propios: todo sale del JSON de escenarios.
 """
@@ -132,6 +136,19 @@ def shorten(text: str, limit: int) -> str:
 
 
 # --- Parte 1: escenarios ------------------------------------------------------
+
+
+def resolve_scenario(scenario: dict) -> dict:
+    """Aplica `prefer` si existe su archivo `requires` (ruta relativa a la raíz del repo)."""
+    prefer = scenario.get("prefer")
+    base = {k: v for k, v in scenario.items() if k != "prefer"}
+    if prefer and (REPO / prefer["requires"]).is_file():
+        chosen = {**base, **{k: v for k, v in prefer.items() if k != "requires"}}
+        chosen["choice"] = f"preferido ({prefer['requires']} existe)"
+        return chosen
+    if prefer:
+        base["choice"] = f"base ({prefer['requires']} no existe)"
+    return base
 
 
 def run_scenario(binary: Path, scenario: dict, repeat: int, warmup: int, out_dir: Path) -> dict:
@@ -308,7 +325,7 @@ def main(argv: list[str] | None = None) -> int:
     out_dir = Path(args.out).resolve()
     out_dir.mkdir(parents=True, exist_ok=True)
     algorithms, titles = registered(binary)
-    scenarios = sorted(config["scenarios"], key=lambda s: s["module"])
+    scenarios = sorted((resolve_scenario(s) for s in config["scenarios"]), key=lambda s: s["module"])
     _, version, _ = run(binary, ["--version"])
 
     problems: list[str] = []
@@ -342,7 +359,8 @@ def main(argv: list[str] | None = None) -> int:
         print(table(["Módulo", "Algoritmo", "Resultado clave", "Mediana (ms)", "Estado", "Datos"], rows))
         print("\nFuente de datos por escenario:")
         for r in results:
-            print(f"  - {r['scenario']['algorithm']}: {r['scenario']['data_note']}")
+            choice = f" [{r['scenario']['choice']}]" if r["scenario"].get("choice") else ""
+            print(f"  - {r['scenario']['algorithm']}: {r['scenario']['data_note']}{choice}")
         print("\n2) Robustez: casos inválidos (mensaje y código de salida)\n")
 
     invalid = run_invalid(binary, config["invalid_cases"], status_of, results)
@@ -373,8 +391,9 @@ def main(argv: list[str] | None = None) -> int:
                f"  ·  Robustez: {robust['OK']} OK, {robust['FALLA']} FALLA, {robust['OMITIDO']} OMITIDO")
     if args.check:
         for r in results:
+            choice = f" · datos: {r['scenario']['data_note']} [{r['scenario']['choice']}]"                 if r["scenario"].get("choice") else ""
             print(f"[{'ok' if not r['problems'] else 'FALLA'}] {r['scenario']['algorithm']}: {r['status']} "
-                  f"(código {r['code']})")
+                  f"(código {r['code']}){choice}")
         for entry in invalid:
             detail = f"código {entry['code']}, esperado {entry['expected']}" if entry["code"] is not None else entry["note"]
             print(f"[{entry['status'].lower() if entry['status'] != 'FALLA' else 'FALLA'}] {entry['case']['name']}: {detail}")

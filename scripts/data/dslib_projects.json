@@ -1,0 +1,21 @@
+{
+  "_comentario": "Proyectos reales de DSLIB/PSLIB (Batselier y Vanhoucke 2015, doi:10.1016/j.ijproman.2014.09.004). El repositorio de DSLIB no declara licencia: no se versionan ni los datos crudos ni el dag.csv derivado. Ver data/README.md, sección DSLIB.",
+  "release": {
+    "repositorio": "https://github.com/MarioVanhoucke/DSLIB-Dynamic-Scheduling-Empirical-Project-Library",
+    "etiqueta": "DSLIB_v3.4",
+    "url": "https://github.com/MarioVanhoucke/DSLIB-Dynamic-Scheduling-Empirical-Project-Library/releases/download/DSLIB_v3.4/DSLIB3.4.zip",
+    "carpeta_excel": "DSLIB 3.4/Excel/"
+  },
+  "proyectos": {
+    "C2025-27": {
+      "uso": "demo",
+      "out": "data/large/dslib/C2025-27",
+      "descripcion": "Creación del pavimentado: obra vial (actividades en español). 127 actividades."
+    },
+    "C2019-22": {
+      "uso": "estrés",
+      "out": "data/large/dslib/C2019-22",
+      "descripcion": "BAM deelproject 1: obra civil con relaciones FS, SS, FF y SF y desfases. 1 419 actividades."
+    }
+  }
+}
