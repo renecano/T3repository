@@ -399,7 +399,7 @@ nombres de rama siguen la convención de [`CONTRIBUTING.md`](CONTRIBUTING.md#ram
 
 - [x] Los 4 módulos integrados en el CLI — René Cano · ramas de cada algoritmo
 - [x] Pruebas de estrés con datasets masivos — Alberto Guillen · `data/stress-tests`
-- [ ] Reporte técnico en Markdown/Marp — René Cano y Alberto Guillen · rama por definir
+- [x] Reporte técnico en Markdown/Marp — René Cano y Alberto Guillen · `docs/reporte-final`
 - [ ] Defensa individual de Big O — cada integrante · sin rama
 
 ### Integración — René Cano
@@ -409,7 +409,7 @@ nombres de rama siguen la convención de [`CONTRIBUTING.md`](CONTRIBUTING.md#ram
 - [x] Validar con el equipo la justificación de módulos — René Cano · sin rama
 - [x] Confirmar con el profesor el significado de `Es_Un_Sentido` — René Cano · sin rama
 - [x] Integración final de los 8 algoritmos — René Cano · `fix/demo-datos-reales`
-- [ ] Reporte técnico (con Data & QA) — René Cano y Alberto Guillen · rama por definir
+- [x] Reporte técnico (con Data & QA) — René Cano y Alberto Guillen · `docs/reporte-final`
 
 ### Core 1 — Vanessa Hermosillo
 
