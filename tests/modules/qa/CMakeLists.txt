@@ -32,6 +32,13 @@ if(Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/osm_ingest_test.py"
             --urban-os "$<TARGET_FILE:urban_os>")
     set_tests_properties(qa.data.osm_ingest_unit PROPERTIES TIMEOUT 120)
+
+    # scripts/data/denue_ingest.py: extracto real del DENUE (fixtures/denue_extracto, 21 filas)
+    # y casos escritos a mano; la salida pasa `urban_os validate`.
+    add_test(NAME qa.data.denue_ingest_unit
+        COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/denue_ingest_test.py"
+            --urban-os "$<TARGET_FILE:urban_os>")
+    set_tests_properties(qa.data.denue_ingest_unit PROPERTIES TIMEOUT 120)
 else()
     message(STATUS "Python 3 no encontrado: se omiten las pruebas qa.data.*")
 endif()
@@ -41,6 +48,17 @@ add_test(NAME qa.data.osm_demo_valid
     COMMAND urban_os validate --input data/osm/toluca_metepec_demo
     WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
 set_tests_properties(qa.data.osm_demo_valid PROPERTIES TIMEOUT 60)
+
+# Estaciones reales del DENUE (data/denue/): contrato y voronoi_locate sobre ellas.
+add_test(NAME qa.data.denue_stations_valid
+    COMMAND urban_os validate --input data/denue/toluca_metepec
+    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+set_tests_properties(qa.data.denue_stations_valid PROPERTIES TIMEOUT 60)
+add_test(NAME qa.run.voronoi_locate_denue
+    COMMAND urban_os run voronoi_locate --input data/denue/toluca_metepec --param lat=19.2925
+        --param lon=-99.6569 --repeat 2 --no-export
+    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+set_tests_properties(qa.run.voronoi_locate_denue PROPERTIES TIMEOUT 60)
 
 # voronoi_locate sobre las estaciones de demo. Código 4 (stub) = Skipped; se activa
 # solo cuando Core 2 implemente el algoritmo.

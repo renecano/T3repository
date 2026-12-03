@@ -185,3 +185,20 @@ Consecuencias:
   una medición de la calle.
 - **Calles privadas:** las 4 919 vías `access=private` no están en el grafo. Una
   ruta de emergencia que entre a un fraccionamiento cerrado no aparece.
+
+---
+
+## DENUE de INEGI (`data/denue-ingest`)
+
+Edición 11_2026 del Estado de México (`metadatos_denue.txt`: *Modified*
+2026-11-25), dos archivos: `denue_15_1_csv.zip` y `denue_15_2_csv.zip`, con
+821 567 establecimientos en total. Conteos de `data/denue/toluca_metepec/SOURCE.md`.
+
+| Hallazgo | Evidencia | Consecuencia |
+|---|---|---|
+| El CSV no es UTF-8 | el byte `0xE9` (“é” en Latin-1) aparece en la primera línea con acento; ningún carácter en 0x80–0x9F, así que Latin-1 y Windows-1252 dan el mismo texto | el script lee Latin-1 y escribe UTF-8; cuenta los caracteres C1 por si una edición futura cambia |
+| El diccionario dice SCIAN 2018, pero los códigos son SCIAN 2023 | `denue_diccionario_de_datos.csv`: “versión 2018”; el CSV trae 931411 (251 filas) y 931412 (1 042), que no existen en 2018 (eran 931410, ausente del CSV), y 811112 con su nombre de 2023 | los códigos se verificaron contra el SCIAN México 2023; los de salud no cambiaron entre ediciones (tabla comparativa de INEGI) |
+| Bomberos sin clase propia | 931412 incluye cuerpos de bomberos, policía, tránsito y readaptación | en Toluca y Metepec hay 107 establecimientos 931412; 5 tienen “bomber” en el nombre y se usan, 102 se descartan |
+| Tres negocios con “bomber” en el nombre son de otra clase | lencería, cerveza y acceso a computadoras | la regla exige clase **y** nombre, así que no entran |
+| Sin hospitales psiquiátricos | 0 filas de 622211 y 622212 en los dos municipios | el tipo `hospital` solo trae generales y de otras especialidades |
+| Coordenadas válidas y sobre la red | 70 de 70; a 32 m (mediana) y 191 m (máximo) del nodo más cercano de la red de OSM de estrés | se pueden usar con `voronoi_locate` y, más adelante, unir a la red vial |

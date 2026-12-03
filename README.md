@@ -387,7 +387,7 @@ nombres de rama siguen la convención de [`CONTRIBUTING.md`](CONTRIBUTING.md#ram
 - [x] Generador sintético de 10³ a 10⁶ validado contra el contrato (para las pruebas de estrés) — Alberto Guillen · `data/datasets`
 - [x] Tabla de capacidad por carril con cita del HCM — Alberto Guillen · `data/hcm-capacities`
 - [x] Descarga y conversión de OSM al contrato de calles — Alberto Guillen · `data/osm-ingest`
-- [ ] Descarga y conversión del DENUE al contrato de estaciones — Alberto Guillen · `data/denue-ingest`
+- [x] Descarga y conversión del DENUE al contrato de estaciones — Alberto Guillen · `data/denue-ingest`
 - [ ] Datasets con fuente para obras públicas, suministros, matriz TSP y colonias con frecuencia — Alberto Guillen · `data/datasets`
 - [x] Pruebas cruzadas de `dijkstra` contra Bellman-Ford (200 grafos aleatorios) — Alberto Guillen · `data/qa-tests`
 - [ ] Pruebas de estrés con capturas de tiempos — Alberto Guillen · `data/stress-tests`
@@ -403,7 +403,10 @@ Código bajo licencia [MIT](LICENSE) © 2026 Equipo T3 – TC2038.
   derivadas de OpenStreetMap y se distribuyen bajo la **ODbL 1.0**, no bajo la
   licencia MIT del código. El extracto de prueba
   `tests/modules/qa/fixtures/osm_centro_toluca/` también es ODbL.
-- INEGI DENUE: fuente INEGI, Directorio Estadístico Nacional de Unidades
-  Económicas, bajo los Términos de libre uso de la información del INEGI.
+- INEGI DENUE: Fuente: INEGI, Directorio Estadístico Nacional de Unidades
+  Económicas (DENUE) 11_2026, bajo los Términos de Libre Uso de la Información
+  del INEGI. `data/denue/` y el extracto
+  `tests/modules/qa/fixtures/denue_extracto/` son transformaciones del equipo,
+  no productos de INEGI.
 - [GoogleTest](https://github.com/google/googletest) (BSD-3-Clause): solo para
   pruebas, se descarga al compilar y no se distribuye con el motor.

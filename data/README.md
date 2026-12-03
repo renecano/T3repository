@@ -12,6 +12,7 @@ de dónde sale cada dataset, cómo se reproduce y qué limpieza se le aplicó.
 | `fixtures/` | casos pequeños hechos a mano para pruebas | **no** (`SYNTHETIC.md`) | sí |
 | `demo/` | estaciones de demo derivadas de `sample/nodos.csv` | sí (derivado) | sí |
 | `osm/` | red vial real de OpenStreetMap, tamaño de demo (ODbL) | sí (`SOURCE.md`) | sí |
+| `denue/` | estaciones de emergencia reales del DENUE de INEGI | sí (`SOURCE.md`) | sí |
 | `raw/` | descargas crudas (OSM, DENUE) | — | no |
 | `large/` | datasets convertidos grandes y sintéticos de estrés | según su `SOURCE.md` / `SYNTHETIC.md` | no |
 
@@ -173,7 +174,71 @@ pico de 180 MB de memoria comprometida en una laptop con Windows 11 (medido con
 - OSM cambia: cada dataset es una instantánea (`osm_base`). Regenerarlo con otra
   fecha da otros conteos.
 
-### INEGI DENUE
+### INEGI DENUE — `scripts/data/denue_ingest.py`
 
-Pendiente en `data/denue-ingest`. Instrucciones de descarga y licencia:
-[`raw/README.md`](raw/README.md).
+Estaciones de emergencia reales (`estaciones.csv`) de Toluca y Metepec para
+`voronoi_locate`. **Fuente: INEGI, Directorio Estadístico Nacional de Unidades
+Económicas (DENUE) 11_2026** (actualización 2026-11-25), bajo los [Términos de
+Libre Uso de la Información del INEGI](https://www.inegi.org.mx/inegi/terminos.html).
+El archivo es una transformación del equipo, no un producto de INEGI.
+
+```sh
+python -I scripts/data/denue_ingest.py      # lee data/raw/denue/*_csv.zip (descarga: raw/README.md)
+```
+
+Salida en `data/denue/toluca_metepec/` (versionada): `estaciones.csv`,
+`estaciones_fuente.csv` (clase SCIAN y municipio de cada estación, para
+rastrearla) y `SOURCE.md` (archivos de entrada con SHA-256, selección, comando y
+conteos). La selección está en `scripts/data/denue_stations.json`.
+
+**Selección** (`CVE_ENT` 15; `CVE_MUN` 106 Toluca y 054 Metepec, las mismas
+claves `ref:INEGI` de las relaciones de OSM):
+
+| `Tipo` | Clases SCIAN (códigos SCIAN México 2023) | Regla adicional | Estaciones |
+|---|---|---|---:|
+| `hospital` | 622111, 622112 (generales, privado y público); 622211, 622212 (psiquiátricos y para el tratamiento por adicción); 622311, 622312 (otras especialidades) | — | 62 (Toluca 47, Metepec 15) |
+| `ambulancia` | 621910 (Servicios de ambulancias) | — | 3 (Toluca 2, Metepec 1) |
+| `bomberos` | 931412 (Mantenimiento de la seguridad y el orden público) | el nombre contiene “bomber” | 5 (Toluca 3, Metepec 2) |
+
+Fuentes de los códigos (consultadas el 2 de diciembre de 2026; texto extraído de
+los PDF de INEGI):
+
+- INEGI, *Estructura del SCIAN México 2023*
+  ([estructura2023.pdf](https://www.inegi.org.mx/contenidos/app/scian/estructura2023.pdf)),
+  pp. 54–55: códigos y nombres de 621910, 622111 … 622312 y 931412.
+- INEGI, *Sistema de Clasificación Industrial de América del Norte, México SCIAN
+  2023* ([PDF](https://www.inegi.org.mx/contenidos/productos/prod_serv/contenidos/espanol/bvinegi/productos/nueva_estruc/889463909675.pdf)),
+  p. 587: la clase 931412 “Incluye también: … unidades económicas (cuerpos de
+  bomberos) dedicadas principalmente al combate y extinción de incendios y al
+  rescate de lesionados en emergencias”. No hay una clase solo para bomberos: la
+  misma incluye policía, tránsito y centros de readaptación, por eso se filtra
+  además por nombre.
+- INEGI, *Tablas comparativas SCIAN México 2023 – SCIAN México 2018*
+  ([tablaxv.pdf](https://inegi.org.mx/contenidos/app/scian/tablaxv.pdf)): solo
+  lista las clases que cambiaron (“El resto de las categorías no se modificó”).
+  621910 y 6221–6223 no aparecen; 931412 sí: en 2018 era parte de 931410.
+
+**Verificación.** `qa.data.denue_ingest_unit` (ctest) corre el script sobre un
+extracto real de 21 filas (`tests/modules/qa/fixtures/denue_extracto/`) que cubre
+cada regla, y sobre casos escritos a mano (coordenadas inválidas, ID repetido,
+columnas faltantes, caracteres C1). `qa.data.denue_stations_valid` valida el
+dataset versionado y `qa.run.voronoi_locate_denue` corre `voronoi_locate` sobre
+él. En la revisión de integración (2 de diciembre de 2026) se contaron las clases
+con un recorrido independiente del CSV (mismos 62, 3 y 5) y se midió la distancia
+de cada estación al nodo más cercano de la red de OSM de estrés: mediana 32 m,
+máximo 191 m.
+
+**Memoria y tiempo.** Lectura por streaming dentro del zip: 821 567 filas en
+10 s, pico de 17 MB de memoria comprometida (laptop con Windows 11).
+
+**Limpieza y límites** (conteos en `SOURCE.md`):
+
+- Se descartan 102 establecimientos de la clase 931412 sin “bomber” en el nombre
+  (ministerios públicos, policía, protección civil sin bomberos, etc.). Una
+  estación de bomberos registrada con otro nombre no entra.
+- No hay hospitales psiquiátricos (6222) en Toluca ni en Metepec en esta edición.
+- El DENUE registra el nombre comercial: algunos hospitales aparecen con el
+  nombre genérico de la actividad (p. ej. “HOSPITALES GENERALES DEL SECTOR
+  PRIVADO SIN NOMBRE”).
+- Ver los hallazgos de la edición en `docs/data-findings.md` (codificación y
+  edición del SCIAN).
