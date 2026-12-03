@@ -1,0 +1,20 @@
+{
+  "_comentario": "colonias.csv desde el DENUE (NOMB_ASENT). Frecuencia = establecimientos del DENUE en la colonia: proxy de demanda, no incidentes ni búsquedas reales. Ver data/README.md, sección Colonias.",
+  "municipios": [
+    {"cve_ent": "15", "cve_mun": "106", "nombre": "Toluca"},
+    {"cve_ent": "15", "cve_mun": "054", "nombre": "Metepec"}
+  ],
+  "excluir_nombres": ["NINGUNO"],
+  "excluir_solo_digitos": true,
+  "conjuntos": {
+    "toluca_metepec": {
+      "out": "data/colonias/toluca_metepec",
+      "descripcion": "Todas las colonias (asentamientos) de Toluca y Metepec con al menos un establecimiento en el DENUE. Dataset de estrés."
+    },
+    "demo": {
+      "area": "toluca_metepec_demo",
+      "out": "data/colonias/demo",
+      "descripcion": "Colonias cuya mediana de coordenadas de establecimientos cae dentro del área de la red de demo de OSM (osm_areas.json). Tamaño mediano para la demo."
+    }
+  }
+}

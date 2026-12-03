@@ -316,7 +316,7 @@ que el resultado se deforma. Opciones aceptadas (se elige y justifica en el PR):
 
 Fixture sintético: `data/fixtures/estaciones.csv`.
 
-### `colonies` → `colonias.csv` · fuente: **pendiente (Data & QA)**
+### `colonies` → `colonias.csv` · fuente: **INEGI DENUE** (`scripts/data/colonias.py`)
 
 | Columna | Tipo | Unidad | Validación |
 |---|---|---|---|
@@ -326,6 +326,38 @@ Fixture sintético: `data/fixtures/estaciones.csv`.
 Orden de claves: comparación de bytes UTF-8 (`std::string::operator<`).
 Advertencia si todas las frecuencias son 0. Fixture sintético:
 `data/fixtures/colonias.csv`.
+
+**Dataset real** (`data/colonias/`): nombres de asentamiento (`NOMB_ASENT`) del
+DENUE de Toluca y Metepec.
+
+> **`Frecuencia` = número de establecimientos del DENUE en la colonia.** Es un
+> **proxy de demanda** (dónde hay más actividad económica), **no** son
+> incidentes ni búsquedas reales: no encontramos una fuente pública con
+> incidentes o consultas por colonia para Toluca (los datos de incidencia
+> que encontramos son por municipio).
+
+| Paso | Regla |
+|---|---|
+| Nombre | espacios colapsados y mayúsculas; se conservan los acentos |
+| Relleno | se excluyen `NINGUNO` y los nombres de solo dígitos; se cuentan en `SOURCE.md` |
+| Acentos | dentro del **mismo municipio**, los nombres que solo difieren en acentos se fusionan en la grafía con más establecimientos (empate: la que tiene más letras acentuadas; luego la menor en bytes) y se suman |
+| Clave | `Colonia (Municipio)`, porque hay nombres repetidos entre municipios (p. ej. `CENTRO (Metepec)` y `CENTRO (Toluca)`) |
+| Orden de las filas | bytes UTF-8 de la clave, el mismo del ABB |
+
+**Criterio de orden (acentos incluidos).** El orden por bytes UTF-8 es el orden
+de los puntos de código Unicode, no el alfabético del español: una letra con
+acento o la `Ñ` (bytes `0xC3 …`) va **después** de todas las letras sin acento
+(`A`–`Z` son `0x41`–`0x5A`), y el espacio (`0x20`) y el paréntesis (`0x28`) van
+antes que cualquier letra. Ejemplos reales del archivo:
+`LUISA ISABEL CAMPOS DE JIMENEZ CANTU (Metepec)` < `LÁZARO CÁRDENAS (Toluca)`
+(`U` < `Á`); `NIÑO PERDIDO (Toluca)` < `NIÑOS (Toluca)` (espacio < `S`);
+`CENTRO (Toluca)` < `CENTRO COMERCIAL PATIO TOLUCA (Metepec)` (`(` < `C`). Se usa
+ese orden porque es el que aplica `optimal_bst` al comparar claves.
+
+| Conjunto | Carpeta | Colonias | Uso |
+|---|---|---:|---|
+| Demo | `data/colonias/demo/` | 352 | colonias cuya mediana de coordenadas de establecimientos cae en el área de la red de demo de OSM |
+| Completo | `data/colonias/toluca_metepec/` | 937 | todas las de Toluca (672) y Metepec (265); estrés |
 
 ---
 
@@ -340,7 +372,7 @@ Advertencia si todas las frecuencias son 0. Fixture sintético:
 | `estaciones.csv` (real) | `voronoi_locate` | INEGI DENUE 11/2026 (hospitales, ambulancias y bomberos de Toluca y Metepec) | **listo**: `scripts/data/denue_ingest.py` → `data/denue/toluca_metepec/` (70 estaciones) |
 | `suministros.csv` | `knapsack_01` | catálogo citable de insumos de emergencia | pendiente |
 | `matriz_tsp.csv` | `tsp_branch_and_bound` | Dijkstra sobre la red de OSM entre 14 puntos del DENUE (bomberos de Toluca + 13 hospitales públicos) | **listo**: `scripts/data/tsp_matrix.py` → `data/tsp/hospitales_publicos_toluca/` |
-| `colonias.csv` | `optimal_bst` | catálogo de colonias + frecuencias citables | pendiente |
+| `colonias.csv` | `optimal_bst` | DENUE: colonias (`NOMB_ASENT`) de Toluca y Metepec; frecuencia = establecimientos (proxy de demanda) | **listo**: `scripts/data/colonias.py` → `data/colonias/` (demo 352, completo 937) |
 
 Responsable de todos estos datos: Alberto Guillen (Data & QA Engineer).
 Fuentes y licencias: [`data/raw/README.md`](../data/raw/README.md).

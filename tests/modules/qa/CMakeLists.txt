@@ -47,6 +47,13 @@ if(Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/tsp_matrix_test.py"
             --urban-os "$<TARGET_FILE:urban_os>")
     set_tests_properties(qa.data.tsp_matrix_unit PROPERTIES TIMEOUT 600)
+
+    # scripts/data/colonias.py: reglas con casos escritos a mano, extracto real del DENUE y
+    # optimal_bst sobre la demo real contra una programación dinámica O(n³) independiente.
+    add_test(NAME qa.data.colonias_unit
+        COMMAND "${Python3_EXECUTABLE}" -I "${CMAKE_CURRENT_SOURCE_DIR}/colonias_test.py"
+            --urban-os "$<TARGET_FILE:urban_os>")
+    set_tests_properties(qa.data.colonias_unit PROPERTIES TIMEOUT 300)
 else()
     message(STATUS "Python 3 no encontrado: se omiten las pruebas qa.data.*")
 endif()
@@ -73,6 +80,14 @@ add_test(NAME qa.data.tsp_matrix_valid
     COMMAND urban_os validate --input data/tsp/hospitales_publicos_toluca
     WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
 set_tests_properties(qa.data.tsp_matrix_valid PROPERTIES TIMEOUT 60)
+
+# Colonias reales del DENUE (data/colonias/): contrato de los dos conjuntos.
+foreach(colonias_set demo toluca_metepec)
+    add_test(NAME qa.data.colonias_${colonias_set}_valid
+        COMMAND urban_os validate --input data/colonias/${colonias_set}
+        WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}")
+    set_tests_properties(qa.data.colonias_${colonias_set}_valid PROPERTIES TIMEOUT 60)
+endforeach()
 
 # voronoi_locate sobre las estaciones de demo. Código 4 (stub) = Skipped; se activa
 # solo cuando Core 2 implemente el algoritmo.

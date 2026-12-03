@@ -258,7 +258,7 @@ Con `data/fixtures/matriz_tsp.csv` (sintético, 10 puntos): costo 16 119, 878 es
 
 | | |
 |---|---|
-| Entrada | Colonias ordenadas alfabéticamente con su frecuencia de búsqueda |
+| Entrada | Colonias (clave `Colonia (Municipio)`, orden por bytes UTF-8) con su frecuencia. En el dataset real (DENUE de Toluca y Metepec) la frecuencia es el número de establecimientos de la colonia: un **proxy de demanda**, no incidentes ni búsquedas reales |
 | Proceso | Programación dinámica sobre intervalos para minimizar el costo esperado de búsqueda |
 | Salida | Árbol (niveles por nodo), costo esperado y comparación contra un ABB balanceado |
 | Tiempo esperado | O(n³) |
@@ -494,6 +494,7 @@ Fuente: `output/benchmarks.csv`, 3 filas de `dijkstra` con `synthetic=true` (`ti
 - **DAG:** se modela como dependencias de obras públicas en formato de aristas (actividad en la arista, peso = duración en días).
 - **Capacidades de flujo:** carriles de OSM × capacidad por carril del HCM según el tipo de vía, con valores por defecto si falta el número de carriles.
 - **Voronoi:** latitud/longitud se proyectan a metros antes de calcular distancias euclidianas.
+- **Colonias:** la frecuencia de cada colonia es el número de establecimientos del DENUE en ella. Es un proxy de demanda, no incidentes ni búsquedas reales: no encontramos una fuente pública con esos datos por colonia para Toluca.
 
 ### 10.2 Protección de `main`
 

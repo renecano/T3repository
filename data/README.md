@@ -14,6 +14,7 @@ de dónde sale cada dataset, cómo se reproduce y qué limpieza se le aplicó.
 | `osm/` | red vial real de OpenStreetMap, tamaño de demo (ODbL) | sí (`SOURCE.md`) | sí |
 | `denue/` | estaciones de emergencia reales del DENUE de INEGI | sí (`SOURCE.md`) | sí |
 | `tsp/` | matriz del TSP con distancias reales por calle entre puntos del DENUE (ODbL) | sí (`SOURCE.md`) | sí |
+| `colonias/` | colonias de Toluca y Metepec del DENUE; frecuencia = establecimientos (proxy) | sí (`SOURCE.md`) | sí |
 | `raw/` | descargas crudas (OSM, DENUE) | — | no |
 | `large/` | datasets convertidos grandes y sintéticos de estrés | según su `SOURCE.md` / `SYNTHETIC.md` | no |
 
@@ -285,3 +286,52 @@ distancia. Después, Dijkstra desde cada punto respetando los sentidos.
 semáforos ni tráfico. Solo entran los hospitales públicos del rectángulo de la
 demo (no todo el municipio), y el ajuste al nodo deja fuera los últimos metros
 (hasta 191.3 m) entre el establecimiento y la calle.
+
+### Colonias — `scripts/data/colonias.py`
+
+Claves y frecuencias reales para `optimal_bst`, de la columna `NOMB_ASENT`
+(nombre del asentamiento) del **DENUE 11_2026 de INEGI**, en Toluca y Metepec.
+Lee los mismos zip que `denue_ingest.py` (ver `raw/README.md`).
+
+> **`Frecuencia` = número de establecimientos del DENUE en la colonia.** Es un
+> **proxy de demanda**, no incidentes ni búsquedas reales. No encontramos una
+> fuente pública con incidentes o consultas por colonia para Toluca.
+
+```sh
+python -I scripts/data/colonias.py      # escribe los dos conjuntos de colonias.json
+```
+
+| Conjunto | Carpeta | Colonias | Frecuencia mín. / mediana / máx. |
+|---|---|---:|---|
+| Demo | `colonias/demo/` | 352 | 1 / 6 / 2 028 |
+| Completo (estrés) | `colonias/toluca_metepec/` | 937 (Toluca 672, Metepec 265) | 1 / 5 / 2 261 |
+
+Cada carpeta trae `colonias.csv`, `colonias_fuente.csv` (municipio, variantes
+del DENUE fusionadas, tipos de asentamiento y mediana de coordenadas de cada
+clave) y `SOURCE.md`. Las reglas (normalización, relleno excluido, fusión de
+acentos dentro del municipio, clave `Colonia (Municipio)` y orden por bytes UTF-8)
+y el criterio de orden con ejemplos están en
+[`docs/data-contracts.md`](../docs/data-contracts.md) (sección `colonies`).
+
+**Conteos** (todo Toluca y Metepec): 71 657 establecimientos; se excluyen 36 con
+nombre de relleno (`NINGUNO`: 28 en Toluca y 4 en Metepec; `2`: 4 en Toluca);
+966 nombres normalizados, de los que 26 grupos solo difieren en acentos y se
+fusionan (lista en `SOURCE.md`), para 937 colonias que suman 71 621
+establecimientos.
+
+**Verificación** (2 de diciembre de 2026): `qa.data.colonias_unit` (ctest)
+prueba cada regla con casos escritos a mano, corre el extracto real del DENUE de
+extremo a extremo y compara `optimal_bst` sobre la demo real (352 colonias)
+contra una programación dinámica O(n³) independiente: mismo costo óptimo y mismo
+costo balanceado. En la laptop de desarrollo, el script lee las 821 567 filas
+en 10 s con un pico de 25 MB; `optimal_bst` tarda 14 ms con la demo y 304 ms con
+las 937 colonias (Release, una corrida, sin calentamiento; no es la campaña de
+estrés).
+
+**Límites.** La frecuencia es un proxy. El DENUE escribe el mismo asentamiento
+con distintos tipos (`COLONIA`, `PUEBLO`, `LOCALIDAD`…): se agrupan por nombre y
+los tipos quedan en `colonias_fuente.csv`. Solo se fusionan variantes de acento;
+nombres parecidos con otras diferencias (p. ej. `NIÑOS HEROES` y `NIÑOS HÉROES
+(PENSIONES)`) quedan separados. Los asentamientos sin establecimientos en el
+DENUE no aparecen.
+
