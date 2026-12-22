@@ -1,93 +1,94 @@
-# Urban OS — Motor Algorítmico para una Smart City
+# Urban OS — Algorithmic Engine for a Smart City
 
-Aplicación de consola en C++17 que reúne algoritmos de ruteo de emergencias,
-infraestructura y evacuación, logística y sectorización sobre datos de una red
-vial urbana. Proyecto del equipo T3 para el reto **"Urban OS – Motor Algorítmico
-para una Smart City"** del curso **TC2038** (Tecnológico de Monterrey).
+A C++17 console application that brings together algorithms for emergency routing,
+infrastructure and evacuation, logistics and sectorization over data from an urban
+road network. Project by team T3 for the challenge **"Urban OS – Motor Algorítmico
+para una Smart City"** (algorithmic engine for a smart city) of the course
+**TC2038** (Tecnológico de Monterrey).
 
-> **Estado:** los 8 algoritmos de los módulos 2, 3, 4 y 5 están implementados,
-> integrados en el CLI y corren en la demo con datos reales: 8 de 8 (OpenStreetMap,
-> INEGI DENUE, catálogo IFRC/ICRC y DSLIB; DSLIB no se versiona, ver [Demo](#demo)).
-> 313 pruebas de `ctest`, todas pasan.
-> El [checklist del equipo](#pendientes-para-el-equipo) muestra lo que falta.
+> **Status:** the 8 algorithms of modules 2, 3, 4 and 5 are implemented,
+> integrated into the CLI and run in the demo with real data: 8 of 8 (OpenStreetMap,
+> INEGI DENUE, IFRC/ICRC catalog and DSLIB; DSLIB is not versioned, see [Demo](#demo)).
+> 313 `ctest` tests, all passing.
+> The [team checklist](#pending-items-for-the-team) shows what is missing.
 
-> **Migración del repositorio (1 de diciembre de 2026).** El proyecto se movió de
-> [`retotc20382026/T3repository`](https://github.com/retotc20382026/T3repository) (privado, en una organización con plan
-> gratuito) a [`renecano/T3repository`](https://github.com/renecano/T3repository) (público).
-> Motivo: acceso de colaboradores. En el repo público GitHub sí aplica la protección
-> de `main` con los checks requeridos. El historial de commits se copió íntegro
-> (`git push --mirror`): mismos commits, SHA y autores. Los PRs #1 a #16, con sus
-> revisiones y corridas de CI, quedan en el repo anterior. Los números de PR que
-> citan este README y el reporte técnico se refieren a ese repo; en el repo nuevo la
-> numeración empieza otra vez en #1.
+> **Repository migration (December 1, 2026).** The project moved from
+> [`retotc20382026/T3repository`](https://github.com/retotc20382026/T3repository) (private, in an organization on the
+> free plan) to [`renecano/T3repository`](https://github.com/renecano/T3repository) (public).
+> Reason: collaborator access. In the public repo GitHub does enforce the protection
+> of `main` with the required checks. The commit history was copied in full
+> (`git push --mirror`): same commits, SHAs and authors. PRs #1 to #16, with their
+> reviews and CI runs, remain in the previous repo. The PR numbers cited by this
+> README and the technical report refer to that repo; in the new repo the
+> numbering starts again at #1.
 
-## Contenido
+## Contents
 
-1. [Problema y fuente del reto](#problema-y-fuente-del-reto)
-2. [Módulos elegidos](#módulos-elegidos)
-3. [Justificación de módulos](#justificación-de-módulos)
-4. [Compilar y correr](#compilar-y-correr)
-5. [Uso del CLI](#uso-del-cli)
+1. [Problem and source of the challenge](#problem-and-source-of-the-challenge)
+2. [Chosen modules](#chosen-modules)
+3. [Rationale for the modules](#rationale-for-the-modules)
+4. [Build and run](#build-and-run)
+5. [Using the CLI](#using-the-cli)
 6. [Demo](#demo)
-7. [Mapa del repositorio](#mapa-del-repositorio)
-8. [Datos y fuentes](#datos-y-fuentes)
-9. [Resultados medidos](#resultados-medidos)
-10. [Límites](#límites)
-11. [Equipo y roles](#equipo-y-roles)
-12. [Pendientes para el equipo](#pendientes-para-el-equipo)
-13. [Licencia y atribución](#licencia-y-atribución)
+7. [Repository map](#repository-map)
+8. [Data and sources](#data-and-sources)
+9. [Measured results](#measured-results)
+10. [Limits](#limits)
+11. [Team and roles](#team-and-roles)
+12. [Pending items for the team](#pending-items-for-the-team)
+13. [License and attribution](#license-and-attribution)
 
-## Problema y fuente del reto
+## Problem and source of the challenge
 
-El reto pide un "sistema operativo urbano": un motor que, a partir de datos de
-la ciudad (nodos y calles de la red vial), resuelva problemas operativos con
-algoritmos clásicos y mida su desempeño. El enunciado y los datos de ejemplo
-(`nodos.csv`, `calles.csv`, `traffic_logs.txt`) los proporcionó el profesor del
-curso TC2038. Los datos de ejemplo corresponden al centro de Toluca (ver
+The challenge asks for an "urban operating system": an engine that, from city data
+(nodes and streets of the road network), solves operational problems with classic
+algorithms and measures their performance. The statement and the sample data
+(`nodos.csv`, `calles.csv`, `traffic_logs.txt`) were provided by the professor of
+the TC2038 course. The sample data corresponds to downtown Toluca (see
 [`docs/data-findings.md`](docs/data-findings.md)).
 
-El equipo eligió la **Opción A: aplicación de consola en C++**.
+The team chose **Option A: a console application in C++**.
 
-## Módulos elegidos
+## Chosen modules
 
-| Módulo | Algoritmos (nombre en el CLI) | Responsable | Estado | Datos reales en la demo |
+| Module | Algorithms (name in the CLI) | Owner | Status | Real data in the demo |
 |---|---|---|---|---|
-| 2 – Ruteo de emergencias | `dijkstra`, `dag_shortest_path` | Vanessa Hermosillo (Core 1) | completo | red vial de OSM; proyecto de obra de DSLIB |
-| 3 – Infraestructura y evacuación | `kruskal`, `max_flow_edmonds_karp` | Vanessa Hermosillo (Core 1) | completo | red vial de OSM; OSM + capacidades HCM/MATSim |
-| 4 – Logística operativa | `knapsack_01`, `tsp_branch_and_bound` | Yael (Core 2) | completo | catálogo IFRC/ICRC; matriz por calle OSM + DENUE |
-| 5 – Sectorización | `voronoi_locate`, `optimal_bst` | Yael (Core 2) | completo | estaciones del DENUE; colonias del DENUE |
+| 2 – Emergency routing | `dijkstra`, `dag_shortest_path` | Vanessa Hermosillo (Core 1) | complete | OSM road network; DSLIB construction project |
+| 3 – Infrastructure and evacuation | `kruskal`, `max_flow_edmonds_karp` | Vanessa Hermosillo (Core 1) | complete | OSM road network; OSM + HCM/MATSim capacities |
+| 4 – Operational logistics | `knapsack_01`, `tsp_branch_and_bound` | Yael (Core 2) | complete | IFRC/ICRC catalog; OSM + DENUE street-distance matrix |
+| 5 – Sectorization | `voronoi_locate`, `optimal_bst` | Yael (Core 2) | complete | DENUE stations; DENUE neighborhoods |
 
-El **Módulo 1 (procesamiento de cadenas) no se implementa**; por eso
-`traffic_logs.txt` no se usa ni se versiona.
+**Module 1 (string processing) is not implemented**; that is why
+`traffic_logs.txt` is neither used nor versioned.
 
-## Justificación de módulos
+## Rationale for the modules
 
-Elegimos los módulos 2, 3, 4 y 5 porque operan directamente sobre las decisiones
-críticas de una ciudad (ruteo de ambulancias, infraestructura y evacuación, carga
-de recursos y jurisdicción de estaciones) y porque juntos cubren el espectro de
-complejidad del curso: polinomial en grafos (Dijkstra con min-heap
-O((V+E) log V), DAG O(V+E), Kruskal O(E log E), Edmonds-Karp O(V·E²)),
-pseudo-polinomial (mochila 0/1 O(n·W)), exponencial controlada con poda (TSP con
-ramificación y poda) y geometría y DP estructural (Voronoi por vecino más cercano
-y ABB óptimo de Gilbert y Moore O(n³)).
+We chose modules 2, 3, 4 and 5 because they operate directly on a city's critical
+decisions (ambulance routing, infrastructure and evacuation, resource loading and
+station jurisdiction) and because together they cover the course's spectrum of
+complexity: polynomial on graphs (Dijkstra with a min-heap O((V+E) log V), DAG
+O(V+E), Kruskal O(E log E), Edmonds-Karp O(V·E²)), pseudo-polynomial (0/1 knapsack
+O(n·W)), exponential controlled with pruning (TSP with branch and bound), and
+geometry and structural DP (Voronoi by nearest neighbor and Gilbert and Moore's
+optimal BST O(n³)).
 
-Descartamos el Módulo 1 (cadenas) por tres razones: (1) sus algoritmos —Trie
-O(L) por consulta, KMP O(n + m), Manacher O(n)— son lineales o casi lineales y
-no aportan una clase de complejidad que los otros módulos no cubran; (2) su
-impacto es analítico (registros históricos y autocompletado), mientras que los
-otros cuatro toman decisiones operativas durante una emergencia; (3) requería
-una fuente de datos propia, mientras que M2, M3, M4 y M5 comparten la red vial
-de OpenStreetMap y el DENUE con una sola ingesta.
+We discarded Module 1 (strings) for three reasons: (1) its algorithms (Trie O(L)
+per query, KMP O(n + m), Manacher O(n)) are linear or nearly linear and do not
+contribute a complexity class the other modules do not cover; (2) its impact is
+analytical (historical records and autocomplete), while the other four make
+operational decisions during an emergency; (3) it required a data source of its
+own, while M2, M3, M4 and M5 share the OpenStreetMap road network and the DENUE
+with a single ingestion.
 
-## Compilar y correr
+## Build and run
 
-Requisitos: **CMake ≥ 3.20**, un compilador **C++17** y conexión a internet la
-primera vez (CMake descarga GoogleTest para las pruebas). El motor no tiene
-otras dependencias.
+Requirements: **CMake ≥ 3.20**, a **C++17** compiler and an internet connection the
+first time (CMake downloads GoogleTest for the tests). The engine has no other
+dependencies.
 
 ### Windows
 
-**Opción 1 — MSVC (Visual Studio 2022 con "Desarrollo para escritorio con C++")**
+**Option 1 — MSVC (Visual Studio 2022 with "Desktop development with C++")**
 
 ```powershell
 cmake --preset msvc
@@ -96,18 +97,18 @@ ctest --preset msvc-release
 .\build\msvc\bin\Release\urban_os.exe list
 ```
 
-**Opción 2 — MinGW-w64 (MSYS2 UCRT64) + Ninja**
+**Option 2 — MinGW-w64 (MSYS2 UCRT64) + Ninja**
 
 ```powershell
 pip install ninja clang-format==18.1.8
-# pip instala en %APPDATA%\Python\Python3xx\Scripts: agrega esa carpeta al PATH.
+# pip installs into %APPDATA%\Python\Python3xx\Scripts: add that folder to PATH.
 cmake --preset release -DCMAKE_CXX_COMPILER=g++
 cmake --build --preset release
 ctest --preset release
 .\build\release\bin\urban_os.exe list
 ```
 
-El ejecutable de MinGW se enlaza estático, así que corre sin las DLL de MSYS2.
+The MinGW executable is linked statically, so it runs without the MSYS2 DLLs.
 
 ### Linux
 
@@ -119,37 +120,37 @@ ctest --preset release
 ./build/release/bin/urban_os list
 ```
 
-Con sanitizadores (como el CI): `cmake --preset asan && cmake --build --preset asan && ctest --preset asan`.
+With sanitizers (like CI): `cmake --preset asan && cmake --build --preset asan && ctest --preset asan`.
 
-### Presets disponibles
+### Available presets
 
-| Preset | Uso |
+| Preset | Use |
 |---|---|
-| `release` | **medir tiempos**; advertencias como errores |
-| `debug` | depurar (los tiempos en Debug no son evidencia) |
+| `release` | **measuring times**; warnings as errors |
+| `debug` | debugging (Debug times are not evidence) |
 | `asan` | Debug + AddressSanitizer + UndefinedBehaviorSanitizer (Linux/macOS) |
-| `msvc` | Visual Studio, multi-configuración |
+| `msvc` | Visual Studio, multi-configuration |
 
-Ejecuta `urban_os` **desde la raíz del repositorio**: el directorio de datos por
-defecto es `data/sample`.
+Run `urban_os` **from the repository root**: the default data directory is
+`data/sample`.
 
-## Uso del CLI
+## Using the CLI
 
-### Interactivo
+### Interactive
 
 ```sh
 urban_os
 ```
 
-Menú por módulo → algoritmo → directorio de datos (Enter = `data/sample`) →
-parámetros (validados al teclearlos) → repeticiones → resultado → exportar.
+Menu by module → algorithm → data directory (Enter = `data/sample`) →
+parameters (validated as you type them) → repetitions → result → export.
 
-### No interactivo (QA y CI)
+### Non-interactive (QA and CI)
 
 ```sh
-urban_os list                                  # algoritmos, entradas, parámetros y complejidades
-urban_os list --module 2                       # filtra por número o clave de módulo
-urban_os validate --input data/sample          # valida datos contra docs/data-contracts.md
+urban_os list                                  # algorithms, inputs, parameters and complexities
+urban_os list --module 2                       # filters by module number or key
+urban_os validate --input data/sample          # validates data against docs/data-contracts.md
 urban_os run dijkstra --input data/sample \
     --param origin=1 --param destination=5 \
     --repeat 10 --warmup 2 --out output
@@ -159,299 +160,297 @@ urban_os run max_flow_edmonds_karp --input data/sample \
 urban_os help
 ```
 
-| Opción | Descripción |
+| Option | Description |
 |---|---|
-| `--input <dir>` | directorio de datos (por defecto `data/sample`) |
-| `--file <tipo>=<ruta>` | otro archivo para un tipo de entrada (`nodes`, `streets`, `capacities`, `dag`, `supplies`, `tsp_matrix`, `stations`, `colonies`) |
-| `--param <clave>=<valor>` | parámetro del algoritmo (ver `list`) |
-| `--repeat N` | corridas medidas (por defecto 5) |
-| `--warmup N` | corridas de calentamiento sin medir (por defecto 0) |
-| `--out <dir>` | directorio de salida (por defecto `output`) |
-| `--no-export` | no escribe JSON ni `benchmarks.csv` |
-| `--max-memory-mb <MB>` | **opción global** (cualquier comando, también el menú): tope de memoria del proceso. `0` = sin tope |
+| `--input <dir>` | data directory (default `data/sample`) |
+| `--file <type>=<path>` | another file for an input type (`nodes`, `streets`, `capacities`, `dag`, `supplies`, `tsp_matrix`, `stations`, `colonies`) |
+| `--param <key>=<value>` | algorithm parameter (see `list`) |
+| `--repeat N` | measured runs (default 5) |
+| `--warmup N` | unmeasured warm-up runs (default 0) |
+| `--out <dir>` | output directory (default `output`) |
+| `--no-export` | does not write JSON or `benchmarks.csv` |
+| `--max-memory-mb <MB>` | **global option** (any command, also the menu): memory cap for the process. `0` = no cap |
 
-**Tope de memoria.** Para que un algoritmo que crece de más no congele la
-máquina (la laptop de referencia del equipo tiene 8 GB), `urban_os` se pone un
-tope de memoria al arrancar. Si un algoritmo o la carga de datos lo rebasa, la
-corrida termina con **"memoria insuficiente"**, el tope usado y el **código de
-salida 7**, sin colapsar.
+**Memory cap.** So that an algorithm that grows too much does not freeze the
+machine (the team's reference laptop has 8 GB), `urban_os` sets itself a memory
+cap at startup. If an algorithm or the data loading exceeds it, the run ends with
+**"memoria insuficiente"** (out of memory), the cap used and **exit code 7**,
+without crashing.
 
-| Origen del tope | Prioridad |
+| Source of the cap | Priority |
 |---|---|
-| `--max-memory-mb <MB>` | 1 (gana) |
-| variable de entorno `URBAN_OS_MAX_MEMORY_MB` | 2 |
-| 75 % de la RAM física | 3 (por defecto) |
+| `--max-memory-mb <MB>` | 1 (wins) |
+| environment variable `URBAN_OS_MAX_MEMORY_MB` | 2 |
+| 75 % of physical RAM | 3 (default) |
 
-Valores válidos: `0` (sin tope) o de 64 MB a 1 PB. Un valor inválido, incluso en
-la variable de entorno, es un error de uso (código 2): nunca se ignora en
-silencio. Funciona en Windows (Job Object) y Linux (`setrlimit`). En macOS y en
-las compilaciones con sanitizers queda desactivado. La consola muestra el tope en
-la línea `Tope memoria:` y el JSON lo registra en `memory_limit`.
+Valid values: `0` (no cap) or from 64 MB to 1 PB. An invalid value, even in the
+environment variable, is a usage error (code 2): it is never silently ignored.
+It works on Windows (Job Object) and Linux (`setrlimit`). On macOS and in builds
+with sanitizers it is disabled. The console shows the cap in the `Tope memoria:`
+line and the JSON records it in `memory_limit`.
 
-Cada corrida exportada genera `output/<algoritmo>_<timestamp>.json` y agrega
-una fila a `output/benchmarks.csv`. Esquemas en
+Each exported run generates `output/<algorithm>_<timestamp>.json` and adds a row
+to `output/benchmarks.csv`. Schemas in
 [`docs/data-contracts.md`](docs/data-contracts.md#salidas).
 
-**Códigos de salida:** 0 ok · 1 error interno · 2 uso incorrecto · 3 datos
-(faltantes o inválidos) · 4 no implementado · 5 el algoritmo no pudo resolver la
-entrada · 6 error al exportar · 7 memoria insuficiente. El programa nunca colapsa: todo error se reporta
-con mensaje claro y archivo/línea cuando aplica.
+**Exit codes:** 0 ok · 1 internal error · 2 incorrect usage · 3 data (missing or
+invalid) · 4 not implemented · 5 the algorithm could not solve the input · 6 export
+error · 7 out of memory. The program never crashes: every error is reported with a
+clear message and the file/line when applicable.
 
 ## Demo
 
-`scripts/demo.py` corre el binario real `urban_os` con los escenarios de
-[`scripts/demo_scenarios.json`](scripts/demo_scenarios.json) y muestra el sistema integrado de punta a punta:
+`scripts/demo.py` runs the real `urban_os` binary with the scenarios in
+[`scripts/demo_scenarios.json`](scripts/demo_scenarios.json) and shows the integrated system end to end:
 
 ```sh
-cmake --build --preset release                 # binario Release
-python scripts/demo.py                         # demo completa
-python scripts/demo.py --check                 # verificación (la corre ctest y el CI)
-python scripts/demo.py --bin <ruta/urban_os>   # otro binario (por defecto build/<preset>/bin)
+cmake --build --preset release                 # Release binary
+python scripts/demo.py                         # full demo
+python scripts/demo.py --check                 # verification (run by ctest and CI)
+python scripts/demo.py --bin <path/urban_os>   # another binary (default build/<preset>/bin)
 ```
 
-Qué demuestra:
+What it demonstrates:
 
-1. **Los algoritmos, en orden por módulo:** resultado clave, mediana en ms y estado.
-   - **OK:** sale con 0 y coincide con el valor esperado del JSON.
-   - **PENDIENTE:** stub, código 4.
-   - **ERROR:** cualquier otra cosa.
+1. **The algorithms, in order by module:** key result, median in ms and status.
+   - **OK:** exits with 0 and matches the expected value in the JSON.
+   - **PENDIENTE** (pending): stub, code 4.
+   - **ERROR:** anything else.
 
-   También indica si los datos son **REALES** (OSM, DENUE, IFRC/ICRC, DSLIB),
-   **DEMO** (derivados) o **SINTÉTICOS** (fixtures), y comprueba que la marca coincida
-   con el `synthetic` del JSON de salida. Los 8 usan datos reales:
+   It also states whether the data is **REAL** (OSM, DENUE, IFRC/ICRC, DSLIB),
+   **DEMO** (derived) or **SYNTHETIC** (fixtures), and checks that the mark matches
+   the `synthetic` field of the output JSON. All 8 use real data:
 
-   | Módulo | Algoritmo | Datos | Escenario | Resultado esperado |
+   | Module | Algorithm | Data | Scenario | Expected result |
    |---|---|---|---|---|
-   | 2 | `dijkstra` | REAL: OSM | De los bomberos de Toluca (DENUE 2498804) al hospital público más cercano por calle (DENUE 2415880), ajustados a nodos como en `tsp_matrix.py` | 927.53 m |
-   | 2 | `dag_shortest_path` | REAL: DSLIB C2025-27 (si está descargado) | Camino crítico del proyecto de obra | 77 días |
-   | 3 | `kruskal` | REAL: OSM | Red de demo completa (9 543 esquinas); es conexa, así que el resultado es un árbol | 533 765.15 m, 9 542 calles, 1 componente |
-   | 3 | `max_flow_edmonds_karp` | REAL: OSM + tabla HCM/MATSim | Del centro de Toluca a la salida hacia la autopista México–Toluca (ver abajo) | 4 275 veh/h; corte mínimo de 4 275 veh/h, 2 arcos |
-   | 4 | `knapsack_01` | REAL: catálogo IFRC/ICRC | 15 artículos, pick-up de 1 000 kg | 14 690 personas, 945 kg |
-   | 4 | `tsp_branch_and_bound` | REAL: OSM + DENUE | Bomberos de Toluca y 13 hospitales públicos, distancias por calle | 32 587.19 m |
-   | 5 | `voronoi_locate` | REAL: DENUE | Las 70 estaciones reales; emergencia en la Plaza de los Mártires | estación 8631634, a 701.6 m |
-   | 5 | `optimal_bst` | REAL: DENUE | 352 colonias de Toluca y Metepec | 5.03 comparaciones esperadas (balanceado: 7.85) |
+   | 2 | `dijkstra` | REAL: OSM | From the Toluca fire station (DENUE 2498804) to the nearest public hospital by street (DENUE 2415880), snapped to nodes as in `tsp_matrix.py` | 927.53 m |
+   | 2 | `dag_shortest_path` | REAL: DSLIB C2025-27 (if downloaded) | Critical path of the construction project | 77 days |
+   | 3 | `kruskal` | REAL: OSM | Full demo network (9,543 intersections); it is connected, so the result is a tree | 533,765.15 m, 9,542 streets, 1 component |
+   | 3 | `max_flow_edmonds_karp` | REAL: OSM + HCM/MATSim table | From downtown Toluca to the exit toward the México–Toluca highway (see below) | 4,275 veh/h; minimum cut of 4,275 veh/h, 2 arcs |
+   | 4 | `knapsack_01` | REAL: IFRC/ICRC catalog | 15 items, 1,000 kg pickup truck | 14,690 people, 945 kg |
+   | 4 | `tsp_branch_and_bound` | REAL: OSM + DENUE | Toluca fire station and 13 public hospitals, distances by street | 32,587.19 m |
+   | 5 | `voronoi_locate` | REAL: DENUE | The 70 real stations; emergency at the Plaza de los Mártires | station 8631634, 701.6 m away |
+   | 5 | `optimal_bst` | REAL: DENUE | 352 neighborhoods of Toluca and Metepec | 5.03 expected comparisons (balanced: 7.85) |
 
-   **Puntos de la demo**, de coordenadas citables y no elegidos a mano (`scripts/demo_points.py`;
-   ctest comprueba que los parámetros del JSON sigan la regla con `demo.points_rule`):
+   **Demo points**, from citable coordinates and not chosen by hand (`scripts/demo_points.py`;
+   ctest checks that the JSON's parameters follow the rule with `demo.points_rule`):
 
-   - **Centro de Toluca:** centroide de la Plaza de los Mártires (relación 4851677 de OSM), 19.292534,
-     −99.6564747. La fuente del flujo es su nodo más cercano, 5815900671 (Lerdo de Tejada y Primo de
-     Verdad, a 62 m). Voronoi usa la misma coordenada.
-   - **Salida hacia la autopista México–Toluca:** el punto más al este, dentro del área de la demo, de
-     Paseo Tollocan con `ref` MEX 15 (way 96160125), 19.2874515, −99.5944524. Su nodo más cercano
-     (1114328474) está en el cuerpo que entra a Toluca y **no es alcanzable** desde la fuente en el grafo
-     dirigido; el sumidero es el alcanzable más cercano, 680438355, también en Paseo Tollocan, a 38.3 m.
-   - **Corte mínimo:** son las dos calles que salen de la fuente (Lerdo de Tejada, 3 420 veh/h, y Primo
-     de Verdad, 855 veh/h). El cuello de botella está en el origen, no en Paseo Tollocan.
+   - **Downtown Toluca:** centroid of the Plaza de los Mártires (OSM relation 4851677), 19.292534,
+     −99.6564747. The flow's source is its nearest node, 5815900671 (Lerdo de Tejada and Primo de
+     Verdad, 62 m away). Voronoi uses the same coordinate.
+   - **Exit toward the México–Toluca highway:** the easternmost point, within the demo area, of
+     Paseo Tollocan with `ref` MEX 15 (way 96160125), 19.2874515, −99.5944524. Its nearest node
+     (1114328474) is on the carriageway entering Toluca and **is not reachable** from the source in the
+     directed graph; the sink is the nearest reachable one, 680438355, also on Paseo Tollocan, 38.3 m away.
+   - **Minimum cut:** these are the two streets leaving the source (Lerdo de Tejada, 3,420 veh/h, and Primo
+     de Verdad, 855 veh/h). The bottleneck is at the origin, not on Paseo Tollocan.
 
-   **DAG:** DSLIB no declara licencia, así que no se versiona (`data/README.md`). Con
-   `python -I scripts/data/dslib_dag.py all` la demo usa el proyecto real C2025-27; sin descargarlo, como
-   en el CI y en un clon nuevo, usa `data/fixtures/dag.csv` y lo marca SINTÉTICO.
+   **DAG:** DSLIB declares no license, so it is not versioned (`data/README.md`). With
+   `python -I scripts/data/dslib_dag.py all` the demo uses the real project C2025-27; without downloading it, as
+   in CI and in a fresh clone, it uses `data/fixtures/dag.csv` and marks it SYNTHETIC.
 
-   Los datos del profesor (`data/sample`) siguen en las pruebas unitarias y en los casos inválidos de
-   robustez; ya no en la parte de algoritmos de la demo.
-2. **La robustez:** casos inválidos con su mensaje y su código de salida.
+   The professor's data (`data/sample`) is still in the unit tests and in the invalid robustness
+   cases; no longer in the algorithms part of the demo.
+2. **Robustness:** invalid cases with their message and exit code.
 
-   | Caso | Código |
+   | Case | Code |
    |---|---:|
-   | nodo inexistente | 2 |
-   | parámetro faltante | 2 |
-   | DAG con ciclo | 5 |
-   | archivo inexistente | 3 |
-   | CSV sin las columnas requeridas | 3 |
-   | algoritmo desconocido | 2 |
-   | `source = sink` en flujo máximo | 2 |
-   | TSP fuera de 10 a 15 nodos | 2 |
-   | tope de memoria bajo (`--max-memory-mb 64`) | 7 |
+   | nonexistent node | 2 |
+   | missing parameter | 2 |
+   | DAG with a cycle | 5 |
+   | nonexistent file | 3 |
+   | CSV without the required columns | 3 |
+   | unknown algorithm | 2 |
+   | `source = sink` in maximum flow | 2 |
+   | TSP outside 10 to 15 nodes | 2 |
+   | low memory cap (`--max-memory-mb 64`) | 7 |
 
-   Los archivos inválidos se generan en una carpeta temporal y se borran al terminar.
-3. **Las salidas:** los JSON y `benchmarks.csv` de la corrida quedan en `output/demo/`.
+   The invalid files are generated in a temporary folder and deleted at the end.
+3. **The outputs:** the run's JSON files and `benchmarks.csv` are left in `output/demo/`.
 
-El script no tiene datos propios: los datos y los parámetros se cambian solo en
-`scripts/demo_scenarios.json`. Los 8 escenarios tardan menos de 0.1 s cada uno. La prueba
-`demo.integration_check` de `ctest` corre `--check` contra el binario recién
-compilado en los jobs de Linux (GCC y Clang), Windows (MSVC) y sanitizers. Con
-sanitizers, el caso de memoria queda como OMITIDO porque ahí el tope está
-desactivado por diseño.
+The script has no data of its own: the data and parameters are changed only in
+`scripts/demo_scenarios.json`. The 8 scenarios take less than 0.1 s each. The
+`demo.integration_check` test in `ctest` runs `--check` against the freshly built
+binary in the Linux (GCC and Clang), Windows (MSVC) and sanitizer jobs. With
+sanitizers, the memory case is left as OMITIDO (skipped) because the cap is
+disabled there by design.
 
-## Mapa del repositorio
+## Repository map
 
 ```
 .
 ├── CMakeLists.txt, CMakePresets.json, cmake/   build (urban_core, urban_modules, urban_cli, urban_os)
-├── include/urban/core/        API del núcleo: csv, json_writer, timer, result, errors,
+├── include/urban/core/        core API: csv, json_writer, timer, result, errors,
 │                              records, loaders, registry, text, platform
-├── include/urban/modules/     API de cada módulo: routing, infrastructure, logistics, sectorization
-├── src/core/                  implementación del núcleo
-├── src/modules/<modulo>/      un .cpp por algoritmo + registro del módulo + CMakeLists propio
-├── src/cli/                   main, menú interactivo, parseo de argumentos, runner
-├── tests/core/, tests/cli/    pruebas (GoogleTest) del núcleo y del CLI
-├── tests/modules/             pruebas por algoritmo (ver su README)
-├── data/sample/               datos del profesor (originales, sin modificar)
-├── data/fixtures/             datos SINTÉTICOS solo para pruebas
-├── data/raw/, data/large/     descargas y datasets grandes (ignorados por git)
-├── scripts/                   inspección de datos, formato, benchmarks de QA
-├── docs/                      arquitectura, contratos de datos, hallazgos, diagramas EPS
-└── .github/                   CI, plantilla de PR, CODEOWNERS
+├── include/urban/modules/     API of each module: routing, infrastructure, logistics, sectorization
+├── src/core/                  core implementation
+├── src/modules/<module>/      one .cpp per algorithm + module registration + its own CMakeLists
+├── src/cli/                   main, interactive menu, argument parsing, runner
+├── tests/core/, tests/cli/    core and CLI tests (GoogleTest)
+├── tests/modules/             tests per algorithm (see its README)
+├── data/sample/               the professor's data (original, unmodified)
+├── data/fixtures/             SYNTHETIC data for tests only
+├── data/raw/, data/large/     downloads and large datasets (ignored by git)
+├── scripts/                   data inspection, formatting, QA benchmarks
+├── docs/                      architecture, data contracts, findings, EPS diagrams
+└── .github/                   CI, PR template, CODEOWNERS
 ```
 
-Documentación:
+Documentation (in Spanish):
 
-- [`docs/architecture.md`](docs/architecture.md): capas, registro, decisiones y cómo escala a OSM.
-- [`docs/data-contracts.md`](docs/data-contracts.md): esquema de cada archivo de entrada y de las salidas.
-- [`docs/data-findings.md`](docs/data-findings.md): inspección de los datos del profesor.
-- [`docs/eps.md`](docs/eps.md): diagramas Entradas–Procesos–Salidas, general y por algoritmo.
-- [`docs/reporte-tecnico.md`](docs/reporte-tecnico.md): reporte técnico del proyecto (borrador vivo): arquitectura, análisis asintótico, ejecución, calidad y pruebas de estrés.
-- [`CONTRIBUTING.md`](CONTRIBUTING.md): ramas, commits, PRs, cómo registrar un algoritmo y sus pruebas.
+- [`docs/architecture.md`](docs/architecture.md): layers, registry, decisions and how it scales to OSM.
+- [`docs/data-contracts.md`](docs/data-contracts.md): schema of each input file and of the outputs.
+- [`docs/data-findings.md`](docs/data-findings.md): inspection of the professor's data.
+- [`docs/eps.md`](docs/eps.md): Input–Process–Output (EPS) diagrams, general and per algorithm.
+- [`docs/reporte-tecnico.md`](docs/reporte-tecnico.md): the project's technical report (living draft): architecture, asymptotic analysis, execution, quality and stress tests.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): branches, commits, PRs, how to register an algorithm and its tests.
 
-## Datos y fuentes
+## Data and sources
 
-| Directorio | Contenido | Fuente | Versionado |
+| Directory | Contents | Source | Versioned |
 |---|---|---|---|
-| `data/sample/` | `nodos.csv` (15 nodos), `calles.csv` (22 calles) | profesor del curso | sí (sin modificar); pruebas unitarias |
-| `data/sample/traffic_logs.txt` | log de tráfico del Módulo 1 | profesor del curso | **no** (módulo descartado) |
-| `data/osm/toluca_metepec_demo/` | red vial: 9 543 nodos, 12 713 calles, 20 072 arcos de capacidad | © OpenStreetMap (ODbL), `scripts/data/osm_ingest.py`; capacidades HCM/MATSim | sí |
-| `data/denue/toluca_metepec/` | 70 estaciones de emergencia | INEGI DENUE, `scripts/data/denue_ingest.py` | sí |
-| `data/tsp/hospitales_publicos_toluca/` | matriz 14 × 14 por calle (bomberos de Toluca + 13 hospitales públicos) | OSM + DENUE, `scripts/data/tsp_matrix.py` (distancias de `urban_os run dijkstra`) | sí |
-| `data/colonias/` | 352 colonias (demo) y 937 (Toluca y Metepec) con frecuencia | INEGI DENUE, `scripts/data/colonias.py` | sí |
-| `data/suministros/` | 15 artículos con peso y personas cubiertas | catálogo IFRC/ICRC, `scripts/data/suministros.py` | sí |
-| `data/large/dslib/` | proyectos de obra C2025-27 y C2019-22 como DAG | DSLIB (Batselier y Vanhoucke 2015), `scripts/data/dslib_dag.py` | **no** (DSLIB no declara licencia) |
-| `data/large/toluca_metepec_estres/` | red vial de estrés (75 105 nodos) | OSM, `scripts/data/osm_ingest.py` | no (tamaño) |
-| `data/fixtures/` | suministros, matriz TSP, estaciones, colonias, capacidades, DAG | **sintéticos**, hechos por el equipo | sí; **no son evidencia** |
-| `data/demo/` | estaciones de demo derivadas de `nodos.csv` (nodos 7, 9, 14) | `scripts/data/make_demo_stations.py` (Data & QA) | sí |
-| `data/raw/` | descargas crudas | OpenStreetMap (ODbL), INEGI DENUE, DSLIB | no |
+| `data/sample/` | `nodos.csv` (15 nodes), `calles.csv` (22 streets) | course professor | yes (unmodified); unit tests |
+| `data/sample/traffic_logs.txt` | Module 1 traffic log | course professor | **no** (discarded module) |
+| `data/osm/toluca_metepec_demo/` | road network: 9,543 nodes, 12,713 streets, 20,072 capacity arcs | © OpenStreetMap (ODbL), `scripts/data/osm_ingest.py`; HCM/MATSim capacities | yes |
+| `data/denue/toluca_metepec/` | 70 emergency stations | INEGI DENUE, `scripts/data/denue_ingest.py` | yes |
+| `data/tsp/hospitales_publicos_toluca/` | 14 × 14 matrix by street (Toluca fire station + 13 public hospitals) | OSM + DENUE, `scripts/data/tsp_matrix.py` (distances from `urban_os run dijkstra`) | yes |
+| `data/colonias/` | 352 neighborhoods (demo) and 937 (Toluca and Metepec) with frequency | INEGI DENUE, `scripts/data/colonias.py` | yes |
+| `data/suministros/` | 15 items with weight and people covered | IFRC/ICRC catalog, `scripts/data/suministros.py` | yes |
+| `data/large/dslib/` | construction projects C2025-27 and C2019-22 as DAGs | DSLIB (Batselier and Vanhoucke 2015), `scripts/data/dslib_dag.py` | **no** (DSLIB declares no license) |
+| `data/large/toluca_metepec_estres/` | stress road network (75,105 nodes) | OSM, `scripts/data/osm_ingest.py` | no (size) |
+| `data/fixtures/` | supplies, TSP matrix, stations, neighborhoods, capacities, DAG | **synthetic**, made by the team | yes; **they are not evidence** |
+| `data/demo/` | demo stations derived from `nodos.csv` (nodes 7, 9, 14) | `scripts/data/make_demo_stations.py` (Data & QA) | yes |
+| `data/raw/` | raw downloads | OpenStreetMap (ODbL), INEGI DENUE, DSLIB | no |
 
-Suministros no tiene descarga cruda: `scripts/data/suministros.json` guarda, por ficha
-del catálogo IFRC/ICRC, la URL, el peso, las personas y la cita literal, y
-`scripts/data/suministros.py` genera `data/suministros/`. Fuentes, licencias y
-métodos de cada dataset: [`data/README.md`](data/README.md) y el `SOURCE.md` de
-cada carpeta.
+Supplies have no raw download: `scripts/data/suministros.json` stores, for each
+IFRC/ICRC catalog sheet, the URL, the weight, the people and the verbatim quote, and
+`scripts/data/suministros.py` generates `data/suministros/`. Sources, licenses and
+methods for each dataset: [`data/README.md`](data/README.md) and the `SOURCE.md` in
+each folder.
 
-## Resultados medidos
+## Measured results
 
-Los resultados con datos reales (red vial de OSM en dos tamaños, DSLIB, DENUE,
-matriz del TSP y catálogo IFRC/ICRC) están en la
-[sección 9.3 del reporte técnico](docs/reporte-tecnico.md#93-datos-reales) y en
-[`docs/stress-tests.md`](docs/stress-tests.md#campaña-con-datos-reales), con su
-hardware, compilador y comando. Las mediciones con datos **sintéticos** (sección 9.2)
-solo muestran el escalamiento: no son evidencia sobre la ciudad.
+The results with real data (OSM road network in two sizes, DSLIB, DENUE, TSP matrix
+and IFRC/ICRC catalog) are in
+[section 9.3 of the technical report](docs/reporte-tecnico.md#93-datos-reales) and in
+[`docs/stress-tests.md`](docs/stress-tests.md#campaña-con-datos-reales), with their
+hardware, compiler and command. The measurements with **synthetic** data (section 9.2)
+only show the scaling: they are not evidence about the city.
 
-## Límites
+## Limits
 
-Lo que **hoy** no hace o no está verificado:
+What it does **not** do, or is not verified, **today**:
 
-- `calles.csv` no trae capacidades ni es un DAG. El método y el modelo ya están
-  decididos (capacidades desde OSM con valores del HCM; DAG de dependencias de
-  obras públicas), pero los datos reales aún no existen: hoy solo hay fixtures
-  sintéticos.
-- `Es_Un_Sentido` (confirmado con el profesor): `True` = solo de Origen a Destino,
-  `False` = doble sentido. Sigue siendo suposición el datum WGS84 de las
-  coordenadas.
-- `voronoi_locate` usa una proyección equirectangular local en metros.
-  Las distancias son aproximadas a escala de ciudad.
-- `timing` mide la llamada completa al algoritmo (construcción de estructuras +
-  algoritmo + salida). La ingesta se reporta aparte en `load_ms`.
-- `estimated_bytes` lo estima cada módulo; no es una medición del uso real de
-  memoria del proceso.
-- Todos los registros de las entradas se mantienen en memoria (O(n + m)): bien
-  para una ciudad, no para un país.
-- El tope de memoria no existe en macOS (el kernel no aplica `RLIMIT_AS`) ni en
-  las compilaciones con sanitizers. Ahí, una corrida que agote la memoria de
-  todo el sistema puede terminar sin mensaje. En Linux el tope limita el espacio
-  de direcciones virtual, que es algo mayor que la memoria realmente usada.
-- Compilación y pruebas: en el CI con GCC y Clang (Linux) y MSVC (Windows), más
-  ASan/UBSan; localmente con GCC 16.1 (MinGW-w64 UCRT64) en Windows.
+- `calles.csv` has no capacities and is not a DAG. The method and the model are
+  already decided (capacities from OSM with HCM values; DAG of public works
+  dependencies), but the real data does not exist yet: today there are only
+  synthetic fixtures.
+- `Es_Un_Sentido` (one-way, confirmed with the professor): `True` = only from Origin
+  to Destination, `False` = two-way. The WGS84 datum of the coordinates is still an
+  assumption.
+- `voronoi_locate` uses a local equirectangular projection in meters. Distances are
+  approximate at city scale.
+- `timing` measures the full call to the algorithm (building structures + algorithm +
+  output). Ingestion is reported separately in `load_ms`.
+- `estimated_bytes` is estimated by each module; it is not a measurement of the
+  process's real memory use.
+- All input records are kept in memory (O(n + m)): fine for a city, not for a country.
+- The memory cap does not exist on macOS (the kernel does not enforce `RLIMIT_AS`) or in
+  builds with sanitizers. There, a run that exhausts the whole system's memory may end
+  without a message. On Linux the cap limits the virtual address space, which is
+  somewhat larger than the memory actually used.
+- Build and tests: in CI with GCC and Clang (Linux) and MSVC (Windows), plus
+  ASan/UBSan; locally with GCC 16.1 (MinGW-w64 UCRT64) on Windows.
 
-## Equipo y roles
+## Team and roles
 
-| Integrante | Rol | Responsabilidad |
+| Member | Role | Responsibility |
 |---|---|---|
-| René Cano | Integration Architect | repositorio, revisión y fusión de PRs, integración, arquitectura y diagramas EPS, CI |
-| Vanessa Hermosillo | Lead Algorithm Engineer, Core 1 | Módulo 2 (Ruteo de emergencias) y Módulo 3 (Infraestructura y evacuación); estructura de grafo |
-| Yael | Lead Algorithm Engineer, Core 2 | Módulo 4 (Logística operativa) y Módulo 5 (Sectorización) |
-| Alberto Guillen | Data & QA Engineer | datasets OSM/DENUE, casos de prueba, pruebas de estrés y reporte técnico |
+| René Cano | Integration Architect | repository, PR review and merging, integration, architecture and EPS diagrams, CI |
+| Vanessa Hermosillo | Lead Algorithm Engineer, Core 1 | Module 2 (Emergency routing) and Module 3 (Infrastructure and evacuation); graph structure |
+| Yael | Lead Algorithm Engineer, Core 2 | Module 4 (Operational logistics) and Module 5 (Sectorization) |
+| Alberto Guillen | Data & QA Engineer | OSM/DENUE datasets, test cases, stress tests and technical report |
 
-Responsable de cada algoritmo: comentario de cabecera de su archivo en
-`src/modules/` y tabla en [`docs/architecture.md`](docs/architecture.md#responsables-por-algoritmo).
+Owner of each algorithm: header comment of its file in `src/modules/` and table in
+[`docs/architecture.md`](docs/architecture.md#responsables-por-algoritmo).
 
-## Pendientes para el equipo
+## Pending items for the team
 
-Checklist vivo del proyecto. **Cada PR marca su casilla al completarse:** el PR
-que termina un punto cambia `- [ ]` por `- [x]` en este README, dentro del mismo
-PR, y el Integration Architect lo verifica al fusionar. Formato de cada punto:
-tarea — responsable · rama. "Sin rama" indica un trabajo fuera del repositorio
-(configuración de GitHub, acuerdos con el equipo o el profesor). "Rama por
-definir" indica un trabajo del repositorio que aún no tiene rama asignada. Los
-nombres de rama siguen la convención de [`CONTRIBUTING.md`](CONTRIBUTING.md#ramas):
-`feature/<algoritmo>`, `feature/graph` para la estructura compartida y
-`data/<tema>` para datos y QA.
+Living checklist of the project. **Each PR ticks its box when completed:** the PR
+that finishes an item changes `- [ ]` to `- [x]` in this README, within the same PR,
+and the Integration Architect verifies it when merging. Format of each item:
+task — owner · branch. "No branch" indicates work outside the repository (GitHub
+configuration, agreements with the team or the professor). "Branch to be defined"
+indicates repository work that has no assigned branch yet. Branch names follow the
+convention in [`CONTRIBUTING.md`](CONTRIBUTING.md#ramas): `feature/<algorithm>`,
+`feature/graph` for the shared structure and `data/<topic>` for data and QA.
 
-### Entregas
+### Deliverables
 
-**Entrega intermedia (semana 3)**
+**Intermediate delivery (week 3)**
 
-- [ ] Diagramas EPS revisados — René Cano · rama por definir
-- [x] Al menos 2 módulos funcionando (Módulos 2 y 3) — Vanessa Hermosillo y Yael · ramas de sus algoritmos
-- [x] Lectura dinámica de datasets sin hardcodear — todo el equipo · todas las ramas
-- [x] Commits semánticos de todos los roles — todo el equipo · todas las ramas
+- [ ] Reviewed EPS diagrams — René Cano · branch to be defined
+- [x] At least 2 working modules (Modules 2 and 3) — Vanessa Hermosillo and Yael · their algorithms' branches
+- [x] Dynamic reading of datasets without hardcoding — whole team · all branches
+- [x] Semantic commits from all roles — whole team · all branches
 
-**Entrega final (semana 5)**
+**Final delivery (week 5)**
 
-- [x] Los 4 módulos integrados en el CLI — René Cano · ramas de cada algoritmo
-- [x] Pruebas de estrés con datasets masivos — Alberto Guillen · `data/stress-tests`
-- [x] Reporte técnico en Markdown/Marp — René Cano y Alberto Guillen · `docs/reporte-final`
-- [ ] Defensa individual de Big O — cada integrante · sin rama
+- [x] The 4 modules integrated into the CLI — René Cano · each algorithm's branch
+- [x] Stress tests with massive datasets — Alberto Guillen · `data/stress-tests`
+- [x] Technical report in Markdown/Marp — René Cano and Alberto Guillen · `docs/reporte-final`
+- [ ] Individual Big O defense — each member · no branch
 
-### Integración — René Cano
+### Integration — René Cano
 
-- [x] Estructura base, CMake, CLI, contratos de datos y CI — René Cano · `chore/project-setup`
-- [x] Protección de main con checks requeridos (repo público `renecano/T3repository`) — René Cano · `chore/migrate-repo`
-- [x] Validar con el equipo la justificación de módulos — René Cano · sin rama
-- [x] Confirmar con el profesor el significado de `Es_Un_Sentido` — René Cano · sin rama
-- [x] Integración final de los 8 algoritmos — René Cano · `fix/demo-datos-reales`
-- [x] Reporte técnico (con Data & QA) — René Cano y Alberto Guillen · `docs/reporte-final`
+- [x] Base structure, CMake, CLI, data contracts and CI — René Cano · `chore/project-setup`
+- [x] Protection of main with required checks (public repo `renecano/T3repository`) — René Cano · `chore/migrate-repo`
+- [x] Validate the rationale for the modules with the team — René Cano · no branch
+- [x] Confirm the meaning of `Es_Un_Sentido` with the professor — René Cano · no branch
+- [x] Final integration of the 8 algorithms — René Cano · `fix/demo-datos-reales`
+- [x] Technical report (with Data & QA) — René Cano and Alberto Guillen · `docs/reporte-final`
 
 ### Core 1 — Vanessa Hermosillo
 
-- [x] Estructura de grafo (se fusiona antes que los algoritmos de M2 y M3) — Vanessa Hermosillo · `feature/graph`
-- [x] Min-heap propio + Dijkstra (el min-heap va en la misma rama) — Vanessa Hermosillo · `feature/dijkstra`
-- [x] Camino crítico en DAG con detección de ciclos — Vanessa Hermosillo · `feature/dag_shortest_path`
+- [x] Graph structure (merged before the M2 and M3 algorithms) — Vanessa Hermosillo · `feature/graph`
+- [x] Own min-heap + Dijkstra (the min-heap goes in the same branch) — Vanessa Hermosillo · `feature/dijkstra`
+- [x] Critical path in a DAG with cycle detection — Vanessa Hermosillo · `feature/dag_shortest_path`
 - [x] Union-Find + Kruskal — Vanessa Hermosillo · `feature/kruskal`
 - [x] Edmonds-Karp — Vanessa Hermosillo · `feature/max_flow_edmonds_karp`
 
 ### Core 2 — Yael
 
-- [x] Mochila 0/1 con reconstrucción de la solución — Yael · `feature/knapsack_01`
-- [x] TSP con ramificación y poda y conteo de ramas podadas — Yael · `feature/tsp_branch_and_bound`
-- [x] Voronoi con proyección a metros — Yael · `feature/voronoi_locate`
-- [x] ABB óptimo de Gilbert y Moore y comparación contra ABB balanceado — Yael · `feature/optimal_bst`
+- [x] 0/1 knapsack with solution reconstruction — Yael · `feature/knapsack_01`
+- [x] TSP with branch and bound and a count of pruned branches — Yael · `feature/tsp_branch_and_bound`
+- [x] Voronoi with projection to meters — Yael · `feature/voronoi_locate`
+- [x] Gilbert and Moore's optimal BST and comparison against a balanced BST — Yael · `feature/optimal_bst`
 
 ### Data & QA — Alberto Guillen
 
-- [x] Script que genere `data/demo/estaciones.csv` desde `nodos.csv` — Alberto Guillen · `data/demo-stations`
-- [x] Generador sintético de 10³ a 10⁶ validado contra el contrato (para las pruebas de estrés) — Alberto Guillen · `data/datasets`
-- [x] Tabla de capacidad por carril con cita del HCM — Alberto Guillen · `data/hcm-capacities`
-- [x] Descarga y conversión de OSM al contrato de calles — Alberto Guillen · `data/osm-ingest`
-- [x] Descarga y conversión del DENUE al contrato de estaciones — Alberto Guillen · `data/denue-ingest`
-- [x] Datasets con fuente para obras públicas, suministros, matriz TSP y colonias con frecuencia — Alberto Guillen · `data/datasets`
-- [x] Pruebas cruzadas de `dijkstra` contra Bellman-Ford (200 grafos aleatorios) — Alberto Guillen · `data/qa-tests`
-- [x] Pruebas de estrés con capturas de tiempos — Alberto Guillen · `data/stress-tests`
+- [x] Script that generates `data/demo/estaciones.csv` from `nodos.csv` — Alberto Guillen · `data/demo-stations`
+- [x] Synthetic generator from 10³ to 10⁶ validated against the contract (for the stress tests) — Alberto Guillen · `data/datasets`
+- [x] Per-lane capacity table with an HCM citation — Alberto Guillen · `data/hcm-capacities`
+- [x] Download and conversion of OSM to the streets contract — Alberto Guillen · `data/osm-ingest`
+- [x] Download and conversion of the DENUE to the stations contract — Alberto Guillen · `data/denue-ingest`
+- [x] Sourced datasets for public works, supplies, TSP matrix and neighborhoods with frequency — Alberto Guillen · `data/datasets`
+- [x] Cross-checks of `dijkstra` against Bellman-Ford (200 random graphs) — Alberto Guillen · `data/qa-tests`
+- [x] Stress tests with time captures — Alberto Guillen · `data/stress-tests`
 
-## Licencia y atribución
+## License and attribution
 
-Código bajo licencia [MIT](LICENSE) © 2026 Equipo T3 – TC2038.
+Code under the [MIT](LICENSE) license © 2026 Equipo T3 – TC2038.
 
-- Datos de ejemplo (`data/sample/`): proporcionados por el profesor del curso
-  TC2038 para el reto; se redistribuyen sin modificar solo con fines académicos.
-- OpenStreetMap: © OpenStreetMap contributors, licencia ODbL 1.0. Los CSV de
-  `data/osm/` (versionados) y los de `data/raw/`/`data/large/` son bases de datos
-  derivadas de OpenStreetMap y se distribuyen bajo la **ODbL 1.0**, no bajo la
-  licencia MIT del código. El extracto de prueba
-  `tests/modules/qa/fixtures/osm_centro_toluca/` también es ODbL.
-- INEGI DENUE: Fuente: INEGI, Directorio Estadístico Nacional de Unidades
-  Económicas (DENUE) 11_2026, bajo los Términos de Libre Uso de la Información
-  del INEGI. `data/denue/` y el extracto
-  `tests/modules/qa/fixtures/denue_extracto/` son transformaciones del equipo,
-  no productos de INEGI.
-- [GoogleTest](https://github.com/google/googletest) (BSD-3-Clause): solo para
-  pruebas, se descarga al compilar y no se distribuye con el motor.
+- Sample data (`data/sample/`): provided by the professor of the TC2038 course for the
+  challenge; redistributed unmodified for academic purposes only.
+- OpenStreetMap: © OpenStreetMap contributors, ODbL 1.0 license. The CSV files in
+  `data/osm/` (versioned) and those in `data/raw/`/`data/large/` are databases derived
+  from OpenStreetMap and are distributed under the **ODbL 1.0**, not under the code's
+  MIT license. The test extract `tests/modules/qa/fixtures/osm_centro_toluca/` is also
+  ODbL.
+- INEGI DENUE: Source: INEGI, Directorio Estadístico Nacional de Unidades Económicas
+  (DENUE, Mexico's national directory of economic units) 11_2026, under INEGI's Terms
+  of Free Use of Information. `data/denue/` and the extract
+  `tests/modules/qa/fixtures/denue_extracto/` are transformations by the team, not
+  INEGI products.
+- [GoogleTest](https://github.com/google/googletest) (BSD-3-Clause): for tests only; it
+  is downloaded at build time and not distributed with the engine.
